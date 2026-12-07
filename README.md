@@ -1,4 +1,4 @@
-# Brush Viewer
+# Brush Viewer 0.1.1
 
 Windows-App zum Öffnen von Photoshop-Pinselsammlungen (`.abr`), GIMP-Pinseln (`.gbr`) und GIMP-Pinseln mit mehreren Spitzen (`.gih`). Die portable EXE enthält eine Beispielsammlung mit neun Pinselspitzen und läuft lokal unter Windows 10 und 11 mit .NET Framework 4.8. Alle Exportformate sind in der EXE enthalten.
 
