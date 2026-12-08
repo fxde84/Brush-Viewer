@@ -33,7 +33,7 @@ function Wait-Until([scriptblock] $condition, [string] $description) {
 }
 
 function Wait-UiTask([Threading.Tasks.Task] $task) {
-    Wait-Until { $task.IsCompleted } 'file import'
+    Wait-Until { $task.IsCompleted } 'workbench operation'
     $null = $task.GetAwaiter().GetResult()
 }
 
@@ -51,15 +51,130 @@ function Get-Entries {
     }
 }
 
-function Find-Tile([Windows.DependencyObject] $parent, [string] $name) {
-    if ($parent -is [Windows.Controls.Button] -and $parent.DataContext.Name -eq $name) {
+function Find-TileControl([Windows.DependencyObject] $parent, $entry, [type] $kind) {
+    if ($parent -is $kind -and [object]::ReferenceEquals($parent.DataContext, $entry)) {
         return $parent
     }
     $count = [Windows.Media.VisualTreeHelper]::GetChildrenCount($parent)
     for ($i = 0; $i -lt $count; $i++) {
         $child = [Windows.Media.VisualTreeHelper]::GetChild($parent, $i)
-        $found = Find-Tile $child $name
+        $found = Find-TileControl $child $entry $kind
         if ($null -ne $found) { return $found }
+    }
+}
+
+function Toggle-ExportMark($entry) {
+    $box = Find-TileControl $gallery $entry ([Windows.Controls.CheckBox])
+    Assert-Test ($null -ne $box -and $box.Tag -eq 'ExportMark') 'per-tip export checkbox is realized'
+    # Invoke the real WPF click handler, including the CheckBox toggle and routed event.
+    $box.GetType().GetMethod('OnClick', [Reflection.BindingFlags]'NonPublic,Instance').Invoke($box, @())
+    Update-Ui
+}
+
+function Test-BatchExport {
+    $fixtureNames = @('Laub klein', 'Korn', 'Laub', 'Moos', 'Laub')
+    $workDir = Join-Path ([IO.Path]::GetTempPath()) ('BrushViewer-Selection-' + [Guid]::NewGuid().ToString('N'))
+    $null = [IO.Directory]::CreateDirectory($workDir)
+    $fixture = Join-Path $workDir 'Markierungen.gih'
+    try {
+        $stream = [IO.File]::Create($fixture)
+        try {
+            $header = [Text.Encoding]::ASCII.GetBytes("Auswahltest`n5 ncells:5 dim:1 rank0:5 sel0:incremental`n")
+            $stream.Write($header, 0, $header.Length)
+            for ($i = 0; $i -lt $fixtureNames.Count; $i++) {
+                $tip = [BrushViewer.BrushTip]::new()
+                $tip.Name = $fixtureNames[$i]
+                $tip.Width = $tip.Height = 1
+                $tip.Alpha = [byte[]]@(40 * ($i + 1))
+                [BrushViewer.GimpBrushes]::WriteGbr($stream, $tip)
+            }
+        } finally { $stream.Dispose() }
+
+        Wait-UiTask ($bench.OpenAsync($fixture))
+        Update-Layout
+        $frames = @(Get-Entries)
+        $batchLabel = $window.FindName('BatchLabel')
+        $batchButton = $window.FindName('BatchButton')
+        $clear = $window.FindName('ClearMarksButton')
+        $type = $bench.GetType()
+        $options = $window.FindName('BatchOptionsButton')
+        $flags = [Reflection.BindingFlags]'NonPublic,Instance'
+        $resolve = $type.GetMethod('GetBatchEntries', $flags)
+        $export = $type.GetMethod('ExportBatchAsync', $flags)
+        Assert-Test ($frames.Count -eq 5 -and $batchLabel.Text -match '\b5\b') 'complete collection count before export'
+
+        Toggle-ExportMark $frames[1]
+        Toggle-ExportMark $frames[2]
+        Assert-Test ($name.Text -eq $frames[0].Name -and $frames[0].Selected) 'marking leaves preview selection intact'
+        Assert-Test (!$frames[4].Marked -and $frames[1].Marked -and $frames[2].Marked) 'identity of marked duplicate name'
+        $sortItems = $type.GetField('sortItems', $flags).GetValue($bench)
+        $sortItems[1].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent, $sortItems[1]))
+        Update-Layout
+        Assert-Test (@(Get-Entries)[0].Name -eq 'Korn' -and $frames[2].Marked) 'sorting preserves marks'
+
+        $search.Text = 'Laub'
+        Update-Layout
+        Assert-Test (@(Get-Entries).Count -eq 3 -and $batchLabel.Text -match '\b2\b') 'marked export takes precedence over three hits'
+        Assert-Test ($window.FindName('MarkSummary').Visibility -eq 'Visible' -and
+            $window.FindName('MarkCountText').Text -match '\b1\b') 'hidden mark count is visible'
+        $snapshots = @{}
+        $expected = @{ Marked = @(1, 2); Visible = @(2, 4, 0); All = @(0, 1, 2, 3, 4) }
+        foreach ($option in $options.ContextMenu.Items) {
+            if ($null -eq $option.Tag) { continue }
+            $scope = $option.Tag.ToString()
+            $snapshots[$scope] = $resolve.Invoke($bench, [object[]]@($option.Tag))
+            Assert-Test ($option.IsEnabled -and $option.Visibility -eq 'Visible' -and
+                $option.Header -match "\b$($expected[$scope].Count)\b") "menu count for $scope"
+            Assert-Test (($snapshots[$scope].Index -join ',') -eq ($expected[$scope] -join ',')) "original positions and sort order for $scope"
+        }
+        Assert-Test ($snapshots.Count -eq 3) 'explicit choices for marks, hits and whole collection'
+        $search.Text = 'no-matching-brush'
+        Update-Layout
+        Assert-Test ($batchButton.IsEnabled -and $batchLabel.Text -match '\b2\b') 'hidden marks remain available with no hits'
+        Send-Click $clear
+        Assert-Test (!$frames[1].Marked -and !$frames[2].Marked) 'clear also removes hidden marks'
+        Assert-Test (!$batchButton.IsEnabled) 'no-hit default export disabled'
+        $search.Text = 'Laub'
+        Update-Layout
+        Assert-Test ($batchButton.IsEnabled -and $batchLabel.Text -match '\b3\b') 'filter-only default shows number of hits'
+
+        # Model the chosen scope after the folder dialog. The snapshots must stay
+        # valid when the user changes marks and the active search afterward.
+        foreach ($scope in 'Marked', 'Visible', 'All') {
+            $outDir = Join-Path $workDir $scope
+            $null = [IO.Directory]::CreateDirectory($outDir)
+            $exportArgs = [object[]]::new(3)
+            $exportArgs[0] = $snapshots[$scope]
+            $exportArgs[1] = [BrushViewer.BrushImageFormat]::Gbr
+            $exportArgs[2] = $outDir.PSObject.BaseObject
+            Wait-UiTask ($export.Invoke($bench, $exportArgs))
+            Assert-Test ([IO.Directory]::GetFiles($outDir).Count -eq $expected[$scope].Count) "exact file count for $scope"
+            foreach ($i in $expected[$scope]) {
+                $filename = '{0:D3} - {1}.gbr' -f ($i + 1), $fixtureNames[$i]
+                $path = Join-Path $outDir $filename
+                Assert-Test ([IO.File]::Exists($path)) "$scope includes original GIH position $filename"
+                $saved = [BrushViewer.BrushFiles]::Read($path).Brushes[0]
+                Assert-Test ($saved.Name -ceq $fixtureNames[$i] -and $saved.Alpha[0] -eq 40 * ($i + 1)) "$scope brush content at $filename"
+            }
+        }
+
+        $search.Clear()
+        Update-Layout
+        Toggle-ExportMark $frames[0]
+        # Restore the normal sort so other optional input files are tested in source order.
+        $sortItems[0].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent, $sortItems[0]))
+        Wait-UiTask ($bench.StartAsync($null))
+        Update-Layout
+        $newFrames = @(Get-Entries)
+        Assert-Test ($newFrames.Count -eq $demo.Count -and @($newFrames | Where-Object Marked).Count -eq 0 -and
+            $batchLabel.Text -match "\b$($demo.Count)\b" -and $window.FindName('MarkSummary').Visibility -ne 'Visible') 'marks reset on file switch'
+        Write-Output 'OK: independent preview and marks, filtering/sorting, and exact GIH files for marks, hits and whole-collection snapshots.'
+    } finally {
+        # Only the unique fixture folder created by this invocation can be removed.
+        $resolved = (Resolve-Path -LiteralPath $workDir).ProviderPath
+        $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\')
+        if ([IO.Path]::GetDirectoryName($resolved) -ne $tempRoot -or $resolved -ne $workDir) { throw 'Unexpected selection test directory.' }
+        Remove-Item -LiteralPath $resolved -Recurse -Force
     }
 }
 
@@ -115,7 +230,7 @@ try {
     if ($ScreenshotPath -and !$BrushFile) { Save-Screenshot }
 
     $second = $demo[1]
-    $tile = Find-Tile $gallery $second.Name
+    $tile = Find-TileControl $gallery $second ([Windows.Controls.Button])
     Assert-Test ($null -ne $tile) 'second gallery button is realized'
     Send-Click $tile
     Assert-Test ($name.Text -eq $second.Name -and $second.Selected -and -not $demo[0].Selected) 'click changes selection'
@@ -147,6 +262,7 @@ try {
     Assert-Test ($note.Text -match 'Verlustfrei' -and $window.FindName('BatchButton').ToolTip -match 'WebP') 'lossless WebP export selection'
     Assert-Test ($window.FindName('SaveButton').IsEnabled -and $window.FindName('BatchButton').IsEnabled) 'exports enabled'
     Write-Output "OK: demo ($($demo.Count) tips), selection, filtering, empty result, stroke preview and format controls."
+    Test-BatchExport
 
     if ($BrushFile) {
         $expected = [BrushViewer.BrushFiles]::Read($BrushFile).Brushes

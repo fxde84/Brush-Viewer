@@ -1,4 +1,4 @@
-# Brush Viewer 0.1.1
+# Brush Viewer 0.2.0
 
 Windows-App zum Öffnen von Photoshop-Pinselsammlungen (`.abr`), GIMP-Pinseln (`.gbr`) und GIMP-Pinseln mit mehreren Spitzen (`.gih`). Die portable EXE enthält eine Beispielsammlung mit neun Pinselspitzen und läuft lokal unter Windows 10 und 11 mit .NET Framework 4.8. Alle Exportformate sind in der EXE enthalten.
 
@@ -7,7 +7,10 @@ Windows-App zum Öffnen von Photoshop-Pinselsammlungen (`.abr`), GIMP-Pinseln (`
 1. [Brush Viewer.exe](dist/Brush%20Viewer.exe) auf GitHub über **Download raw file** herunterladen und unter Windows per Doppelklick starten.
 2. **Pinsel öffnen** wählen oder eine `.abr`-, `.gbr`- oder `.gih`-Datei ins Fenster ziehen.
 3. Eine Spitze in der Galerie auswählen. Ein Doppelklick öffnet die zoombare Detailansicht. Die Suche filtert nach Namen, die Sortierung bietet Dateireihenfolge, Namen und Bildgröße.
-4. Unter **Export** das Format wählen. **Pinsel speichern** exportiert die ausgewählte Spitze. **Alle exportieren** schreibt die gesamte geöffnete Sammlung in einen Zielordner, auch bei aktiver Suche. Bereits belegte Dateinamen erhalten einen nummerierten Zusatz.
+4. Unter **Export** das Dateiformat wählen. **Pinsel speichern** speichert die Spitze aus der Vorschau. Für mehrere Spitzen die Kontrollkästchen auf den gewünschten Kacheln anklicken. Die Export-Schaltfläche oben zeigt die Anzahl der markierten Spitzen.
+5. Für alle Treffer einer Suche die Schaltfläche **Treffer exportieren** verwenden. Bei vorhandenen Markierungen bevorzugt die Schaltfläche die markierten Spitzen. Über den Pfeil daneben sind die Suchtreffer und die gesamte Sammlung weiterhin direkt erreichbar. Bereits belegte Dateinamen erhalten einen nummerierten Zusatz.
+
+Markierungen bleiben beim Suchen und Sortieren erhalten. Die Galerie zeigt an, wie viele davon außerhalb der aktuellen Suche liegen. **Markierung aufheben** leert die Auswahl. **Strg+Klick** auf eine Kachel schaltet ihre Markierung um. **Strg+A** in der Galerie markiert alle sichtbaren Spitzen. Beim Öffnen einer anderen Datei startet die Auswahl leer.
 
 | Exportformat | Ausgabe in Originalgröße |
 | --- | --- |
@@ -36,7 +39,7 @@ Im Projektordner mit Windows PowerShell ausführen. Das Skript verwendet den C#-
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-Die Importtests erzeugen ihre Testdaten lokal. Der Oberflächentest lädt die gebaute EXE und prüft Galerie, Auswahl, Suche, Vorschau und Formatauswahl. Der zusätzliche WebP-Test verwendet FFmpeg als unabhängigen Decoder und vergleicht die Pixelwerte.
+Die Importtests erzeugen ihre Testdaten lokal. Der Oberflächentest lädt die gebaute EXE und prüft Galerie, Suche und Vorschau sowie die tatsächlich exportierten Dateien für Markierungen, Treffer und die gesamte Sammlung. Der zusätzliche WebP-Test verwendet FFmpeg als unabhängigen Decoder und vergleicht die Pixelwerte.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Abr.ps1
@@ -45,3 +48,5 @@ powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImageE
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Workbench.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-WebP.ps1
 ```
+
+Zur Vorbereitung eines möglichen Procreate-Imports wurden zwei Einzelpinsel und ein Set untersucht. [Ergebnisse der Formatprüfung](docs/procreate-formatpruefung.md)

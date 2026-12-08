@@ -20,7 +20,7 @@ namespace BrushViewer
     public sealed class BrushEntry : INotifyPropertyChanged
     {
         private WeakReference thumbnail;
-        private bool selected;
+        private bool selected, marked;
         public readonly BrushTip Tip;
         public readonly int Index;
         public string Name { get { return Tip.Name; } }
@@ -46,11 +46,26 @@ namespace BrushViewer
             {
                 if (selected == value) return;
                 selected = value;
-                var handler = PropertyChanged;
-                if (handler != null) handler(this, new PropertyChangedEventArgs("Selected"));
+                NotifyChange("Selected");
+            }
+        }
+        public bool Marked
+        {
+            get { return marked; }
+            set
+            {
+                if (marked == value) return;
+                marked = value;
+                NotifyChange("Marked");
             }
         }
         public event PropertyChangedEventHandler PropertyChanged;
+
+        private void NotifyChange(string property)
+        {
+            var handler = PropertyChanged;
+            if (handler != null) handler(this, new PropertyChangedEventArgs(property));
+        }
 
         public BrushEntry(BrushTip tip, int index, bool sample, int frameDigits = 0)
         {
@@ -71,6 +86,10 @@ namespace BrushViewer
 
     public sealed class Workbench
     {
+        private enum BatchScope { Marked, Visible, All }
+        private readonly ContextMenu batchMenu;
+        private BatchScope defaultScope;
+        private bool changingMarks;
         private readonly TextBox search;
         private readonly ListBox gallery;
         private readonly Image preview;
@@ -113,6 +132,7 @@ namespace BrushViewer
             formats = exportFormats.Select(format => Get<RadioButton>("Format" + format)).ToArray();
             foreach (var f in formats) f.Checked += delegate { UpdateExportControls(); };
             sortItems = BuildSortMenu();
+            batchMenu = BuildBatchMenu();
             tipMode.Checked += delegate { RefreshPreview(); };
             strokeMode.Checked += delegate { RefreshPreview(); };
             search.TextChanged += delegate
@@ -128,7 +148,8 @@ namespace BrushViewer
                 if (tile != null) { Select(tile.DataContext as BrushEntry, false); Inspect(); e.Handled = true; }
             };
             Get<Button>("OpenButton").Click += delegate { OpenDialog(); };
-            Get<Button>("BatchButton").Click += delegate { BatchDialog(); };
+            Get<Button>("BatchButton").Click += delegate { BatchDialog(defaultScope); };
+            Get<Button>("ClearMarksButton").Click += delegate { SetMarks(entries, false); };
             Get<Button>("SaveButton").Click += delegate { SaveDialog(); };
             Get<Button>("InspectButton").Click += delegate { Inspect(); };
             Get<Button>("CancelButton").Click += delegate { if (batchCancel != null) batchCancel.Cancel(); };
@@ -205,7 +226,9 @@ namespace BrushViewer
                 warningButton.Content = "Importhinweise ansehen (" + warnings.Count + ")";
                 bool isPipe = String.Equals(Path.GetExtension(path), ".gih", StringComparison.OrdinalIgnoreCase);
                 int frameDigits = isPipe ? Math.Max(3, library.Brushes.Count.ToString().Length) : 0;
+                foreach (var entry in entries) entry.PropertyChanged -= OnEntryChanged;
                 entries = library.Brushes.Select((tip, index) => new BrushEntry(tip, index, path == null, frameDigits)).ToList();
+                foreach (var entry in entries) entry.PropertyChanged += OnEntryChanged;
                 loadingControls = true;
                 try { search.Clear(); } finally { loadingControls = false; }
                 ApplyFilter();
@@ -291,7 +314,23 @@ namespace BrushViewer
         private void TileClick(object sender, RoutedEventArgs e)
         {
             var button = e.OriginalSource as Button;
-            if (button != null && button.DataContext is BrushEntry) Select((BrushEntry)button.DataContext, false);
+            var entry = button == null ? null : button.DataContext as BrushEntry;
+            if (entry == null) return;
+            if (Keyboard.Modifiers == ModifierKeys.Control) entry.Marked = !entry.Marked;
+            else Select(entry, false);
+        }
+
+        private void OnEntryChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == "Marked" && !changingMarks) UpdateBatchControls();
+        }
+
+        private void SetMarks(IEnumerable<BrushEntry> targets, bool mark)
+        {
+            changingMarks = true;
+            try { foreach (var entry in targets) entry.Marked = mark; }
+            finally { changingMarks = false; }
+            UpdateBatchControls();
         }
 
         private void Select(BrushEntry entry, bool scroll)
@@ -365,8 +404,7 @@ namespace BrushViewer
             }
             Get<TextBlock>("FormatNote").Text = note;
             Get<Button>("SaveButton").IsEnabled = selected != null && !busy;
-            Get<Button>("BatchButton").IsEnabled = entries.Count > 0 && !busy;
-            Get<Button>("BatchButton").ToolTip = "Alle " + entries.Count + " Pinselspitzen als " + FormatTitle(fmt) + " exportieren";
+            UpdateBatchControls();
             Get<Button>("InspectButton").IsEnabled = selected != null;
             tipMode.IsEnabled = strokeMode.IsEnabled = selected != null;
         }
@@ -445,19 +483,81 @@ namespace BrushViewer
             finally { FinishExport(); }
         }
 
-        private async void BatchDialog()
+        private ContextMenu BuildBatchMenu()
         {
-            if (busy || entries.Count == 0) return;
+            var button = Get<Button>("BatchOptionsButton");
+            var menu = new ContextMenu { PlacementTarget = button, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+            foreach (BatchScope scope in Enum.GetValues(typeof(BatchScope)))
+            {
+                var item = new MenuItem { Tag = scope };
+                item.Click += delegate(object sender, RoutedEventArgs e) { BatchDialog((BatchScope)((MenuItem)sender).Tag); };
+                menu.Items.Add(item);
+            }
+            button.ContextMenu = menu;
+            button.Click += delegate { menu.IsOpen = true; };
+            return menu;
+        }
+
+        private void UpdateBatchControls()
+        {
+            bool filtered = !String.IsNullOrWhiteSpace(search.Text);
+            int marked = entries.Count(b => b.Marked);
+            defaultScope = marked > 0 ? BatchScope.Marked : filtered ? BatchScope.Visible : BatchScope.All;
+            int count = defaultScope == BatchScope.Marked ? marked : visible.Count;
+            string noun = defaultScope == BatchScope.Visible ? "Treffer" : count == 1 ? "Spitze" : "Spitzen";
+            string caption = count + (defaultScope == BatchScope.Marked ? " markierte " : " ") + noun;
+            var button = Get<Button>("BatchButton");
+            button.IsEnabled = count > 0 && !busy;
+            button.ToolTip = caption + " als " + FormatTitle(CurrentFormat) + " exportieren";
+            Get<TextBlock>("BatchLabel").Text = caption + " exportieren";
+            Get<Button>("BatchOptionsButton").IsEnabled = entries.Count > 0 && !busy;
+
+            var markedOption = (MenuItem)batchMenu.Items[(int)BatchScope.Marked];
+            var hitsOption = (MenuItem)batchMenu.Items[(int)BatchScope.Visible];
+            var allOption = (MenuItem)batchMenu.Items[(int)BatchScope.All];
+            markedOption.Header = "Markierte Spitzen (" + marked + ")";
+            markedOption.IsEnabled = marked > 0 && !busy;
+            hitsOption.Header = "Suchtreffer (" + visible.Count + ")";
+            hitsOption.Visibility = filtered ? Visibility.Visible : Visibility.Collapsed;
+            hitsOption.IsEnabled = visible.Count > 0 && !busy;
+            allOption.Header = "Gesamte Sammlung (" + entries.Count + ")";
+            allOption.IsEnabled = entries.Count > 0 && !busy;
+
+            Get<FrameworkElement>("MarkSummary").Visibility = marked > 0 ? Visibility.Visible : Visibility.Collapsed;
+            int hidden = marked > 0 && filtered ? marked - visible.Count(b => b.Marked) : 0;
+            Get<TextBlock>("MarkCountText").Text = marked + " markiert" + (hidden > 0 ? " · " + hidden + " außerhalb der Suche" : "");
+        }
+
+        private BrushEntry[] GetBatchEntries(BatchScope scope)
+        {
+            switch (scope)
+            {
+                case BatchScope.Marked: return entries.Where(b => b.Marked).ToArray();
+                case BatchScope.Visible: return visible.ToArray();
+                case BatchScope.All: return entries.ToArray();
+                default: throw new ArgumentOutOfRangeException("scope");
+            }
+        }
+
+        private async void BatchDialog(BatchScope scope)
+        {
+            if (busy) return;
+            var tips = GetBatchEntries(scope);
+            if (tips.Length == 0) return;
             var format = CurrentFormat;
             string destination;
             using (var dialog = new Forms.FolderBrowserDialog())
             {
-                dialog.Description = "Zielordner für " + entries.Count + " Pinselspitzen im Format " + FormatTitle(format) + " auswählen";
+                dialog.Description = "Zielordner für " + tips.Length + (tips.Length == 1 ? " Pinselspitze" : " Pinselspitzen") + " im Format " + FormatTitle(format) + " auswählen";
                 dialog.ShowNewFolderButton = true;
                 if (dialog.ShowDialog(new DialogOwner(Window)) != Forms.DialogResult.OK) return;
                 destination = dialog.SelectedPath;
             }
-            var tips = entries.ToArray();
+            await ExportBatchAsync(tips, format, destination);
+        }
+
+        private async Task ExportBatchAsync(BrushEntry[] tips, BrushImageFormat format, string destination)
+        {
             BeginExport();
             Get<Button>("CancelButton").Visibility = Visibility.Visible;
             int count = 0;
@@ -540,13 +640,16 @@ namespace BrushViewer
                 if (e.Key == Key.O) OpenDialog();
                 else if (e.Key == Key.S) SaveDialog();
                 else if (e.Key == Key.F) { search.Focus(); search.SelectAll(); }
+                else if (e.Key == Key.A && gallery.IsKeyboardFocusWithin) SetMarks(visible, true);
                 else return;
                 e.Handled = true;
                 return;
             }
             if (e.Key == Key.Escape && search.IsKeyboardFocusWithin) { search.Clear(); e.Handled = true; return; }
             if (!gallery.IsKeyboardFocusWithin || selected == null || Keyboard.Modifiers != ModifierKeys.None) return;
-            int index = visible.IndexOf(selected);
+            var focus = Keyboard.FocusedElement as FrameworkElement;
+            var focusedEntry = focus == null ? null : focus.DataContext as BrushEntry;
+            int index = visible.IndexOf(focusedEntry ?? selected);
             if (e.Key == Key.Left) index--;
             else if (e.Key == Key.Right) index++;
             else if (e.Key == Key.Up) index -= columns;

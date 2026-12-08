@@ -85,17 +85,11 @@
     </Style>
     <Style x:Key="Tile" TargetType="Button">
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Margin" Value="0,0,13,14"/>
       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
         <Border x:Name="TileBorder" Background="#292E2A" BorderBrush="#41483F" BorderThickness="1" CornerRadius="7">
           <Grid><Grid.RowDefinitions><RowDefinition Height="120"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
             <Border x:Name="Paper" Background="{Binding Paper}" CornerRadius="6,6,0,0">
-              <Grid>
-                <Image Source="{Binding Thumb}" Margin="15,8" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
-                <Border x:Name="Check" Visibility="Collapsed" Width="21" Height="21" CornerRadius="11" Background="#2C3926" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="6">
-                  <Path Data="M2,6 L5,9 11,2" Stroke="#D4EF9B" StrokeThickness="1.8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
-              </Grid>
+              <Image Source="{Binding Thumb}" Margin="15,8" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
             </Border>
             <StackPanel Grid.Row="1" Margin="12,9,10,10">
               <TextBlock Text="{Binding Name}" Foreground="#F3F4EE" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
@@ -105,8 +99,26 @@
         </Border>
         <ControlTemplate.Triggers>
           <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TileBorder" Property="BorderBrush" Value="#939E8E"/></Trigger>
-          <DataTrigger Binding="{Binding Selected}" Value="True"><Setter TargetName="TileBorder" Property="BorderBrush" Value="{StaticResource Accent}"/><Setter TargetName="TileBorder" Property="Background" Value="#374230"/><Setter TargetName="Check" Property="Visibility" Value="Visible"/></DataTrigger>
+          <DataTrigger Binding="{Binding Selected}" Value="True"><Setter TargetName="TileBorder" Property="BorderBrush" Value="{StaticResource Accent}"/><Setter TargetName="TileBorder" Property="Background" Value="#374230"/></DataTrigger>
           <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="TileBorder" Property="BorderBrush" Value="White"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="ExportMarkStyle" TargetType="CheckBox">
+      <Setter Property="Width" Value="32"/><Setter Property="Height" Value="32"/>
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="Focusable" Value="True"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+        <Grid Background="Transparent">
+          <Border x:Name="FocusRing" Width="26" Height="26" CornerRadius="6" BorderThickness="2" BorderBrush="Transparent"/>
+          <Border x:Name="MarkBox" Width="20" Height="20" CornerRadius="4" BorderThickness="1.5" BorderBrush="#5C6957" Background="#F4F5ED">
+            <Path x:Name="Tick" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Data="M1,6 L5,10 12,2" Stroke="#1F2A18" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+          </Border>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="MarkBox" Property="BorderBrush" Value="#26321E"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="MarkBox" Property="Background" Value="{StaticResource Accent}"/><Setter TargetName="MarkBox" Property="BorderBrush" Value="#35462B"/><Setter TargetName="Tick" Property="Visibility" Value="Visible"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FocusRing" Property="BorderBrush" Value="#273321"/></Trigger>
         </ControlTemplate.Triggers>
       </ControlTemplate></Setter.Value></Setter>
     </Style>
@@ -125,8 +137,12 @@
           <Button x:Name="OpenButton" Style="{StaticResource Primary}" ToolTip="ABR, GBR oder GIH öffnen (Strg+O)">
             <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Icon}" Data="{StaticResource FolderIcon}"/><TextBlock Margin="8,0,0,0" Text="Pinsel öffnen"/></StackPanel>
           </Button>
-          <Button x:Name="BatchButton" Style="{StaticResource BaseButton}" Margin="8,0,0,0">
-            <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Icon}" Data="{StaticResource ExportIcon}"/><TextBlock Margin="8,0,0,0" Text="Alle exportieren"/></StackPanel>
+          <Button x:Name="BatchButton" Style="{StaticResource BaseButton}" Margin="8,0,0,0" AutomationProperties.Name="{Binding Text, ElementName=BatchLabel}">
+            <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Icon}" Data="{StaticResource ExportIcon}"/><TextBlock x:Name="BatchLabel" Margin="8,0,0,0"/></StackPanel>
+          </Button>
+          <Button x:Name="BatchOptionsButton" Style="{StaticResource BaseButton}" Width="31" Padding="0" Margin="2,0,0,0"
+                  ToolTip="Exportumfang wählen" AutomationProperties.Name="Exportumfang wählen">
+            <Path Width="10" Height="6" Stretch="Uniform" Data="M1,1 L5,5 9,1" Stroke="{StaticResource Ink}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
           </Button>
         </StackPanel>
         <StackPanel Grid.Column="2" Margin="16,0,0,0" Orientation="Horizontal" VerticalAlignment="Top" shell:WindowChrome.IsHitTestVisibleInChrome="True">
@@ -139,7 +155,7 @@
     <Grid Grid.Row="1">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="310" x:Name="InspectorColumn"/></Grid.ColumnDefinitions>
       <Grid x:Name="LibraryArea" Margin="24,23,10,0">
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <StackPanel Margin="0,0,13,17">
           <TextBlock Text="Pinselbibliothek" FontSize="29" FontWeight="SemiBold"/>
           <StackPanel Orientation="Horizontal" Margin="1,6,0,0">
@@ -161,14 +177,27 @@
             <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Icon}" Data="{StaticResource SortIcon}" Width="13" Height="13"/><TextBlock Text="Sortierung" Margin="7,0,0,0"/></StackPanel>
           </Button>
         </Grid>
-        <Button Grid.Row="2" x:Name="WarningsButton" Visibility="Collapsed" Style="{StaticResource BaseButton}" Background="#37352B" Foreground="#F2D79F" HorizontalAlignment="Left" Margin="0,0,0,10"/>
-        <Grid Grid.Row="3">
+        <Border Grid.Row="2" x:Name="MarkSummary" Visibility="Collapsed" Background="#293226" CornerRadius="5" Margin="0,0,13,12" Padding="10,3,3,3">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" x:Name="ClearMarksButton" Content="Markierung aufheben" Style="{StaticResource Ghost}" Foreground="{StaticResource Ink}"/>
+            <TextBlock x:Name="MarkCountText" Foreground="{StaticResource Accent}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,6,0" VerticalAlignment="Center"/>
+          </DockPanel>
+        </Border>
+        <Button Grid.Row="3" x:Name="WarningsButton" Visibility="Collapsed" Style="{StaticResource BaseButton}" Background="#37352B" Foreground="#F2D79F" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+        <Grid Grid.Row="4">
           <ListBox x:Name="Gallery" Background="Transparent" BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel" KeyboardNavigation.TabNavigation="Continue" Focusable="False">
             <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Padding" Value="0"/><Setter Property="Focusable" Value="False"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter/></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
             <ListBox.ItemTemplate><DataTemplate>
               <ItemsControl ItemsSource="{Binding Items}" Tag="{Binding Columns}">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" Columns="{Binding Tag, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate><DataTemplate><Button Style="{StaticResource Tile}" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}"/></DataTemplate></ItemsControl.ItemTemplate>
+                <ItemsControl.ItemTemplate><DataTemplate>
+                  <Grid Margin="0,0,13,14">
+                    <Button Style="{StaticResource Tile}" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}"/>
+                    <CheckBox Style="{StaticResource ExportMarkStyle}" Tag="ExportMark" IsChecked="{Binding Marked,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
+                              HorizontalAlignment="Right" VerticalAlignment="Top" Margin="2"
+                              ToolTip="Für den Export markieren" AutomationProperties.Name="{Binding Name,StringFormat='Für den Export markieren – {0}'}"/>
+                  </Grid>
+                </DataTemplate></ItemsControl.ItemTemplate>
               </ItemsControl>
             </DataTemplate></ListBox.ItemTemplate>
           </ListBox>

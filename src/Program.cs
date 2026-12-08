@@ -6,9 +6,9 @@ using System.Windows;
 [assembly: AssemblyTitle("Brush Viewer")]
 [assembly: AssemblyProduct("Brush Viewer")]
 [assembly: AssemblyDescription("Photoshop- und GIMP-Pinselspitzen betrachten und exportieren")]
-[assembly: AssemblyVersion("0.1.1.0")]
-[assembly: AssemblyFileVersion("0.1.1.0")]
-[assembly: AssemblyInformationalVersion("0.1.1")]
+[assembly: AssemblyVersion("0.2.0.0")]
+[assembly: AssemblyFileVersion("0.2.0.0")]
+[assembly: AssemblyInformationalVersion("0.2.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace BrushViewer
