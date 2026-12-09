@@ -113,8 +113,9 @@ function Test-StartupDropZone {
     }
 
     $unsupported = Send-BrushDrag $zone ([Windows.DragDrop]::PreviewDragOverEvent) @((Join-Path $project 'README.md'))
+    Assert-Test ($unsupported.Effects -eq 'None' -and $highlight.Visibility -eq 'Collapsed') 'unsupported files do not activate the drop zone'
     $multiple = Send-BrushDrag $zone ([Windows.DragDrop]::PreviewDragOverEvent) @($sampleFile, $sampleFile)
-    Assert-Test ($unsupported.Effects -eq 'None' -and $multiple.Effects -eq 'None' -and $highlight.Visibility -eq 'Collapsed') 'invalid or multiple files do not activate the drop zone'
+    Assert-Test ($multiple.Effects -eq 'Copy' -and $highlight.Visibility -eq 'Visible') 'multiple brush files activate the drop zone'
     $enter = Send-BrushDrag $zone ([Windows.DragDrop]::PreviewDragEnterEvent) @($sampleFile)
     Assert-Test ($enter.Effects -eq 'Copy' -and $highlight.Visibility -eq 'Visible') 'valid brush file highlights the drop zone'
     $null = Send-BrushDrag $zone ([Windows.DragDrop]::PreviewDragLeaveEvent) @($sampleFile)
@@ -126,6 +127,71 @@ function Test-StartupDropZone {
     Assert-Test ($zone.Visibility -eq 'Collapsed' -and $highlight.Visibility -eq 'Collapsed' -and
         $window.FindName('LibraryName').Text -eq [IO.Path]::GetFileName($sampleFile)) 'successful drop replaces the drop zone with the loaded collection'
     Write-Output 'OK: empty startup, drag feedback, and brush import through the drop zone.'
+}
+
+function Test-MultiDropAndPng {
+    $png = Join-Path $appearanceDirectory 'Eigene-Pinselspitze.png'
+    $invalid = Join-Path $appearanceDirectory 'Ungueltig.abr'
+    $pixels = [byte[]]@(0, 0, 255, 0, 0, 0, 0, 128, 255, 255, 255, 255)
+    $image = [Windows.Media.Imaging.BitmapSource]::Create(3, 1, 96, 96, [Windows.Media.PixelFormats]::Bgra32, $null, $pixels, 12)
+    $encoder = [Windows.Media.Imaging.PngBitmapEncoder]::new()
+    $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($image))
+    $stream = [IO.File]::Create($png)
+    try { $encoder.Save($stream) } finally { $stream.Dispose() }
+    [IO.File]::WriteAllText($invalid, 'invalid ABR')
+
+    $window.Show()
+    $timer = [Windows.Threading.DispatcherTimer]::new()
+    $timer.Interval = [TimeSpan]::FromMilliseconds(25)
+    $timer.Add_Tick({
+        $options = $app.Windows | Where-Object { $_.IsVisible -and $null -ne $_.FindName('PngAccept') } | Select-Object -First 1
+        if ($options) {
+            $timer.Stop()
+            $options.FindName('PngLuminance').IsChecked = $true
+            $options.FindName('PngTrim').IsChecked = $true
+            Send-Click $options.FindName('PngAccept')
+        }
+    })
+    try {
+        $timer.Start()
+        $drop = Send-BrushDrag $root ([Windows.DragDrop]::PreviewDropEvent) @($sampleFile, $png, $invalid, $sampleFile)
+        Assert-Test ($drop.Effects -eq 'Copy') 'mixed brush and PNG drop is accepted'
+        Wait-Until { $window.FindName('OpenButton').IsEnabled -and @(Get-Entries).Count -eq 10 } 'both valid sources loaded'
+        Assert-Test ($window.FindName('LibraryName').Text -eq '2 Dateien' -and
+            $window.FindName('WarningsButton').Visibility -eq 'Visible') 'invalid file is reported while both valid files remain usable'
+        $imported = @(Get-Entries)[-1]
+        Assert-Test ($imported.SourcePath -eq $png -and $imported.Tip.Width -eq 1 -and $imported.Tip.Height -eq 1 -and
+            $imported.Tip.Alpha[0] -eq 128 -and $null -eq $imported.Tip.Bgra) 'PNG import applies selected luminance mask and trims empty edges'
+        $sourceButton = $window.FindName('SourceButton')
+        Assert-Test ($sourceButton.Visibility -eq 'Visible' -and $sourceButton.ContextMenu.Items.Count -eq 3) 'source selector lists both files'
+        $sourceButton.ContextMenu.Items[2].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent))
+        Assert-Test (@(Get-Entries).Count -eq 1 -and @(Get-Entries)[0].SourcePath -eq $png) 'source selector filters the gallery'
+        $search.Text = 'unmatched'
+        Assert-Test (@(Get-Entries).Count -eq 0) 'search combines with source selector'
+        $search.Clear()
+        Send-Click $window.FindName('AddToPackButton')
+        Assert-Test ($window.FindName('PackLabel').Text -eq 'Eigenes Pack (4)') 'tip keeps its source when added from a multi-file gallery'
+        Write-Output 'OK: mixed multi-file drop, partial import, PNG mask and source filter.'
+
+        $pack = [BrushViewer.Workbench].GetField('pack', $flags).GetValue($bench)
+        $packType = [BrushViewer.Workbench].Assembly.GetType('BrushViewer.PackWindow')
+        $editor = $packType.GetConstructors($flags)[0].Invoke(@($window, $pack))
+        $packWindow = $packType.GetField('window', $flags).GetValue($editor)
+        try {
+            $items = $packWindow.FindName('PackItems')
+            $items.SelectedIndex = 3
+            $packWindow.FindName('PackItemName').Text = 'Eigene Lasur'
+            Send-Click $packWindow.FindName('PackRenameButton')
+            Send-Click $packWindow.FindName('PackMoveUp')
+            Assert-Test ($items.Items[2].Name -eq 'Eigene Lasur' -and $imported.Name -eq 'Eigene-Pinselspitze' -and
+                $packWindow.FindName('PackProjectSave').IsEnabled -and $packWindow.FindName('PackSheetButton').IsEnabled) 'pack UI renames and reorders independently of source and exposes project and preview actions'
+        } finally { $packWindow.Close() }
+        Write-Output 'OK: pack editor rename, ordering, project and preview actions.'
+    } finally {
+        $timer.Stop()
+        [IO.File]::Delete($png)
+        [IO.File]::Delete($invalid)
+    }
 }
 
 function Test-AtelierTheme {
@@ -377,6 +443,7 @@ try {
     Assert-Test ($window.FindName('ExportButton').IsEnabled) 'export enabled'
     Write-Output "OK: imported ABR fixture ($($demo.Count) tips), selection, filtering, empty result, stroke preview and format controls."
     Test-BatchExport
+    Test-MultiDropAndPng
 
     if ($BrushFile) {
         $expected = [BrushViewer.BrushFiles]::Read($BrushFile).Brushes

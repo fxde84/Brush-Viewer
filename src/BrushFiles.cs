@@ -11,7 +11,8 @@ namespace BrushViewer
             {
                 { ".abr", AbrReader.Read },
                 { ".gbr", GimpBrushes.ReadGbr },
-                { ".gih", GimpBrushes.ReadGih }
+                { ".gih", GimpBrushes.ReadGih },
+                { ".png", BrushPng.Read }
             };
 
         public static bool IsSupported(string path)

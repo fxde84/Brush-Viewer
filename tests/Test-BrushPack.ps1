@@ -120,6 +120,65 @@ try {
         Assert-Test ([IO.Directory]::GetFiles($directory, '*.tmp').Length -eq 0) 'temporary pack files removed after cancel'
     } finally { $cancel.Dispose() }
     Write-Output 'OK: cancelled export leaves the previously saved pack intact.'
+
+    $instance = [Reflection.BindingFlags]'Instance,NonPublic'
+    $static = [Reflection.BindingFlags]'Static,NonPublic'
+    $packType = $assembly.GetType('BrushViewer.BrushPack')
+    $projectType = $assembly.GetType('BrushViewer.PackProject')
+    $pack = [Activator]::CreateInstance($packType, $true)
+    $entryConstructor = [BrushViewer.BrushEntry].GetConstructor($instance, $null,
+        [type[]]@([BrushViewer.BrushTip], [int], [int], [string], [bool], [string]), $null)
+    $missingSource = Join-Path $directory 'Nicht mehr vorhandene Quelle.abr'
+    $entries = [BrushViewer.BrushEntry[]]@(
+        $entryConstructor.Invoke(@($mask, 0, 0, $missingSource.PSObject.BaseObject, $true, $null))
+        $entryConstructor.Invoke(@($color, 1, 0, $missingSource.PSObject.BaseObject, $true, $null))
+    )
+    $add = $packType.GetMethod('Add', $instance)
+    Assert-Test ($add.Invoke($pack, (,$entries)) -eq 2) 'pack collects both source tips'
+    $items = $packType.GetField('Items', $instance).GetValue($pack)
+    $colorItem = @($items)[1]
+    $packType.GetMethod('Move', $instance).Invoke($pack, @($colorItem, -1))
+    $packType.GetMethod('Rename', $instance).Invoke($pack, @($colorItem, 'Tinte – neu'))
+    $packType.GetProperty('Name', $instance).SetValue($pack, 'Atelier-Test')
+    $packType.GetProperty('Resolution', $instance).SetValue($pack, '2048')
+    $packType.GetProperty('FormatIndex', $instance).SetValue($pack, 7)
+    $project = $projectType.GetConstructor($instance, $null, [type[]]@($packType), $null).Invoke(@($pack))
+    $projectPath = Join-Path $directory 'Atelier.fxbrushpack'
+    $projectType.GetMethod('Save', $instance).Invoke($project, @($projectPath.PSObject.BaseObject, $false, [Threading.CancellationToken]::None, $null))
+    $loaded = $projectType.GetMethod('Read', $static).Invoke($null, @($projectPath.PSObject.BaseObject, [Threading.CancellationToken]::None))
+    $freshPack = [Activator]::CreateInstance($packType, $true)
+    $packType.GetMethod('Load', $instance).Invoke($freshPack, @($loaded, $projectPath.PSObject.BaseObject))
+    $loadedItems = @($packType.GetField('Items', $instance).GetValue($freshPack))
+    $tipProperty = $loadedItems[0].GetType().GetProperty('Tip', $instance)
+    $loadedTips = [BrushViewer.BrushTip[]]@($loadedItems | ForEach-Object { $tipProperty.GetValue($_) })
+    Assert-Test ($loadedItems.Count -eq 2 -and $loadedItems[0].Name -eq 'Tinte – neu' -and
+        $loadedItems[1].Name -eq $mask.Name -and $loadedItems[0].SourcePath -eq [IO.Path]::GetFileName($missingSource)) 'project restores order, names and source labels without exposing local paths'
+    Assert-Test (($loadedTips[0].Bgra -join ',') -eq ($color.Bgra -join ',') -and
+        ($loadedTips[1].Alpha -join ',') -eq ($mask.Alpha -join ',') -and $loadedTips[1].Spacing -eq $mask.Spacing) 'project stores original color and mask pixels'
+    Assert-Test ($packType.GetProperty('Name', $instance).GetValue($freshPack) -eq 'Atelier-Test' -and
+        $packType.GetProperty('Resolution', $instance).GetValue($freshPack) -eq '2048' -and
+        $packType.GetProperty('FormatIndex', $instance).GetValue($freshPack) -eq 7 -and
+        !$packType.GetProperty('IsDirty', $instance).GetValue($freshPack)) 'project restores export settings'
+    Assert-Test ($add.Invoke($freshPack, (,$entries)) -eq 0 -and $color.Name -eq 'Tinte') 'reloaded tips deduplicate and rename leaves source alone'
+    Write-Output 'OK: portable pack project restores embedded pixels, order, custom names and export settings.'
+
+    $sheet = $assembly.GetType('BrushViewer.PackPreviewSheet').GetMethod('Save', $static)
+    $sheetPath = Join-Path $directory 'Vorschau.png'
+    $sheet.Invoke($null, @($loadedTips, 'Atelier-Test', $sheetPath.PSObject.BaseObject, $false, [Threading.CancellationToken]::None, $null))
+    $page = [Drawing.Bitmap]::new($sheetPath)
+    try { Assert-Test ($page.Width -gt 300 -and $page.Height -gt 160) 'sheet is a readable PNG' }
+    finally { $page.Dispose() }
+    $sheetZip = Join-Path $directory 'Vorschau.zip'
+    $manyTips = [BrushViewer.BrushTip[]]@(1..61 | ForEach-Object { $loadedTips[0] })
+    $sheet.Invoke($null, @($manyTips, 'Atelier-Test', $sheetZip.PSObject.BaseObject, $false, [Threading.CancellationToken]::None, $null))
+    $file = [IO.File]::OpenRead($sheetZip)
+    try {
+        $zip = [IO.Compression.ZipArchive]::new($file, [IO.Compression.ZipArchiveMode]::Read)
+        try {
+            Assert-Test (($zip.Entries.Name -join ',') -eq 'Vorschaubogen-001.png,Vorschaubogen-002.png') 'large sheet includes all numbered PNG pages'
+        } finally { $zip.Dispose() }
+    } finally { $file.Dispose() }
+    Write-Output 'OK: PNG contact sheet and paginated ZIP contact sheet.'
 } finally {
     foreach ($file in [IO.Directory]::EnumerateFiles($directory)) { [IO.File]::Delete($file) }
     [IO.Directory]::Delete($directory)

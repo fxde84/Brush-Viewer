@@ -6,9 +6,9 @@ using System.Windows;
 [assembly: AssemblyTitle(BrushViewer.Program.AppName)]
 [assembly: AssemblyProduct(BrushViewer.Program.AppName)]
 [assembly: AssemblyDescription("Pinselspitzen ansehen, skalieren und zu eigenen Brush Packs zusammenstellen")]
-[assembly: AssemblyVersion("0.3.0.0")]
-[assembly: AssemblyFileVersion("0.3.0.0")]
-[assembly: AssemblyInformationalVersion("0.3.0")]
+[assembly: AssemblyVersion("0.4.0.0")]
+[assembly: AssemblyFileVersion("0.4.0.0")]
+[assembly: AssemblyInformationalVersion("0.4.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace BrushViewer
@@ -33,7 +33,7 @@ namespace BrushViewer
                     workbench.Window.Loaded -= start;
                     try
                     {
-                        await workbench.StartAsync(args.Length > 0 ? args[0] : null);
+                        await workbench.OpenFilesAsync(args);
                     }
                     catch (Exception ex)
                     {

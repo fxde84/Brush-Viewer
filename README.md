@@ -24,12 +24,14 @@ Beide Ansichten zeigen die Galerie mit einer geöffneten ABR-Datei.
 
 ![Startansicht von FX Brush Viewer mit einer Dropzone für ABR-, GBR- und GIH-Dateien](docs/screenshots/dropzone.png)
 
-1. Ziehe eine `.abr`-, `.gbr`- oder `.gih`-Datei auf die **Dropzone** oder klicke auf **Datei auswählen**.
+1. Ziehe eine oder mehrere `.abr`-, `.gbr`-, `.gih`- oder `.png`-Dateien auf die **Dropzone** oder klicke auf **Dateien auswählen**. Mit **Alle Quellen** lässt sich eine einzelne Datei in der gemeinsamen Galerie anzeigen.
 2. Wähle eine Spitze in der Galerie. **Strich** zeigt eine Vorschau aus wiederholten Abdrücken. Per Doppelklick auf eine Kachel öffnest du die Detailansicht mit Zoom.
 3. Wähle im Bereich **Export** den Umfang und das Dateiformat. Du kannst die aktuelle Spitze, markierte Spitzen, Suchtreffer oder die gesamte Sammlung speichern.
 4. Wähle unter **Auflösung** eine Vorgabe oder gib die gewünschte Länge der längsten Kante in Pixeln ein. Die App berechnet die andere Seite proportional und berücksichtigt die Transparenz an den Kanten. Für die Originalgröße bleibt das Feld leer.
 
-Die Galerie lässt sich nach Namen oder Bildgröße sortieren. Markierungen bleiben beim Suchen und Sortieren erhalten. Über **Dunkel** wechselst du zwischen hellem und dunklem Atelier. Die App merkt sich deine Wahl.
+Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als Deckkraftmaske verwenden oder eine Helligkeitsmaske aus den dunklen Bildbereichen erstellen. Die Vorschau zeigt die gewählte Variante. Leere Ränder lassen sich zuschneiden.
+
+Die Galerie lässt sich nach Namen oder Bildgröße sortieren. Markierungen bleiben beim Suchen, Filtern und Sortieren erhalten. Über **Dunkel** wechselst du zwischen hellem und dunklem Atelier. Die App merkt sich deine Wahl.
 
 | Einzel- und Stapelexport | Ausgabe |
 | --- | --- |
@@ -40,9 +42,11 @@ Die Galerie lässt sich nach Namen oder Bildgröße sortieren. Markierungen blei
 
 ## Eigenes Brush Pack zusammenstellen
 
-Über **Zum Pack hinzufügen** sammelst du die aktuelle Spitze. Mit **Markierte zum Pack** übernimmst du mehrere auf einmal. Öffne weitere Dateien und ergänze deine Auswahl. Das Pack bleibt während der laufenden Sitzung erhalten.
+Über **Zum Pack hinzufügen** sammelst du die aktuelle Spitze. Mit **Markierte zum Pack** übernimmst du mehrere auf einmal. Öffne weitere Dateien und ergänze deine Auswahl. Im Fenster **Eigenes Pack** kannst du Spitzen umbenennen, verschieben und entfernen.
 
-Unter **Eigenes Pack** kannst du die Liste prüfen, Spitzen entfernen und Name, Format und Auflösung für den Export wählen.
+- **Projekt speichern** legt eine bearbeitbare `.fxbrushpack`-Datei mit den eingebetteten Spitzen in ihrer jeweiligen Größe, ihrer Reihenfolge und den Exportvorgaben an. Über **Projekt öffnen** kannst du sie auch ohne die Quelldateien weiterbearbeiten.
+- **Vorschaubogen exportieren** erstellt eine nummerierte PNG-Übersicht mit Namen und Originalgrößen. Für mehr als 60 Spitzen enthält ein ZIP mehrere PNG-Seiten.
+- **Pack exportieren** erzeugt die Dateien für andere Programme. Dafür kannst du Format und Auflösung wählen.
 
 ![Fenster Eigenes Brush Pack im dunklen Atelier mit drei Pinselspitzen aus zwei Dateien](docs/screenshots/eigenes-pack.png)
 

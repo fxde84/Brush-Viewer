@@ -25,8 +25,9 @@ try {
         '/resource:assets\BrushViewer.ico,BrushViewer.Icon',
         '/resource:src\MainWindow.xaml,BrushViewer.MainWindow.xaml',
         '/resource:src\PackWindow.xaml,BrushViewer.PackWindow.xaml',
+        '/resource:src\PngImportWindow.xaml,BrushViewer.PngImportWindow.xaml',
         '/reference:System.Xaml.dll', '/reference:System.Windows.Forms.dll',
-        '/reference:System.Drawing.dll', '/reference:System.IO.Compression.dll',
+        '/reference:System.Drawing.dll', '/reference:System.IO.Compression.dll', '/reference:System.Runtime.Serialization.dll',
         "/reference:$frameworkRoot\WPF\WindowsBase.dll",
         "/reference:$frameworkRoot\WPF\PresentationFramework.dll",
         "/reference:$frameworkRoot\WPF\PresentationCore.dll"

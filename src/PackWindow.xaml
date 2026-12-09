@@ -7,12 +7,14 @@
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <StackPanel Margin="0,0,0,17">
       <TextBlock Text="Eigenes Brush Pack" FontFamily="Georgia" FontSize="30"/>
-      <TextBlock x:Name="PackCount" Foreground="{DynamicResource Muted}" Margin="0,5,0,0"/>
+      <TextBlock x:Name="PackCount" Foreground="{DynamicResource Muted}" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
     </StackPanel>
 
     <Grid Grid.Row="1">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="285"/></Grid.ColumnDefinitions>
-      <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Margin="0,0,16,0">
+      <Grid Margin="0,0,16,0">
+        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8">
         <Grid>
           <ListBox x:Name="PackItems" SelectionMode="Extended" Background="Transparent" BorderThickness="0" Padding="5"
                    ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True" VirtualizingPanel.VirtualizationMode="Recycling"
@@ -53,6 +55,18 @@
                      Margin="18" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/>
         </Grid>
       </Border>
+        <DockPanel Grid.Row="1" Margin="0,8,0,0">
+          <Button x:Name="PackMoveUp" DockPanel.Dock="Left" Content="↑" Style="{DynamicResource BaseButton}" ToolTip="Spitze nach oben"
+                  AutomationProperties.Name="Spitze nach oben" Margin="0,0,4,0"/>
+          <Button x:Name="PackMoveDown" DockPanel.Dock="Left" Content="↓" Style="{DynamicResource BaseButton}" ToolTip="Spitze nach unten"
+                  AutomationProperties.Name="Spitze nach unten" Margin="0,0,8,0"/>
+          <Button x:Name="PackRenameButton" DockPanel.Dock="Right" Content="Umbenennen" Style="{DynamicResource BaseButton}" Margin="6,0,0,0"/>
+          <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="7">
+            <TextBox x:Name="PackItemName" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Ink}" Padding="6,0" MaxLength="255"
+                     VerticalContentAlignment="Center" AutomationProperties.Name="Name der ausgewählten Pinselspitze"/>
+          </Border>
+        </DockPanel>
+      </Grid>
 
       <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel>
@@ -83,7 +97,12 @@
             </Border>
           </DockPanel>
           <TextBlock x:Name="ResolutionNote" Style="{DynamicResource Meta}" TextWrapping="Wrap" Margin="0,5,0,9"/>
-          <Button x:Name="PackExportButton" Content="Pack speichern" Style="{DynamicResource Primary}" MinHeight="41"/>
+          <Button x:Name="PackExportButton" Content="Pack exportieren" Style="{DynamicResource Primary}" MinHeight="41"/>
+          <Button x:Name="PackSheetButton" Content="Vorschaubogen exportieren" Style="{DynamicResource BaseButton}" Margin="0,8,0,0"/>
+          <UniformGrid Columns="2" Margin="0,12,0,0">
+            <Button x:Name="PackProjectSave" Content="Projekt speichern" Style="{DynamicResource BaseButton}" Margin="0,0,4,0"/>
+            <Button x:Name="PackProjectOpen" Content="Projekt öffnen" Style="{DynamicResource BaseButton}" Margin="4,0,0,0"/>
+          </UniformGrid>
         </StackPanel>
       </ScrollViewer>
     </Grid>
