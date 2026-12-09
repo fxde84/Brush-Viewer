@@ -31,7 +31,7 @@ Beide Ansichten zeigen die Galerie mit einer geöffneten ABR-Datei.
 
 Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als Deckkraftmaske verwenden oder eine Helligkeitsmaske aus den dunklen Bildbereichen erstellen. Die Vorschau zeigt die gewählte Variante. Leere Ränder lassen sich zuschneiden.
 
-Die Galerie lässt sich nach Namen oder Bildgröße sortieren. Markierungen bleiben beim Suchen, Filtern und Sortieren erhalten. **Bibliothek leeren** führt zurück zur Dropzone und behält die Spitzen in **Eigenes Pack**. Über **Dunkel** wechselst du zwischen hellem und dunklem Atelier. Die App merkt sich deine Wahl.
+Die Galerie lässt sich nach Namen oder Bildgröße sortieren. Markierungen bleiben beim Suchen, Filtern und Sortieren erhalten. **Bibliothek leeren** führt zurück zur Dropzone und behält die Spitzen in **Eigenes Pack**. Oben wechselst du zwischen hellem und dunklem Atelier sowie über **DE / EN** zwischen Deutsch und Englisch. Die App merkt sich beide Einstellungen.
 
 | Einzel- und Stapelexport | Ausgabe |
 | --- | --- |

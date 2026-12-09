@@ -78,29 +78,12 @@ namespace BrushViewer
 
         internal static bool ReadDarkPreference(string path)
         {
-            try { return File.ReadAllText(path).Trim() == "dark"; }
-            catch (IOException) { return false; }
-            catch (UnauthorizedAccessException) { return false; }
+            return AppPreferences.Read(path) == "dark";
         }
 
         internal static void SavePreference(string path, bool dark)
         {
-            string staging = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-            try
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(path));
-                File.WriteAllText(staging, dark ? "dark" : "light");
-                if (File.Exists(path)) File.Replace(staging, path, null);
-                else File.Move(staging, path);
-            }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
-            finally
-            {
-                try { File.Delete(staging); }
-                catch (IOException) { }
-                catch (UnauthorizedAccessException) { }
-            }
+            AppPreferences.Save(path, dark ? "dark" : "light");
         }
 
         [DllImport("dwmapi.dll")]

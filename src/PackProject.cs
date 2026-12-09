@@ -13,7 +13,7 @@ namespace BrushViewer
     internal sealed class PackProject
     {
         internal const string Extension = ".fxbrushpack";
-        internal const string Filter = "FX Brush Pack-Projekt (*" + Extension + ")|*" + Extension;
+        internal static string Filter { get { return AppText.Get("BrushPackProject") + " (*" + Extension + ")|*" + Extension; } }
         private const long MaxManifestBytes = 32L * 1024 * 1024;
         private const int Version = 1;
         private static readonly DataContractJsonSerializer Serializer =
@@ -77,7 +77,7 @@ namespace BrushViewer
                 {
                     cancellation.ThrowIfCancellationRequested();
                     Serializer.WriteObject(metadata, manifest);
-                    if (metadata.Length > MaxManifestBytes) throw new InvalidDataException("Die Projektdaten sind zu groß.");
+                    if (metadata.Length > MaxManifestBytes) throw new InvalidDataException(AppText.Get("ProjectDataLimit"));
                     metadata.Position = 0;
                     using (var entry = zip.CreateEntry("manifest.json").Open()) metadata.CopyTo(entry);
 
@@ -106,16 +106,16 @@ namespace BrushViewer
             {
                 if (file.Length > BrushPack.MaxBytes + 2 * MaxManifestBytes ||
                     zip.Entries.Count == 0 || zip.Entries.Count > BrushPack.MaxTips + 1)
-                    throw new InvalidDataException("Das Brush Pack-Projekt ist zu groß oder leer.");
+                    throw new InvalidDataException(AppText.Get("ProjectSizeInvalid"));
                 var byPath = new Dictionary<string, ZipArchiveEntry>(StringComparer.Ordinal);
                 foreach (var entry in zip.Entries)
                 {
-                    if (byPath.ContainsKey(entry.FullName)) throw new InvalidDataException("Das Projekt enthält doppelte Dateieinträge.");
+                    if (byPath.ContainsKey(entry.FullName)) throw new InvalidDataException(AppText.Get("ProjectDuplicateEntries"));
                     byPath.Add(entry.FullName, entry);
                 }
                 ZipArchiveEntry manifestEntry;
                 if (!byPath.TryGetValue("manifest.json", out manifestEntry) || manifestEntry.Length > MaxManifestBytes)
-                    throw new InvalidDataException("Die Projektbeschreibung fehlt oder ist zu groß.");
+                    throw new InvalidDataException(AppText.Get("ProjectManifestMissing"));
                 Manifest manifest;
                 using (var stream = manifestEntry.Open())
                 using (var metadata = new MemoryStream())
@@ -126,19 +126,19 @@ namespace BrushViewer
                     {
                         cancellation.ThrowIfCancellationRequested();
                         if (metadata.Length + count > MaxManifestBytes)
-                            throw new InvalidDataException("Die Projektbeschreibung ist zu groß.");
+                            throw new InvalidDataException(AppText.Get("ProjectManifestLimit"));
                         metadata.Write(buffer, 0, count);
                     }
                     metadata.Position = 0;
                     manifest = (Manifest)Serializer.ReadObject(metadata);
                 }
                 if (manifest == null || manifest.Version != Version)
-                    throw new InvalidDataException("Diese Brush Pack-Projektversion wird nicht unterstützt.");
+                    throw new InvalidDataException(AppText.Get("ProjectUnsupportedVersion"));
                 if (manifest.Tips == null || manifest.Tips.Length > BrushPack.MaxTips ||
                     manifest.Tips.Length != byPath.Count - 1 || manifest.Name == null || manifest.Name.Length > 100 ||
                     manifest.Resolution == null || manifest.Resolution.Length > 12 ||
                     manifest.FormatIndex < 0 || manifest.FormatIndex >= 8)
-                    throw new InvalidDataException("Die Projektbeschreibung enthält ungültige Pack-Einstellungen.");
+                    throw new InvalidDataException(AppText.Get("ProjectSettingsInvalid"));
 
                 var items = new PackItem[manifest.Tips.Length];
                 var keys = new HashSet<string>(StringComparer.Ordinal);
@@ -152,14 +152,14 @@ namespace BrushViewer
                         record.Key == null || record.Key.Length != 44 || !keys.Add(record.Key) ||
                         record.Width < 1 || record.Width > BrushScaling.MaxEdge ||
                         record.Height < 1 || record.Height > BrushScaling.MaxEdge || record.Spacing < 0)
-                        throw new InvalidDataException("Die Metadaten einer Projektspitze sind ungültig.");
+                        throw new InvalidDataException(AppText.Get("ProjectTipMetadataInvalid"));
 
                     long pixels = (long)record.Width * record.Height;
                     long bytes = pixels * (record.Color ? 4 : 1);
                     ZipArchiveEntry tipEntry;
                     if (pixels > BrushScaling.MaxPixels || bytes > remaining ||
                         !byPath.TryGetValue(TipPath(i), out tipEntry) || tipEntry.Length != bytes)
-                        throw new InvalidDataException("Die Pixeldaten einer Projektspitze fehlen oder haben eine ungültige Größe.");
+                        throw new InvalidDataException(AppText.Get("ProjectTipDataInvalid"));
 
                     var data = new byte[(int)bytes];
                     using (var stream = tipEntry.Open())
@@ -168,10 +168,10 @@ namespace BrushViewer
                         {
                             cancellation.ThrowIfCancellationRequested();
                             int count = stream.Read(data, offset, Math.Min(data.Length - offset, 65536));
-                            if (count == 0) throw new EndOfStreamException("Die Pixeldaten einer Projektspitze sind unvollständig.");
+                            if (count == 0) throw new EndOfStreamException(AppText.Get("ProjectTipTruncated"));
                             offset += count;
                         }
-                        if (stream.ReadByte() != -1) throw new InvalidDataException("Die Projektspitze enthält überzählige Pixeldaten.");
+                        if (stream.ReadByte() != -1) throw new InvalidDataException(AppText.Get("ProjectTipExtraData"));
                     }
                     remaining -= bytes;
                     var tip = new BrushTip { Name = record.Name, Width = record.Width, Height = record.Height, Spacing = record.Spacing };

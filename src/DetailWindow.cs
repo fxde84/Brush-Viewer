@@ -31,8 +31,12 @@ namespace BrushViewer
         {
             this.tip = tip;
             Owner = owner;
-            Title = "Pinselspitze · " + Program.AppName;
-            if (owner != null) Icon = owner.Icon;
+            Title = AppText.Get("BrushTip") + " · " + Program.AppName;
+            if (owner != null)
+            {
+                Icon = owner.Icon;
+                Language = owner.Language;
+            }
             WindowStartupLocation = owner == null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner;
             Width = Math.Min(1040, SystemParameters.WorkArea.Width);
             Height = Math.Min(740, SystemParameters.WorkArea.Height);
@@ -71,7 +75,7 @@ namespace BrushViewer
             Grid.SetColumn(choices, 1);
             bar.Children.Add(choices);
             Style chip = TryFindResource("Chip") as Style;
-            AddZoom(choices, chip, "Einpassen", 0);
+            AddZoom(choices, chip, AppText.Get("FitZoom"), 0);
             AddZoom(choices, chip, "50 %", 0.5);
             AddZoom(choices, chip, "100 %", 1);
             AddZoom(choices, chip, "200 %", 2);

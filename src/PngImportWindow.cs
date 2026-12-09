@@ -20,6 +20,7 @@ namespace BrushViewer
                 window = (Window)XamlReader.Load(stream);
             window.Owner = owner;
             window.Icon = owner.Icon;
+            window.Language = owner.Language;
             window.Width = Math.Min(window.Width, SystemParameters.WorkArea.Width);
             window.Resources.MergedDictionaries.Add(owner.Resources);
             window.SourceInitialized += delegate { AtelierTheme.UpdateNativeTitleBar(window); };
@@ -28,7 +29,7 @@ namespace BrushViewer
             var trim = (CheckBox)window.FindName("PngTrim");
             var image = (Image)window.FindName("PngPreview");
             var summary = (TextBlock)window.FindName("PngSummary");
-            summary.Text = count == 1 ? sample.Name : count + " PNG-Dateien · Vorschau für " + sample.Name;
+            summary.Text = count == 1 ? sample.Name : AppText.Get("PngPreviewSummary", count, sample.Name);
             Func<PngMode> mode = () => alpha.IsChecked == true ? PngMode.Alpha :
                 luminance.IsChecked == true ? PngMode.Luminance : PngMode.Color;
             RoutedEventHandler preview = delegate

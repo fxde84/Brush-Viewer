@@ -17,6 +17,7 @@ $sampleFile = Join-Path $project 'assets\Beispielsammlung.abr'
 $null = [Reflection.Assembly]::LoadFrom($executable)
 $appearanceDirectory = Join-Path ([IO.Path]::GetTempPath()) ('FXBrushViewer-Test-' + [Guid]::NewGuid().ToString('N'))
 $appearancePath = Join-Path $appearanceDirectory 'appearance.txt'
+$languagePath = Join-Path $appearanceDirectory 'language.txt'
 $flags = [Reflection.BindingFlags]'NonPublic,Instance'
 $constructor = [BrushViewer.Workbench].GetConstructor($flags, $null, [type[]]@([string]), $null)
 $appearanceArguments = [object[]]@($appearancePath.PSObject.BaseObject)
@@ -277,6 +278,88 @@ function Test-AtelierTheme {
     Write-Output 'OK: Atelier light and dark palettes, state preservation and restored preference.'
 }
 
+function Test-Language {
+    $item = $window.FindName('LanguageButton').ContextMenu.Items[1]
+    $expectedPack = $window.FindName('PackLabel').Text -replace '^Eigenes Pack', 'My Pack'
+    $entries = @(Get-Entries)
+    $entries[0].Marked = $true
+    $selectedBefore = $name.Text
+    $item.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent, $item))
+    Update-Layout
+    Assert-Test ([IO.File]::ReadAllText($languagePath) -eq 'en' -and
+        $window.FindName('LanguageButton').Content -eq 'EN' -and $window.Language.IetfLanguageTag -eq 'en-US') 'English is active and saved'
+    Assert-Test ($window.FindName('OpenButton').ToolTip -match '^Open one or more' -and
+        $window.FindName('ClearLibraryButton').Content -eq 'Clear library' -and
+        $window.FindName('DropOpenButton').Content -eq 'Choose files' -and
+        $window.FindName('SearchHint').Text -eq 'Search brushes' -and
+        $window.FindName('CountText').Text -match 'brush tips$') 'English updates static and dynamic workbench labels'
+    Assert-Test ($window.FindName('ScopeLabel').Text -eq 'Marked tips (1)' -and
+        $window.FindName('ResolutionPresets').ContextMenu.Items[0].Header -eq 'Original size' -and
+        $window.FindName('PackLabel').Text -eq $expectedPack -and
+        [object]::ReferenceEquals(@(Get-Entries)[0], $entries[0]) -and $entries[0].Marked -and
+        $name.Text -eq $selectedBefore) 'language switch preserves the gallery, mark, preview and pack'
+
+    $theme = $window.FindName('ThemeToggle')
+    Toggle-CheckBox $theme
+    Assert-Test ($window.FindName('ClearLibraryButton').Content -eq 'Clear library') 'theme changes preserve English resources'
+    Toggle-CheckBox $theme
+
+    $assembly = [BrushViewer.Workbench].Assembly
+    $pack = [BrushViewer.Workbench].GetField('pack', $flags).GetValue($bench)
+    $packType = $assembly.GetType('BrushViewer.PackWindow')
+    $editor = $packType.GetConstructors($flags)[0].Invoke(@($window, $pack))
+    $packWindow = $packType.GetField('window', $flags).GetValue($editor)
+    try {
+        Assert-Test ($packWindow.Title -like 'My Brush Pack * FX Brush Viewer') 'English pack window title'
+        Assert-Test ($packWindow.FindName('PackProjectSave').Content -eq 'Save project' -and
+            $packWindow.FindName('PackSheetButton').Content -eq 'Export preview sheet') 'English pack file actions'
+        Assert-Test ($packWindow.FindName('PackFormatLabel').Text -eq 'ZIP with PNG') 'English pack export format'
+    } finally { $packWindow.Close() }
+
+    $pngLabels = [Collections.Generic.List[string]]::new()
+    $sample = [BrushViewer.BrushTip]::new()
+    $sample.Name = 'Preview sample'
+    $sample.Width = $sample.Height = 1
+    $sample.Bgra = [byte[]]@(0, 0, 0, 255)
+    $chooser = $assembly.GetType('BrushViewer.PngImportWindow').GetMethod('Choose', [Reflection.BindingFlags]'Static,NonPublic')
+    $timer = [Windows.Threading.DispatcherTimer]::new()
+    $timer.Interval = [TimeSpan]::FromMilliseconds(25)
+    $timer.Add_Tick({
+        $options = $app.Windows | Where-Object { $_.IsVisible -and $null -ne $_.FindName('PngAccept') } | Select-Object -First 1
+        if ($options) {
+            $timer.Stop()
+            $pngLabels.Add($options.Title)
+            $pngLabels.Add($options.FindName('PngLuminance').Content)
+            Send-Click $options.FindName('PngAccept')
+        }
+    })
+    try {
+        $timer.Start()
+        $null = $chooser.Invoke($null, @($window, $sample, 2))
+        Assert-Test ($pngLabels.Count -eq 2 -and $pngLabels[0] -like 'PNG as a brush tip * FX Brush Viewer' -and
+            $pngLabels[1] -eq 'Brightness as mask') 'PNG import uses English'
+    } finally { $timer.Stop() }
+
+    $abr = [IO.MemoryStream]::new([byte[]]@(0, 0, 0, 0))
+    try {
+        $message = ''
+        try { $null = [BrushViewer.AbrReader]::Read($abr) } catch { $message = $_.Exception.GetBaseException().Message }
+        Assert-Test ($message.StartsWith('Unknown ABR version')) 'parser errors use English too'
+    } finally { $abr.Dispose() }
+
+    $reopened = $constructor.Invoke($appearanceArguments)
+    try {
+        Assert-Test ($reopened.Window.FindName('LanguageButton').Content -eq 'EN' -and
+            $reopened.Window.FindName('DropTitle').Text -eq 'Drop brush files here') 'a new workbench restores English'
+    } finally { $reopened.Window.Close() }
+
+    $german = $window.FindName('LanguageButton').ContextMenu.Items[0]
+    $german.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent, $german))
+    Assert-Test ([IO.File]::ReadAllText($languagePath) -eq 'de' -and
+        $window.FindName('ClearLibraryButton').Content -eq 'Bibliothek leeren') 'switching back restores German'
+    Write-Output 'OK: live English and German workbench, pack and PNG import UI, localized parser error, saved language and preserved session state.'
+}
+
 function Test-BatchExport {
     $fixtureNames = @('Laub klein', 'Korn', 'Laub', 'Moos', 'Laub')
     $workDir = Join-Path ([IO.Path]::GetTempPath()) ('BrushViewer-Selection-' + [Guid]::NewGuid().ToString('N'))
@@ -439,6 +522,8 @@ if (-not $app) {
 }
 
 try {
+    [void][IO.Directory]::CreateDirectory($appearanceDirectory)
+    [IO.File]::WriteAllText($languagePath, 'de')
     $bench = $constructor.Invoke($appearanceArguments)
     $window = $bench.Window
     $root = $window.Content
@@ -504,6 +589,7 @@ try {
     Test-IncrementalImport
     Test-BatchExport
     Test-MultiDropAndPng
+    Test-Language
 
     if ($BrushFile) {
         Send-Click $window.FindName('ClearLibraryButton')
@@ -532,5 +618,6 @@ finally {
     if ($window) { $window.Close() }
     [Threading.SynchronizationContext]::SetSynchronizationContext($previous)
     if ([IO.File]::Exists($appearancePath)) { [IO.File]::Delete($appearancePath) }
+    if ([IO.File]::Exists($languagePath)) { [IO.File]::Delete($languagePath) }
     if ([IO.Directory]::Exists($appearanceDirectory)) { [IO.Directory]::Delete($appearanceDirectory) }
 }

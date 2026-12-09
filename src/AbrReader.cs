@@ -47,23 +47,23 @@ namespace BrushViewer
         {
             if (stream == null) throw new ArgumentNullException("stream");
             if (!stream.CanRead || !stream.CanSeek)
-                throw new ArgumentException("Zum Lesen wird ein lesbarer, positionierbarer Stream benötigt.", "stream");
+                throw new ArgumentException(AppText.Get("AbrReadableStream"), "stream");
             var input = new Input(stream, stream.Length);
             var state = new ImportState();
             int major = input.UInt16();
             int second = input.UInt16();
             if (major == 5 && second == 0x1607)
-                throw new InvalidDataException("Diese Datei enthält macOS-Begleitdaten. Öffne die gleichnamige ABR-Datei außerhalb des Ordners __MACOSX.");
+                throw new InvalidDataException(AppText.Get("AbrMacMetadata"));
             if (major == 1 || major == 2)
                 ReadLegacy(input, major, second, state);
             else if (major == 6 || major == 7 || major == 9 || major == 10)
             {
                 if (second != 1 && second != 2)
-                    throw new InvalidDataException("Die ABR-Unterversion " + major + "." + second + " wird nicht unterstützt.");
+                    throw new InvalidDataException(AppText.Get("AbrSubversion", major, second));
                 ReadSections(input, second, state);
             }
             else
-                throw new InvalidDataException("Unbekannte ABR-Version " + major + ". Unterstützt werden 1, 2, 6, 7, 9 und 10.");
+                throw new InvalidDataException(AppText.Get("AbrVersion", major));
             return state.Finish();
         }
 
@@ -92,10 +92,10 @@ namespace BrushViewer
                     if (!String.IsNullOrEmpty(id) && (PresetNames.TryGetValue(id, out name) || Names.TryGetValue(id, out name)))
                         Library.Brushes[i].Name = name;
                 }
-                if (warningCount > 40) Library.Warnings.Add((warningCount - 40) + " weitere Hinweise.");
-                if (Procedural > 0) Library.Warnings.Add(Procedural + " parametrische Pinselvorgabe(n) enthalten keine eigene Bildmaske.");
+                if (warningCount > 40) Library.Warnings.Add(AppText.Get("AbrMoreWarnings", warningCount - 40));
+                if (Procedural > 0) Library.Warnings.Add(AppText.Get("AbrProcedural", Procedural));
                 if (Library.Brushes.Count == 0 && Library.Warnings.Count == 0)
-                    Library.Warnings.Add("Diese Bibliothek enthält keine eingebetteten Pinselspitzen.");
+                    Library.Warnings.Add(AppText.Get("AbrNoEmbeddedTips"));
                 return Library;
             }
         }
@@ -113,10 +113,10 @@ namespace BrushViewer
                 }
                 catch (InvalidDataException ex)
                 {
-                    state.Warn("Die Bibliothek endet vor Eintrag " + (i + 1) + ". " + ex.Message);
+                    state.Warn(AppText.Get("AbrPrematureEnd", i + 1, ex.Message));
                     break;
                 }
-                if (++state.Entries > MaxEntries) { state.Warn("Das Eintragslimit wurde erreicht."); break; }
+                if (++state.Entries > MaxEntries) { state.Warn(AppText.Get("AbrEntryLimit")); break; }
                 try
                 {
                     if (type == 2)
@@ -128,9 +128,9 @@ namespace BrushViewer
                         AddSample(entry, state, name, null, spacing > 0 ? spacing : 25);
                     }
                     else if (type == 1) state.Procedural++;
-                    else state.Warn("Eintrag " + state.Entries + " hat einen unbekannten Pinseltyp (" + type + ").");
+                    else state.Warn(AppText.Get("AbrUnknownType", state.Entries, type));
                 }
-                catch (InvalidDataException ex) { state.Warn("Pinsel " + state.Entries + " übersprungen. " + ex.Message); }
+                catch (InvalidDataException ex) { state.Warn(AppText.Get("AbrSkipped", state.Entries, ex.Message)); }
                 entry.Finish();
             }
         }
@@ -140,17 +140,17 @@ namespace BrushViewer
             int sections = 0;
             while (input.Remaining > 0)
             {
-                if (++sections > MaxEntries) { state.Warn("Das Abschnittslimit wurde erreicht."); break; }
+                if (++sections > MaxEntries) { state.Warn(AppText.Get("AbrSectionLimit")); break; }
                 if (input.Remaining < 12 || input.Ascii(4) != "8BIM")
                 {
-                    state.Warn("Ungültiger oder unvollständiger ABR-Abschnitt.");
+                    state.Warn(AppText.Get("AbrInvalidSection"));
                     break;
                 }
                 string key = input.Ascii(4);
                 long length = input.UInt32();
                 if (length > input.Remaining)
                 {
-                    state.Warn("Der ABR-Abschnitt „" + key + "“ ist unvollständig.");
+                    state.Warn(AppText.Get("AbrIncompleteSection", key));
                     length = input.Remaining;
                 }
                 Input section = input.Block(length);
@@ -163,7 +163,7 @@ namespace BrushViewer
                 }
                 catch (InvalidDataException ex)
                 {
-                    string field = key == "desc" ? "Pinselbezeichnungen nur teilweise lesbar. " : "Pinselabschnitt unvollständig. ";
+                    string field = AppText.Get(key == "desc" ? "AbrPartialNames" : "AbrPartialSection") + " ";
                     state.Warn(field + ex.Message);
                 }
                 section.Finish();
@@ -177,7 +177,7 @@ namespace BrushViewer
         {
             while (section.Remaining > 0)
             {
-                if (++state.Entries > MaxEntries) { state.Warn("Das Eintragslimit wurde erreicht."); return; }
+                if (++state.Entries > MaxEntries) { state.Warn(AppText.Get("AbrEntryLimit")); return; }
                 long size = section.UInt32();
                 Input entry = section.Block(size);
                 try
@@ -186,7 +186,7 @@ namespace BrushViewer
                     entry.Skip(minor == 1 ? 10 : 264);
                     AddSample(entry, state, null, id);
                 }
-                catch (InvalidDataException ex) { state.Warn("Pinsel " + state.Entries + " übersprungen. " + ex.Message); }
+                catch (InvalidDataException ex) { state.Warn(AppText.Get("AbrSkipped", state.Entries, ex.Message)); }
                 entry.Finish();
                 section.Skip(Math.Min((4 - size % 4) % 4, section.Remaining));
             }
@@ -197,18 +197,18 @@ namespace BrushViewer
             int top = entry.Int32(), left = entry.Int32();
             long height = (long)entry.Int32() - top, width = (long)entry.Int32() - left;
             if (width <= 0 || height <= 0 || width > 16384 || height > 16384 || width * height > MaxTipPixels)
-                throw new InvalidDataException("Ungültige oder zu große Bildabmessungen (" + width + " × " + height + ").");
+                throw new InvalidDataException(AppText.Get("AbrDimensions", width, height));
             if (width * height > MaxLibraryPixels - state.PixelCount)
-                throw new InvalidDataException("Das Speicherlimit von 512 MiB für die Pinselmasken ist erreicht.");
+                throw new InvalidDataException(AppText.Get("AbrMaskMemory"));
             int depth = entry.UInt16(), compression = entry.Byte();
             if (depth != 1 && depth != 8 && depth != 16)
-                throw new InvalidDataException("Nicht unterstützte Farbtiefe (" + depth + " Bit).");
+                throw new InvalidDataException(AppText.Get("AbrBitDepth", depth));
             if (compression != 0 && compression != 1)
-                throw new InvalidDataException("Unbekannte Komprimierung (" + compression + ").");
+                throw new InvalidDataException(AppText.Get("AbrCompression", compression));
             byte[] alpha = ReadPixels(entry, (int)width, (int)height, depth, compression);
             state.Library.Brushes.Add(new BrushTip
             {
-                Name = String.IsNullOrWhiteSpace(name) ? "Pinsel " + state.Entries.ToString("000") : name,
+                Name = String.IsNullOrWhiteSpace(name) ? AppText.Get("AbrFallbackName", state.Entries) : name,
                 Width = (int)width, Height = (int)height, Alpha = alpha, Spacing = spacing
             });
             state.Ids.Add(id);
@@ -232,7 +232,7 @@ namespace BrushViewer
                 {
                     lengths[y] = entry.UInt16();
                     if (lengths[y] < ((stride + 127) / 128) * 2)
-                        throw new InvalidDataException("Eine PackBits-Zeile ist zu kurz.");
+                        throw new InvalidDataException(AppText.Get("AbrPackBitsShort"));
                     largest = Math.Max(largest, lengths[y]);
                     total += lengths[y];
                 }
@@ -294,7 +294,7 @@ namespace BrushViewer
                 if (header == 128) continue;
                 int count = header < 128 ? header + 1 : 257 - header;
                 if (count > end - position || (header < 128 ? count : 1) > length - input)
-                    throw new InvalidDataException("Ungültige PackBits-Lauflänge.");
+                    throw new InvalidDataException(AppText.Get("AbrPackBitsRun"));
                 if (header < 128)
                 {
                     Buffer.BlockCopy(packed, input, output, position, count);
@@ -307,7 +307,7 @@ namespace BrushViewer
                     for (int j = 0; j < count; j++) output[position++] = value;
                 }
             }
-            if (position != end) throw new InvalidDataException("Eine PackBits-Zeile ist unvollständig.");
+            if (position != end) throw new InvalidDataException(AppText.Get("AbrPackBitsIncomplete"));
         }
 
         // A block shares the stream cursor with its parent and enforces its own end.
@@ -320,7 +320,7 @@ namespace BrushViewer
             public long Remaining { get { return end - stream.Position; } }
             public void Require(long size)
             {
-                if (size < 0 || size > Remaining) throw new InvalidDataException("Die Daten enden vor der angegebenen Länge.");
+                if (size < 0 || size > Remaining) throw new InvalidDataException(AppText.Get("AbrTruncated"));
             }
             public Input Block(long size) { Require(size); return new Input(stream, stream.Position + size); }
             public void Finish() { stream.Position = end; }
@@ -335,7 +335,7 @@ namespace BrushViewer
             {
                 Require(1);
                 int b = stream.ReadByte();
-                if (b < 0) throw new InvalidDataException("Unerwartetes Dateiende.");
+                if (b < 0) throw new InvalidDataException(AppText.Get("UnexpectedEnd"));
                 return b;
             }
             public int UInt16() { return (Byte() << 8) | Byte(); }
@@ -347,7 +347,7 @@ namespace BrushViewer
                 while (count > 0)
                 {
                     int n = stream.Read(data, offset, count);
-                    if (n <= 0) throw new InvalidDataException("Unerwartetes Dateiende.");
+                    if (n <= 0) throw new InvalidDataException(AppText.Get("UnexpectedEnd"));
                     offset += n;
                     count -= n;
                 }
@@ -362,7 +362,7 @@ namespace BrushViewer
             public string Key()
             {
                 uint size = UInt32();
-                if (size > 4096) throw new InvalidDataException("Zu langer Metadaten-Schlüssel.");
+                if (size > 4096) throw new InvalidDataException(AppText.Get("AbrMetadataKey"));
                 return Ascii(size == 0 ? 4 : (int)size);
             }
             public string Unicode()
@@ -388,12 +388,12 @@ namespace BrushViewer
             internal DescriptorNames(Input input, ImportState state) { this.input = input; this.state = state; }
             internal void Read()
             {
-                if (input.UInt32() != 16) throw new InvalidDataException("Unbekannte Metadatenversion.");
+                if (input.UInt32() != 16) throw new InvalidDataException(AppText.Get("AbrMetadataVersion"));
                 Object(0, false);
             }
             private void Count(int depth)
             {
-                if (depth > 48 || ++values > 1000000) throw new InvalidDataException("Zu viele verschachtelte Metadaten.");
+                if (depth > 48 || ++values > 1000000) throw new InvalidDataException(AppText.Get("AbrMetadataDepth"));
             }
             private string Object(int depth, bool isPrimaryShape)
             {
@@ -445,7 +445,7 @@ namespace BrushViewer
                     case "enum": input.Key(); input.Key(); break;
                     case "type": case "GlbC": input.Unicode(); input.Key(); break;
                     case "tdta": case "alis": case "Pth ": input.Skip(input.UInt32()); break;
-                    default: throw new InvalidDataException("Unbekannter Metadatentyp „" + type + "“.");
+                    default: throw new InvalidDataException(AppText.Get("AbrMetadataType", type));
                 }
                 return null;
             }

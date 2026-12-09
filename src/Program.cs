@@ -5,7 +5,7 @@ using System.Windows;
 
 [assembly: AssemblyTitle(BrushViewer.Program.AppName)]
 [assembly: AssemblyProduct(BrushViewer.Program.AppName)]
-[assembly: AssemblyDescription("Pinselspitzen ansehen, skalieren und zu eigenen Brush Packs zusammenstellen")]
+[assembly: AssemblyDescription("View, resize and assemble brush tips into custom packs")]
 [assembly: AssemblyVersion("0.4.0.0")]
 [assembly: AssemblyFileVersion("0.4.0.0")]
 [assembly: AssemblyInformationalVersion("0.4.0")]
@@ -37,7 +37,7 @@ namespace BrushViewer
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show(workbench.Window, ex.GetBaseException().Message, "Bibliothek konnte nicht geöffnet werden",
+                        MessageBox.Show(workbench.Window, ex.GetBaseException().Message, AppText.Get("LibraryOpenFailed"),
                             MessageBoxButton.OK, MessageBoxImage.Warning);
                     }
                 };
@@ -46,7 +46,7 @@ namespace BrushViewer
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.GetBaseException().Message, AppName + " konnte nicht gestartet werden",
+                MessageBox.Show(ex.GetBaseException().Message, AppText.Get("AppStartFailed", AppName),
                     MessageBoxButton.OK, MessageBoxImage.Error);
                 return 1;
             }

@@ -24,7 +24,9 @@ namespace BrushViewer
             foreach (int value in new[] { 0, 256, 512, 1024, 2048, 4096 })
             {
                 string text = value == 0 ? "" : value.ToString(CultureInfo.InvariantCulture);
-                var item = new MenuItem { Header = value == 0 ? "Originalgröße" : text + " px" };
+                var item = new MenuItem();
+                if (value == 0) item.SetResourceReference(MenuItem.HeaderProperty, "OriginalSize");
+                else item.Header = text + " px";
                 item.Click += delegate { input.Text = text; };
                 menu.Items.Add(item);
             }
@@ -50,19 +52,19 @@ namespace BrushViewer
             int edge;
             if (!TryGetEdge(out edge))
             {
-                note.Text = "Gib 1 bis 16.384 Pixel ein.";
+                note.Text = AppText.Get("ResolutionRange");
                 return false;
             }
             if (tip == null)
             {
-                note.Text = edge == 0 ? "" : "Seitenverhältnis bleibt erhalten.";
+                note.Text = edge == 0 ? "" : AppText.Get("AspectRatio");
                 return true;
             }
             try
             {
                 int width, height;
                 BrushScaling.Dimensions(tip, edge, out width, out height);
-                note.Text = "Ausgabe · " + width + " × " + height + " px";
+                note.Text = AppText.Get("OutputDimensions", width, height);
                 return true;
             }
             catch (InvalidDataException ex)

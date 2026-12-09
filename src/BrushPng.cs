@@ -19,7 +19,7 @@ namespace BrushViewer
                 int width = frame.PixelWidth, height = frame.PixelHeight;
                 if (width < 1 || height < 1 || width > BrushScaling.MaxEdge || height > BrushScaling.MaxEdge ||
                     (long)width * height > BrushScaling.MaxPixels)
-                    throw new InvalidDataException("Ein PNG darf bis zu 16.384 Pixel pro Kante und 64 MiPixel umfassen.");
+                    throw new InvalidDataException(AppText.Get("PngSizeLimit"));
 
                 BitmapSource image = frame.Format == PixelFormats.Bgra32 ? (BitmapSource)frame :
                     new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0);

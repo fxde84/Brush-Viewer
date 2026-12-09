@@ -108,7 +108,7 @@ namespace BrushViewer
             byte[] data = tip.Bgra ?? tip.Alpha;
             int channels = tip.Bgra == null ? 1 : 4;
             if (tip.Width <= 0 || tip.Height <= 0 || count > Int32.MaxValue || data == null || data.LongLength != count * channels)
-                throw new InvalidDataException("Die Größe der Pinseldaten stimmt nicht mit den Bildmaßen überein.");
+                throw new InvalidDataException(AppText.Get("TipDataSize"));
         }
 
         private static BitmapSource Bitmap(int width, int height, PixelFormat format, byte[] pixels, int stride)
@@ -164,7 +164,7 @@ namespace BrushViewer
             }
             if (result.Length > 0 && char.IsHighSurrogate(result[result.Length - 1])) result.Length--;
             string value = result.ToString().TrimEnd(' ', '.');
-            if (value.Length == 0) return "Pinsel";
+            if (value.Length == 0) return AppText.Get("FallbackBrush");
 
             string device = value.Split('.')[0].TrimEnd().ToUpperInvariant();
             if (device == "CON" || device == "PRN" || device == "AUX" || device == "NUL" ||

@@ -29,21 +29,21 @@ namespace BrushViewer
             }
         }
 
-        private static readonly FormatChoice[] Choices =
+        private readonly FormatChoice[] choices =
         {
-            Zip("PNG", BrushImageFormat.Png, "Einzelbilder mit Transparenz"),
-            Zip("WebP", BrushImageFormat.WebP, "Verlustfreie Einzelbilder mit Transparenz"),
-            Zip("TIFF", BrushImageFormat.Tiff, "Einzelbilder mit Transparenz"),
-            Zip("JPEG", BrushImageFormat.Jpeg, "Einzelbilder auf weißem Hintergrund"),
-            Zip("BMP", BrushImageFormat.Bmp, "Einzelbilder auf weißem Hintergrund"),
-            Zip("GBR", BrushImageFormat.Gbr, "Einzelne wiederverwendbare GIMP-Pinsel"),
-            new FormatChoice("ABR · Photoshop-Masken", ".abr", "ABR v2 für Rastermasken", PackFormat.Abr, BrushImageFormat.Png),
-            new FormatChoice("GIH · GIMP-Pinselgruppe", ".gih", "Spitzen werden beim Zeichnen nacheinander verwendet", PackFormat.Gih, BrushImageFormat.Gbr)
+            Zip("PNG", BrushImageFormat.Png, AppText.Get("PackImagesTransparent")),
+            Zip("WebP", BrushImageFormat.WebP, AppText.Get("PackImagesLossless")),
+            Zip("TIFF", BrushImageFormat.Tiff, AppText.Get("PackImagesTransparent")),
+            Zip("JPEG", BrushImageFormat.Jpeg, AppText.Get("PackImagesWhite")),
+            Zip("BMP", BrushImageFormat.Bmp, AppText.Get("PackImagesWhite")),
+            Zip("GBR", BrushImageFormat.Gbr, AppText.Get("PackGimpBrushes")),
+            new FormatChoice(AppText.Get("AbrPackLabel"), ".abr", AppText.Get("AbrPackNote"), PackFormat.Abr, BrushImageFormat.Png),
+            new FormatChoice(AppText.Get("GihPackLabel"), ".gih", AppText.Get("GihPackNote"), PackFormat.Gih, BrushImageFormat.Gbr)
         };
 
         private static FormatChoice Zip(string name, BrushImageFormat format, string note)
         {
-            return new FormatChoice("ZIP mit " + name, ".zip", note, PackFormat.Zip, format);
+            return new FormatChoice(AppText.Get("ZipFormat", name), ".zip", note, PackFormat.Zip, format);
         }
 
         private readonly BrushPack pack;
@@ -67,6 +67,7 @@ namespace BrushViewer
                 window = (Window)XamlReader.Load(stream);
             window.Owner = owner;
             window.Icon = owner.Icon;
+            window.Language = owner.Language;
             window.Resources.MergedDictionaries.Add(owner.Resources);
             window.Width = Math.Min(window.Width, SystemParameters.WorkArea.Width);
             window.Height = Math.Min(window.Height, SystemParameters.WorkArea.Height);
@@ -133,11 +134,11 @@ namespace BrushViewer
         private MenuItem[] BuildFormatMenu()
         {
             var menu = Workbench.CreateMenu(window, Get<Button>("PackFormatButton"));
-            var items = new MenuItem[Choices.Length];
+            var items = new MenuItem[choices.Length];
             for (int i = 0; i < items.Length; i++)
             {
                 int index = i;
-                var item = new MenuItem { Header = Choices[i].Label, IsCheckable = true };
+                var item = new MenuItem { Header = choices[i].Label, IsCheckable = true };
                 item.Click += delegate { pack.FormatIndex = index; UpdateControls(); };
                 items[i] = item;
                 menu.Items.Add(item);
@@ -150,17 +151,17 @@ namespace BrushViewer
             int count = pack.Items.Count;
             bool busy = writing != null;
             var countLabel = Get<TextBlock>("PackCount");
-            countLabel.Text = count + (count == 1 ? " Pinselspitze" : " Pinselspitzen");
+            countLabel.Text = AppText.TipCount(count);
             countLabel.ToolTip = pack.ProjectPath;
             if (pack.ProjectPath != null)
-                countLabel.Text += " · " + Path.GetFileNameWithoutExtension(pack.ProjectPath) + (pack.IsDirty ? " · geändert" : "");
+                countLabel.Text += " · " + Path.GetFileNameWithoutExtension(pack.ProjectPath) + (pack.IsDirty ? " · " + AppText.Get("PackChanged") : "");
             Get<TextBlock>("EmptyPack").Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
-            var choice = Choices[pack.FormatIndex];
+            var choice = choices[pack.FormatIndex];
             for (int i = 0; i < options.Length; i++) options[i].IsChecked = i == pack.FormatIndex;
             Get<TextBlock>("PackFormatLabel").Text = choice.Label;
             bool validFormat = choice.Format != PackFormat.Abr || pack.Items.All(item => item.Tip.Bgra == null &&
                 item.Tip.Spacing > 0 && item.Tip.Spacing <= UInt16.MaxValue);
-            Get<TextBlock>("PackFormatNote").Text = validFormat ? choice.Note : "ABR v2 benötigt Maskenpinsel mit gültigem Spitzenabstand. Farbspitzen lassen sich als GIH oder ZIP speichern.";
+            Get<TextBlock>("PackFormatNote").Text = validFormat ? choice.Note : AppText.Get("AbrPackInvalid");
             bool validResolution = resolution.UpdateNote(count == 1 ? pack.Items[0].Tip : null);
             Get<Button>("PackExportButton").IsEnabled = count > 0 && !busy && validFormat && validResolution;
             Get<Button>("PackSheetButton").IsEnabled = count > 0 && !busy;
@@ -168,7 +169,7 @@ namespace BrushViewer
             Get<Button>("PackProjectOpen").IsEnabled = !busy;
             name.IsEnabled = Get<Button>("PackFormatButton").IsEnabled = Get<TextBox>("ResolutionInput").IsEnabled =
                 Get<Button>("ResolutionPresets").IsEnabled = list.IsEnabled = !busy;
-            Get<Button>("PackCloseButton").Content = busy ? "Abbrechen" : "Schließen";
+            Get<Button>("PackCloseButton").Content = busy ? AppText.Get("Cancel") : AppText.Get("Close");
             UpdateItemControls();
         }
 
@@ -212,7 +213,7 @@ namespace BrushViewer
             UpdateControls();
         }
 
-        private string PackTitle { get { return String.IsNullOrWhiteSpace(pack.Name) ? "Mein Brush Pack" : pack.Name.Trim(); } }
+        private string PackTitle { get { return String.IsNullOrWhiteSpace(pack.Name) ? AppText.Get("DefaultPackName") : pack.Name.Trim(); } }
 
         private string ChooseDestination(string title, string name, string extension, string filter, out bool overwrite)
         {
@@ -228,7 +229,7 @@ namespace BrushViewer
                 else
                 {
                     e.Cancel = true;
-                    MessageBox.Show(window, "Verwende die Dateiendung " + extension + " für das gewählte Format.", title);
+                    MessageBox.Show(window, AppText.Get("ChooseExtension", extension), title);
                 }
             };
             bool accepted = dialog.ShowDialog(window) == true;
@@ -240,14 +241,14 @@ namespace BrushViewer
         {
             int edge;
             if (writing != null || pack.Items.Count == 0 || !resolution.TryGetEdge(out edge)) return;
-            var choice = Choices[pack.FormatIndex];
+            var choice = choices[pack.FormatIndex];
             var tips = pack.Items.Select(item => item.Tip).ToArray();
             string title = PackTitle;
             bool overwrite;
-            string path = ChooseDestination("Brush Pack exportieren", BrushImages.SafeName(title) + choice.Extension,
+            string path = ChooseDestination(AppText.Get("ExportPackDialog"), BrushImages.SafeName(title) + choice.Extension,
                 choice.Extension, choice.Label + "|*" + choice.Extension, out overwrite);
             if (path == null) return;
-            await RunOperation("Pack-Export", "Pack wird exportiert …", tips.Length, async (cancel, progress) =>
+            await RunOperation(AppText.Get("PackExportAction"), AppText.Get("PackExporting"), tips.Length, async (cancel, progress) =>
             {
                 await Task.Run(() => BrushPackFiles.Save(tips, title, path, choice.Format, choice.ImageFormat, edge, overwrite, cancel, progress));
                 return path;
@@ -262,10 +263,10 @@ namespace BrushViewer
             bool multiple = PackPreviewSheet.Pages(tips.Length) > 1;
             string extension = multiple ? ".zip" : ".png";
             bool overwrite;
-            string path = ChooseDestination("Vorschaubogen exportieren", BrushImages.SafeName(title + " - Vorschau") + extension,
-                extension, multiple ? "ZIP mit PNG-Vorschaubögen|*.zip" : "PNG-Vorschaubogen|*.png", out overwrite);
+            string path = ChooseDestination(AppText.Get("ExportPreviewSheet"), BrushImages.SafeName(title + " - " + AppText.Get("Preview")) + extension,
+                extension, multiple ? AppText.Get("SheetZipLabel") + "|*.zip" : AppText.Get("SheetPngLabel") + "|*.png", out overwrite);
             if (path == null) return;
-            await RunOperation("Vorschaubogen-Export", "Vorschaubogen wird erstellt …", tips.Length, async (cancel, progress) =>
+            await RunOperation(AppText.Get("SheetExportAction"), AppText.Get("SheetExporting"), tips.Length, async (cancel, progress) =>
             {
                 await Task.Run(() => PackPreviewSheet.Save(tips, title, path, overwrite, cancel, progress));
                 return path;
@@ -277,10 +278,10 @@ namespace BrushViewer
             if (writing != null) return;
             bool overwrite;
             string suggested = pack.ProjectPath ?? BrushImages.SafeName(PackTitle) + PackProject.Extension;
-            string path = ChooseDestination("Brush Pack-Projekt speichern", suggested, PackProject.Extension, PackProject.Filter, out overwrite);
+            string path = ChooseDestination(AppText.Get("SavePackProject"), suggested, PackProject.Extension, PackProject.Filter, out overwrite);
             if (path == null) return;
             var project = new PackProject(pack);
-            await RunOperation("Projekt speichern", "Projekt wird gespeichert …", project.Items.Length, async (cancel, progress) =>
+            await RunOperation(AppText.Get("SaveProject"), AppText.Get("ProjectSaving"), project.Items.Length, async (cancel, progress) =>
             {
                 await Task.Run(() => project.Save(path, overwrite, cancel, progress));
                 pack.MarkSaved(path);
@@ -293,14 +294,14 @@ namespace BrushViewer
             if (writing != null) return;
             var dialog = new OpenFileDialog
             {
-                Title = "Brush Pack-Projekt öffnen", Filter = PackProject.Filter, CheckFileExists = true
+                Title = AppText.Get("OpenPackProject"), Filter = PackProject.Filter, CheckFileExists = true
             };
             if (dialog.ShowDialog(window) != true) return;
             if (pack.IsDirty && MessageBox.Show(window,
-                "Beim Öffnen werden die ungespeicherten Änderungen am aktuellen Pack verworfen. Projekt öffnen?",
-                "Brush Pack-Projekt öffnen", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+                AppText.Get("ConfirmOpenProject"),
+                AppText.Get("OpenPackProject"), MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
             string path = dialog.FileName;
-            await RunOperation("Projekt öffnen", "Projekt wird geöffnet …", 0, async (cancel, progress) =>
+            await RunOperation(AppText.Get("OpenProject"), AppText.Get("ProjectOpening"), 0, async (cancel, progress) =>
             {
                 var project = await Task.Run(() => PackProject.Read(path, cancel));
                 cancel.ThrowIfCancellationRequested();
@@ -325,19 +326,19 @@ namespace BrushViewer
             status.ToolTip = null;
             IProgress<int> progress = new Progress<int>(count =>
             {
-                if (writing == cancel) status.Text = count + " von " + total + " Spitzen verarbeitet";
+                if (writing == cancel) status.Text = AppText.Get("PackProgress", count, total);
             });
             UpdateControls();
             try
             {
                 string destination = await work(cancel.Token, progress);
-                status.Text = "Fertig · " + Path.GetFileName(destination);
+                status.Text = AppText.Get("PackOperationDone", Path.GetFileName(destination));
                 status.ToolTip = destination;
             }
-            catch (OperationCanceledException) { status.Text = "Vorgang abgebrochen."; }
+            catch (OperationCanceledException) { status.Text = AppText.Get("OperationCanceled"); }
             catch (Exception ex)
             {
-                status.Text = "Vorgang fehlgeschlagen.";
+                status.Text = AppText.Get("OperationFailed");
                 if (!closeRequested) MessageBox.Show(window, ex.GetBaseException().Message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
             }
             finally

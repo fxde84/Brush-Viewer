@@ -13,7 +13,7 @@ namespace BrushViewer
         {
             if (tip == null) throw new ArgumentNullException("tip");
             if (edge < 0 || edge > MaxEdge) throw new ArgumentOutOfRangeException("edge");
-            if (tip.Width <= 0 || tip.Height <= 0) throw new InvalidDataException("Die ursprüngliche Pinselgröße ist ungültig.");
+            if (tip.Width <= 0 || tip.Height <= 0) throw new InvalidDataException(AppText.Get("OriginalSizeInvalid"));
             width = tip.Width;
             height = tip.Height;
             if (edge != 0)
@@ -23,7 +23,7 @@ namespace BrushViewer
                 height = Math.Max(1, (int)Math.Round(height * scale, MidpointRounding.AwayFromZero));
             }
             if (width <= 0 || height <= 0 || (long)width * height > MaxPixels)
-                throw new InvalidDataException("Die Zielauflösung darf höchstens 64 MiPixel umfassen.");
+                throw new InvalidDataException(AppText.Get("TargetPixelLimit"));
         }
 
         internal static void ValidateExportSize(BrushTip tip, int edge, BrushImageFormat format)
@@ -31,7 +31,7 @@ namespace BrushViewer
             int width, height;
             Dimensions(tip, edge, out width, out height);
             if (format == BrushImageFormat.Gbr && Math.Max(width, height) > GimpBrushes.MaxGimpAxis)
-                throw new InvalidDataException("Für GBR sind höchstens 10.000 Pixel pro Seite möglich.");
+                throw new InvalidDataException(AppText.Get("GbrAxisLimit"));
         }
 
         public static BrushTip Resize(BrushTip tip, int edge)

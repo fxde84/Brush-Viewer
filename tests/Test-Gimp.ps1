@@ -2,7 +2,7 @@ param([Parameter(Position = 0, ValueFromRemainingArguments = $true)][string[]] $
 
 $ErrorActionPreference = 'Stop'
 $src = Join-Path (Split-Path -Parent $PSScriptRoot) 'src'
-Add-Type -Path @((Join-Path $src 'AbrReader.cs'), (Join-Path $src 'GimpBrushes.cs'))
+Add-Type -Path @('AbrReader.cs', 'GimpBrushes.cs', 'AppText.cs', 'AppText.Catalog.cs' | ForEach-Object { Join-Path $src $_ })
 
 function HexBytes([string] $hex) {
     $digits = $hex -replace '\s', ''

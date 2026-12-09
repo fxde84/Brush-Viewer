@@ -24,7 +24,7 @@ namespace BrushViewer
             {
                 result.Brushes.Add(ReadTip(file, Path.GetFileNameWithoutExtension(path), ref remaining));
                 if (file.Position < file.Length)
-                    result.Warnings.Add("Nach der GBR-Pinselspitze enthält die Datei weitere Daten.");
+                    result.Warnings.Add(AppText.Get("GbrExtraData"));
             }
             return result;
         }
@@ -40,7 +40,7 @@ namespace BrushViewer
                 int count;
                 if (fields.Length == 0 || !Int32.TryParse(fields[0], NumberStyles.None, CultureInfo.InvariantCulture, out count) ||
                     count < 1 || count > 20000)
-                    throw new InvalidDataException("Ungültige Spitzenanzahl im GIH-Dateikopf (erlaubt sind 1 bis 20.000).");
+                    throw new InvalidDataException(AppText.Get("GihInvalidCount"));
 
                 // Pipe settings select which tip is painted. The file always stores the tips sequentially.
                 long remaining = MaxLibraryBytes;
@@ -52,14 +52,14 @@ namespace BrushViewer
                     }
                     catch (InvalidDataException ex)
                     {
-                        string message = "GIH-Spitze " + i + " von " + count + " konnte nicht gelesen werden. " + ex.Message;
+                        string message = AppText.Get("GihTipUnreadable", i, count, ex.Message);
                         if (result.Brushes.Count == 0) throw new InvalidDataException(message, ex);
                         result.Warnings.Add(message + " Der Import endet an dieser Stelle.");
                         return result;
                     }
                 }
                 if (file.Position != file.Length)
-                    result.Warnings.Add("Nach den " + count + " angegebenen Spitzen enthält die GIH-Datei weitere Daten.");
+                    result.Warnings.Add(AppText.Get("GihExtraData", count));
             }
             return result;
         }
@@ -76,7 +76,7 @@ namespace BrushViewer
                     line.WriteByte((byte)value);
                 }
             }
-            throw new InvalidDataException("Der zweizeilige GIH-Dateikopf ist unvollständig oder zu lang.");
+            throw new InvalidDataException(AppText.Get("GihInvalidHeader"));
         }
 
         private static BrushTip ReadTip(Stream input, string fallback, ref long remaining)
@@ -85,31 +85,31 @@ namespace BrushViewer
             uint size = UInt32At(header, 0), version = UInt32At(header, 4);
             uint width = UInt32At(header, 8), height = UInt32At(header, 12), depth = UInt32At(header, 16);
             if (version < 1 || version > 3)
-                throw new InvalidDataException("Unbekannte GBR-Version " + version + ".");
+                throw new InvalidDataException(AppText.Get("GbrVersion", version));
             int fixedSize = version == 1 ? 20 : 28;
             if (size < fixedSize || size - fixedSize > 4096)
-                throw new InvalidDataException("Der GBR-Dateikopf hat eine ungültige Länge.");
+                throw new InvalidDataException(AppText.Get("GbrInvalidHeader"));
             if (width == 0 || height == 0 || width > MaxAxis || height > MaxAxis || (long)width * height > MaxTipPixels)
-                throw new InvalidDataException("Die Abmessungen der GBR-Pinselspitze sind ungültig oder zu groß.");
+                throw new InvalidDataException(AppText.Get("GbrInvalidDimensions"));
             int spacing = 25;
             if (version != 1)
             {
                 byte[] extra = ReadBytes(input, 8);
                 if (UInt32At(extra, 0) != Magic)
-                    throw new InvalidDataException("Die GBR-Kennung GIMP fehlt.");
+                    throw new InvalidDataException(AppText.Get("GbrMissingMagic"));
                 uint storedSpacing = UInt32At(extra, 4);
                 if (storedSpacing > Int32.MaxValue)
-                    throw new InvalidDataException("Ungültiger Spitzenabstand in der GBR-Datei.");
+                    throw new InvalidDataException(AppText.Get("GbrInvalidSpacing"));
                 spacing = (int)storedSpacing;
             }
             bool cinePaint = version == 3 && depth == 18;
             if (version == 3 ? !cinePaint : depth != 1 && depth != 4)
-                throw new InvalidDataException("Nicht unterstützte GBR-Pixeltiefe " + depth + " in Version " + version + ".");
+                throw new InvalidDataException(AppText.Get("GbrDepth", depth, version));
             string name = DecodeName(ReadBytes(input, (int)size - fixedSize));
             int pixels = (int)(width * height);
             int decodedSize = depth == 4 ? pixels * 4 : pixels;
             if (decodedSize > remaining)
-                throw new InvalidDataException("Die Spitzen überschreiten zusammen 512 MiB Bilddaten.");
+                throw new InvalidDataException(AppText.Get("GimpDataLimit"));
             var tip = new BrushTip {
                 Name = String.IsNullOrWhiteSpace(name) ? fallback : name,
                 Width = (int)width, Height = (int)height, Spacing = spacing
@@ -169,12 +169,12 @@ namespace BrushViewer
             int depth = tip.Bgra == null ? 1 : 4;
             byte[] source = tip.Bgra ?? tip.Alpha;
             if (tip.Width < 1 || tip.Height < 1 || tip.Width > MaxGimpAxis || tip.Height > MaxGimpAxis)
-                throw new InvalidDataException("GIMP unterstützt GBR-Pinselspitzen mit höchstens 10.000 Pixeln pro Seite.");
+                throw new InvalidDataException(AppText.Get("GimpTipSizeLimit"));
             if (source == null || source.LongLength != (long)tip.Width * tip.Height * depth)
-                throw new InvalidDataException("Die Bilddaten stimmen nicht mit der Größe der Pinselspitze überein.");
-            if (tip.Spacing < 0) throw new InvalidDataException("Der Spitzenabstand darf nicht negativ sein.");
+                throw new InvalidDataException(AppText.Get("GimpDataSize"));
+            if (tip.Spacing < 0) throw new InvalidDataException(AppText.Get("NegativeSpacing"));
 
-            string name = String.IsNullOrWhiteSpace(tip.Name) ? "Pinsel" : tip.Name.Replace('\0', ' ');
+            string name = String.IsNullOrWhiteSpace(tip.Name) ? AppText.Get("FallbackBrush") : tip.Name.Replace('\0', ' ');
             byte[] encoded = Encoding.UTF8.GetBytes(name);
             int nameLength = Math.Min(encoded.Length, MaxGimpNameBytes - 1);
             // GIMP includes the NUL in its limit. Keep the end on a UTF-8 character boundary.
@@ -231,7 +231,7 @@ namespace BrushViewer
         private static void RequireBytes(Stream input, long count)
         {
             if (count > input.Length - input.Position)
-                throw new InvalidDataException("Die GBR-Daten enden vor der angegebenen Länge.");
+                throw new InvalidDataException(AppText.Get("GbrTruncated"));
         }
 
         private static byte[] ReadBytes(Stream input, int count)
@@ -248,7 +248,7 @@ namespace BrushViewer
             while (offset < count)
             {
                 int read = input.Read(buffer, offset, count - offset);
-                if (read == 0) throw new InvalidDataException("Unerwartetes Dateiende in der GBR-Pinselspitze.");
+                if (read == 0) throw new InvalidDataException(AppText.Get("GbrUnexpectedEnd"));
                 offset += read;
             }
         }

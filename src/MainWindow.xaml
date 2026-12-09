@@ -199,20 +199,22 @@
           </TextBlock>
         </StackPanel>
         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" shell:WindowChrome.IsHitTestVisibleInChrome="True">
-          <CheckBox x:Name="ThemeToggle" Style="{StaticResource ThemeSwitch}" AutomationProperties.Name="Dunkelmodus" ToolTip="Dunkelmodus ein- oder ausschalten" Margin="0,0,8,0">
-            <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Icon}" Width="13" Height="13" Data="{StaticResource MoonIcon}"/><TextBlock Margin="5,0,0,0" Text="Dunkel"/></StackPanel>
+          <Button x:Name="LanguageButton" Style="{StaticResource BaseButton}" Margin="0,0,8,0"
+                  ToolTip="{DynamicResource Language}" AutomationProperties.Name="{DynamicResource Language}"/>
+          <CheckBox x:Name="ThemeToggle" Style="{StaticResource ThemeSwitch}" AutomationProperties.Name="{DynamicResource DarkMode}" ToolTip="{DynamicResource ToggleDarkMode}" Margin="0,0,8,0">
+            <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Icon}" Width="13" Height="13" Data="{StaticResource MoonIcon}"/><TextBlock Margin="5,0,0,0" Text="{DynamicResource Dark}"/></StackPanel>
           </CheckBox>
           <Button x:Name="PackButton" Style="{StaticResource BaseButton}" Margin="0,0,8,0" AutomationProperties.Name="{Binding Text, ElementName=PackLabel}">
-            <TextBlock x:Name="PackLabel" Text="Eigenes Pack (0)"/>
+            <TextBlock x:Name="PackLabel"/>
           </Button>
-          <Button x:Name="OpenButton" Style="{StaticResource BaseButton}" ToolTip="Eine oder mehrere Pinseldateien öffnen (Strg+O)">
-            <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Icon}" Data="{StaticResource FolderIcon}"/><TextBlock Margin="7,0,0,0" Text="Pinsel öffnen"/></StackPanel>
+          <Button x:Name="OpenButton" Style="{StaticResource BaseButton}" ToolTip="{DynamicResource OpenBrushesHint}">
+            <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Icon}" Data="{StaticResource FolderIcon}"/><TextBlock Margin="7,0,0,0" Text="{DynamicResource OpenBrushes}"/></StackPanel>
           </Button>
         </StackPanel>
         <StackPanel Grid.Column="2" Margin="11,0,0,0" Orientation="Horizontal" VerticalAlignment="Center" shell:WindowChrome.IsHitTestVisibleInChrome="True">
-          <Button x:Name="MinButton" Style="{StaticResource CaptionButton}" ToolTip="Minimieren" AutomationProperties.Name="Minimieren"><Path Style="{StaticResource Icon}" Width="10" Height="10" Data="M0,5 L10,5" Stretch="None"/></Button>
-          <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" ToolTip="Maximieren oder wiederherstellen" AutomationProperties.Name="Maximieren oder wiederherstellen"><Path Style="{StaticResource Icon}" Width="10" Height="10" Data="M0,0 H9 V9 H0 Z"/></Button>
-          <Button x:Name="CloseButton" Style="{StaticResource CloseWindow}" ToolTip="Schließen" AutomationProperties.Name="Schließen"><Path Style="{StaticResource Icon}" Width="10" Height="10" Data="M0,0 L9,9 M0,9 L9,0"/></Button>
+          <Button x:Name="MinButton" Style="{StaticResource CaptionButton}" ToolTip="{DynamicResource Minimize}" AutomationProperties.Name="{DynamicResource Minimize}"><Path Style="{StaticResource Icon}" Width="10" Height="10" Data="M0,5 L10,5" Stretch="None"/></Button>
+          <Button x:Name="MaxButton" Style="{StaticResource CaptionButton}" ToolTip="{DynamicResource Maximize}" AutomationProperties.Name="{DynamicResource Maximize}"><Path Style="{StaticResource Icon}" Width="10" Height="10" Data="M0,0 H9 V9 H0 Z"/></Button>
+          <Button x:Name="CloseButton" Style="{StaticResource CloseWindow}" ToolTip="{DynamicResource Close}" AutomationProperties.Name="{DynamicResource Close}"><Path Style="{StaticResource Icon}" Width="10" Height="10" Data="M0,0 L9,9 M0,9 L9,0"/></Button>
         </StackPanel>
       </Grid>
     </Border>
@@ -222,10 +224,10 @@
       <Grid Margin="22,23,10,0">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <DockPanel Margin="0,0,12,16">
-          <Button x:Name="ClearLibraryButton" DockPanel.Dock="Right" Content="Bibliothek leeren" Style="{StaticResource BaseButton}"
+          <Button x:Name="ClearLibraryButton" DockPanel.Dock="Right" Content="{DynamicResource ClearLibrary}" Style="{StaticResource BaseButton}"
                   Margin="10,0,0,0" VerticalAlignment="Center"/>
           <StackPanel>
-            <TextBlock Text="Pinselbibliothek" Style="{StaticResource SectionTitle}" FontSize="36"/>
+            <TextBlock Text="{DynamicResource BrushLibrary}" Style="{StaticResource SectionTitle}" FontSize="36"/>
             <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
               <TextBlock x:Name="LibraryName" MaxWidth="260" TextTrimming="CharacterEllipsis" Style="{StaticResource Meta}"/>
               <TextBlock Text=" · " Margin="4,0" Style="{StaticResource Meta}"/><TextBlock x:Name="CountText" Style="{StaticResource Meta}"/>
@@ -241,29 +243,29 @@
             </Style></Border.Style>
             <Grid Margin="10,0"><Grid.ColumnDefinitions><ColumnDefinition Width="23"/><ColumnDefinition/></Grid.ColumnDefinitions>
               <Path Style="{StaticResource Icon}" Data="{StaticResource SearchIcon}" Stroke="{DynamicResource Muted}" Width="14" Height="14" HorizontalAlignment="Left"/>
-              <TextBlock x:Name="SearchHint" Grid.Column="1" Text="Pinsel suchen" IsHitTestVisible="False" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
-              <TextBox x:Name="SearchBox" Grid.Column="1" Background="Transparent" Foreground="{DynamicResource Ink}" BorderThickness="0" Padding="0" CaretBrush="{DynamicResource Accent}" VerticalContentAlignment="Center" AutomationProperties.Name="Pinsel suchen"/>
+              <TextBlock x:Name="SearchHint" Grid.Column="1" Text="{DynamicResource SearchBrushes}" IsHitTestVisible="False" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
+              <TextBox x:Name="SearchBox" Grid.Column="1" Background="Transparent" Foreground="{DynamicResource Ink}" BorderThickness="0" Padding="0" CaretBrush="{DynamicResource Accent}" VerticalContentAlignment="Center" AutomationProperties.Name="{DynamicResource SearchBrushes}"/>
             </Grid>
           </Border>
           <Button Grid.Column="1" x:Name="SourceButton" Margin="8,0,0,0" Style="{StaticResource BaseButton}" FontWeight="Normal"
-                  Visibility="Collapsed" ToolTip="Nach Quelldatei filtern" AutomationProperties.Name="Quelldatei">
+                  Visibility="Collapsed" ToolTip="{DynamicResource FilterBySource}" AutomationProperties.Name="{DynamicResource SourceFile}">
             <StackPanel Orientation="Horizontal">
-              <TextBlock x:Name="SourceLabel" Text="Alle Quellen" MaxWidth="100" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="SourceLabel" Text="{DynamicResource AllSources}" MaxWidth="100" TextTrimming="CharacterEllipsis"/>
               <Path Style="{StaticResource Icon}" Data="{StaticResource ChevronIcon}" Width="10" Height="10" Margin="8,0,0,0"/>
             </StackPanel>
           </Button>
           <Button Grid.Column="2" x:Name="SortButton" Margin="8,0,0,0" Style="{StaticResource BaseButton}" FontWeight="Normal"
-                  ToolTip="Reihenfolge der Galerie" AutomationProperties.Name="Sortierung">
+                  ToolTip="{DynamicResource GalleryOrder}" AutomationProperties.Name="{DynamicResource SortOrder}">
             <StackPanel Orientation="Horizontal">
-              <TextBlock x:Name="SortLabel" Text="Dateireihenfolge" MaxWidth="124" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="SortLabel" Text="{DynamicResource FileOrder}" MaxWidth="124" TextTrimming="CharacterEllipsis"/>
               <Path Style="{StaticResource Icon}" Data="{StaticResource ChevronIcon}" Width="10" Height="10" Margin="8,0,0,0"/>
             </StackPanel>
           </Button>
         </Grid>
         <Border Grid.Row="2" x:Name="MarkSummary" Visibility="Collapsed" Background="{DynamicResource Selected}" CornerRadius="6" Margin="0,0,12,11" Padding="10,2,3,2">
           <DockPanel>
-            <Button DockPanel.Dock="Right" x:Name="ClearMarksButton" Content="Markierung aufheben" Style="{StaticResource Ghost}" Foreground="{DynamicResource Ink}"/>
-            <Button DockPanel.Dock="Right" x:Name="AddMarksToPackButton" Content="Markierte zum Pack" Style="{StaticResource Ghost}" Foreground="{DynamicResource Accent}"/>
+            <Button DockPanel.Dock="Right" x:Name="ClearMarksButton" Content="{DynamicResource ClearMarks}" Style="{StaticResource Ghost}" Foreground="{DynamicResource Ink}"/>
+            <Button DockPanel.Dock="Right" x:Name="AddMarksToPackButton" Content="{DynamicResource AddMarkedToPack}" Style="{StaticResource Ghost}" Foreground="{DynamicResource Accent}"/>
             <TextBlock x:Name="MarkCountText" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,6,0" VerticalAlignment="Center"/>
           </DockPanel>
         </Border>
@@ -278,8 +280,8 @@
                   <Grid Margin="0,0,11,11">
                     <Button Style="{StaticResource Tile}" ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}"/>
                     <CheckBox Style="{StaticResource ExportMarkStyle}" Tag="ExportMark" IsChecked="{Binding Marked,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"
-                              HorizontalAlignment="Right" VerticalAlignment="Top" Margin="2" ToolTip="Für den Export markieren"
-                              AutomationProperties.Name="{Binding Name,StringFormat='Für den Export markieren – {0}'}"/>
+                              HorizontalAlignment="Right" VerticalAlignment="Top" Margin="2" ToolTip="{DynamicResource MarkForExport}"
+                              AutomationProperties.Name="{Binding MarkLabel}"/>
                   </Grid>
                 </DataTemplate></ItemsControl.ItemTemplate>
               </ItemsControl>
@@ -295,18 +297,18 @@
             <DockPanel Margin="0,0,0,11">
               <Border DockPanel.Dock="Right" Background="{DynamicResource Canvas}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="7" Padding="2">
                 <StackPanel Orientation="Horizontal">
-                  <RadioButton x:Name="TipMode" GroupName="PreviewMode" Content="Spitze" IsChecked="True" Style="{StaticResource Chip}" AutomationProperties.Name="Pinselspitze" Margin="0,0,2,0"/>
-                  <RadioButton x:Name="StrokeMode" GroupName="PreviewMode" Content="Strich" Style="{StaticResource Chip}" AutomationProperties.Name="Pinselstrich" ToolTip="Simulierter Strich aus wiederholten Abdrücken der Spitze"/>
+                  <RadioButton x:Name="TipMode" GroupName="PreviewMode" Content="{DynamicResource Tip}" IsChecked="True" Style="{StaticResource Chip}" AutomationProperties.Name="{DynamicResource BrushTip}" Margin="0,0,2,0"/>
+                  <RadioButton x:Name="StrokeMode" GroupName="PreviewMode" Content="{DynamicResource Stroke}" Style="{StaticResource Chip}" AutomationProperties.Name="{DynamicResource BrushStroke}" ToolTip="{DynamicResource StrokeHint}"/>
                 </StackPanel>
               </Border>
-              <TextBlock Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Text="Vorschau"/>
+              <TextBlock Style="{StaticResource SectionTitle}" VerticalAlignment="Center" Text="{DynamicResource Preview}"/>
             </DockPanel>
             <Grid>
               <Border x:Name="PreviewCanvas" Background="{DynamicResource Checker}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Height="190">
                 <Image x:Name="PreviewImage" Margin="16" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
               </Border>
               <Button x:Name="InspectButton" Style="{StaticResource BaseButton}" Width="30" MinHeight="30" Height="30" Padding="0"
-                      HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,8,0" ToolTip="Detailansicht mit Zoom" AutomationProperties.Name="Detailansicht mit Zoom">
+                      HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,8,0" ToolTip="{DynamicResource ZoomDetail}" AutomationProperties.Name="{DynamicResource ZoomDetail}">
                 <Path Style="{StaticResource Icon}" Data="{StaticResource ExpandIcon}" Width="14" Height="14"/>
               </Button>
             </Grid>
@@ -314,35 +316,35 @@
               <TextBlock x:Name="TipSize" DockPanel.Dock="Right" Style="{StaticResource Meta}" Margin="8,3,0,0"/>
               <TextBlock x:Name="TipName" TextWrapping="Wrap" FontFamily="{StaticResource Serif}" FontSize="20"/>
             </DockPanel>
-            <Button x:Name="AddToPackButton" Content="Zum Pack hinzufügen" Style="{StaticResource BaseButton}"/>
+            <Button x:Name="AddToPackButton" Content="{DynamicResource AddToPack}" Style="{StaticResource BaseButton}"/>
             <Border Height="1" Background="{DynamicResource Line}" Margin="0,13,0,13"/>
             <TextBlock Text="Export" Style="{StaticResource SectionTitle}"/>
-            <TextBlock Text="Umfang" Style="{StaticResource Meta}" Margin="0,12,0,4"/>
+            <TextBlock Text="{DynamicResource Scope}" Style="{StaticResource Meta}" Margin="0,12,0,4"/>
             <Button x:Name="ScopeButton" Style="{StaticResource BaseButton}" FontWeight="Normal" HorizontalContentAlignment="Stretch"
-                    AutomationProperties.Name="{Binding Text, ElementName=ScopeLabel}" ToolTip="Exportumfang wählen">
+                    AutomationProperties.Name="{Binding Text, ElementName=ScopeLabel}" ToolTip="{DynamicResource ChooseExportScope}">
               <DockPanel>
                 <Path DockPanel.Dock="Right" Style="{StaticResource Icon}" Data="{StaticResource ChevronIcon}" Width="11" Height="11"/>
                 <TextBlock x:Name="ScopeLabel"/>
               </DockPanel>
             </Button>
-            <TextBlock Text="Dateiformat" Style="{StaticResource Meta}" Margin="0,11,0,4"/>
+            <TextBlock Text="{DynamicResource FileFormat}" Style="{StaticResource Meta}" Margin="0,11,0,4"/>
             <UniformGrid Rows="2" Columns="3" Margin="-2,0">
               <RadioButton x:Name="FormatPng" Content="PNG" IsChecked="True" GroupName="Format" Style="{StaticResource Chip}" Margin="2,0,2,5"/>
               <RadioButton x:Name="FormatJpeg" Content="JPEG" GroupName="Format" Style="{StaticResource Chip}" Margin="2,0,2,5"/>
-              <RadioButton x:Name="FormatWebP" Content="WebP" GroupName="Format" Style="{StaticResource Chip}" Margin="2,0,2,5" ToolTip="Verlustfreies WebP mit Transparenz"/>
+              <RadioButton x:Name="FormatWebP" Content="WebP" GroupName="Format" Style="{StaticResource Chip}" Margin="2,0,2,5" ToolTip="{DynamicResource LosslessWebP}"/>
               <RadioButton x:Name="FormatTiff" Content="TIFF" GroupName="Format" Style="{StaticResource Chip}" Margin="2,0"/>
               <RadioButton x:Name="FormatBmp" Content="BMP" GroupName="Format" Style="{StaticResource Chip}" Margin="2,0"/>
-              <RadioButton x:Name="FormatGbr" Content="GBR" GroupName="Format" Style="{StaticResource Chip}" Margin="2,0" ToolTip="Als GIMP-Pinsel speichern"/>
+              <RadioButton x:Name="FormatGbr" Content="GBR" GroupName="Format" Style="{StaticResource Chip}" Margin="2,0" ToolTip="{DynamicResource SaveGimpBrush}"/>
             </UniformGrid>
             <TextBlock x:Name="FormatNote" Style="{StaticResource Meta}" TextWrapping="Wrap" Margin="0,5,0,0"/>
-            <TextBlock Text="Auflösung · längste Kante" Style="{StaticResource Meta}" Margin="0,11,0,4"/>
+            <TextBlock Text="{DynamicResource ResolutionLabel}" Style="{StaticResource Meta}" Margin="0,11,0,4"/>
             <DockPanel LastChildFill="True">
-              <Button x:Name="ResolutionPresets" DockPanel.Dock="Right" Style="{StaticResource BaseButton}" Content="Vorgaben" Margin="8,0,0,0"/>
+              <Button x:Name="ResolutionPresets" DockPanel.Dock="Right" Style="{StaticResource BaseButton}" Content="{DynamicResource Presets}" Margin="8,0,0,0"/>
               <Border Height="36" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="7">
                 <Grid Margin="10,0">
-                  <TextBlock x:Name="ResolutionHint" Text="Originalgröße" Style="{StaticResource Meta}" VerticalAlignment="Center" IsHitTestVisible="False"/>
+                  <TextBlock x:Name="ResolutionHint" Text="{DynamicResource OriginalSize}" Style="{StaticResource Meta}" VerticalAlignment="Center" IsHitTestVisible="False"/>
                   <TextBox x:Name="ResolutionInput" Background="Transparent" BorderThickness="0" Padding="0" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Accent}"
-                           VerticalContentAlignment="Center" AutomationProperties.Name="Längste Kante in Pixeln" MaxLength="12"/>
+                           VerticalContentAlignment="Center" AutomationProperties.Name="{DynamicResource LongestEdge}" MaxLength="12"/>
                 </Grid>
               </Border>
             </DockPanel>
@@ -362,17 +364,17 @@
         <Border Width="64" Height="64" CornerRadius="14" Background="{DynamicResource Selected}" HorizontalAlignment="Center" Margin="0,0,0,17">
           <Path Style="{StaticResource Icon}" Data="{StaticResource DropIcon}" Width="28" Height="28" Stroke="{DynamicResource Accent}" StrokeThickness="1.7"/>
         </Border>
-        <TextBlock x:Name="DropTitle" Text="Pinseldateien hier ablegen" FontSize="31" Style="{StaticResource SectionTitle}" TextAlignment="Center" TextWrapping="Wrap"/>
-        <TextBlock Text="ABR, GBR, GIH und PNG" Foreground="{DynamicResource Muted}" FontSize="14" TextAlignment="Center" Margin="0,7,0,18"/>
-        <Button x:Name="DropOpenButton" Content="Dateien auswählen" Style="{StaticResource Primary}" HorizontalAlignment="Center" Padding="16,7"/>
+        <TextBlock x:Name="DropTitle" Text="{DynamicResource DropFiles}" FontSize="31" Style="{StaticResource SectionTitle}" TextAlignment="Center" TextWrapping="Wrap"/>
+        <TextBlock Text="{DynamicResource DropFormats}" Foreground="{DynamicResource Muted}" FontSize="14" TextAlignment="Center" Margin="0,7,0,18"/>
+        <Button x:Name="DropOpenButton" Content="{DynamicResource SelectFiles}" Style="{StaticResource Primary}" HorizontalAlignment="Center" Padding="16,7"/>
       </StackPanel>
     </Grid>
     <Border Grid.Row="2" Background="{DynamicResource WindowBar}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="20,0">
       <DockPanel>
         <TextBlock x:Name="PositionText" DockPanel.Dock="Right" Style="{StaticResource Meta}" VerticalAlignment="Center" Margin="10,0,0,0"/>
-        <Button x:Name="CancelButton" DockPanel.Dock="Right" Visibility="Collapsed" Style="{StaticResource Ghost}" Content="Abbrechen"/>
+        <Button x:Name="CancelButton" DockPanel.Dock="Right" Visibility="Collapsed" Style="{StaticResource Ghost}" Content="{DynamicResource Cancel}"/>
         <Ellipse DockPanel.Dock="Left" Width="6" Height="6" Fill="{DynamicResource Accent}" Margin="0,0,8,0"/>
-        <TextBlock x:Name="StatusText" Text="Bereit" Style="{StaticResource Meta}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="StatusText" Text="{DynamicResource Ready}" Style="{StaticResource Meta}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
       </DockPanel>
     </Border>
   </Grid>

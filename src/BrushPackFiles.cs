@@ -31,7 +31,7 @@ namespace BrushViewer
             out int cellWidth, out int cellHeight)
         {
             if (tips.Length == 0 || tips.Length > BrushPack.MaxTips)
-                throw new InvalidDataException("Das Pack benötigt 1 bis 20.000 Pinselspitzen.");
+                throw new InvalidDataException(AppText.Get("PackTipLimit"));
             cellWidth = cellHeight = 1;
             long bytes = 0;
             foreach (var tip in tips)
@@ -40,15 +40,15 @@ namespace BrushViewer
                 BrushScaling.Dimensions(tip, edge, out width, out height);
                 if ((format == PackFormat.Gih || (format == PackFormat.Zip && imageFormat == BrushImageFormat.Gbr)) &&
                     Math.Max(width, height) > GimpBrushes.MaxGimpAxis)
-                    throw new InvalidDataException("Für GIH und GBR sind höchstens 10.000 Pixel pro Seite möglich.");
+                    throw new InvalidDataException(AppText.Get("GihAxisLimit"));
                 if (format == PackFormat.Abr && (tip.Bgra != null || tip.Spacing < 1 || tip.Spacing > UInt16.MaxValue))
-                    throw new InvalidDataException("ABR benötigt Maskenpinsel mit einem Spitzenabstand von 1 bis 65.535 Prozent.");
+                    throw new InvalidDataException(AppText.Get("AbrExportMaskLimit"));
                 cellWidth = Math.Max(cellWidth, width);
                 cellHeight = Math.Max(cellHeight, height);
                 bytes += (long)width * height * (tip.Bgra == null ? 1 : 4);
             }
             if (format != PackFormat.Zip && bytes > BrushPack.MaxBytes)
-                throw new InvalidDataException("Die skalierten Spitzen überschreiten zusammen 512 MiB. Wähle eine kleinere Auflösung oder ZIP.");
+                throw new InvalidDataException(AppText.Get("PackScaledLimit"));
         }
 
         private static void WriteZip(Stream output, BrushTip[] tips, BrushImageFormat format, int edge,
@@ -105,7 +105,7 @@ namespace BrushViewer
 
         private static void WriteAbrSample(Stream stream, BrushTip tip)
         {
-            string name = String.IsNullOrWhiteSpace(tip.Name) ? "Pinsel" : tip.Name.Replace('\0', ' ');
+            string name = String.IsNullOrWhiteSpace(tip.Name) ? AppText.Get("FallbackBrush") : tip.Name.Replace('\0', ' ');
             if (name.Length > 255) name = name.Substring(0, Char.IsHighSurrogate(name[254]) ? 254 : 255);
             byte[] unicode = Encoding.BigEndianUnicode.GetBytes(name + '\0');
             Write16(stream, 2); // Sampled brush in a legacy ABR v2 collection.

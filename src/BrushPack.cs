@@ -65,15 +65,15 @@ namespace BrushViewer
         internal const long MaxBytes = 512L * 1024 * 1024;
         private readonly HashSet<string> keys = new HashSet<string>(StringComparer.Ordinal);
         private long bytes;
-        private string name = "Mein Brush Pack", resolution = "";
+        private string name, resolution = "";
         private int formatIndex;
         internal readonly ObservableCollection<PackItem> Items = new ObservableCollection<PackItem>();
         internal bool IsDirty { get; private set; }
         internal string ProjectPath { get; private set; }
         internal string Name
         {
-            get { return name; }
-            set { if (name != value) { name = value; IsDirty = true; } }
+            get { return name ?? AppText.Get("DefaultPackName"); }
+            set { if (Name != value) { name = value; IsDirty = true; } }
         }
         internal string Resolution
         {
@@ -93,7 +93,7 @@ namespace BrushViewer
                 .Where(item => !keys.Contains(item.Key) && pending.Add(item.Key)).ToArray();
             long addedBytes = additions.Sum(item => item.ByteCount);
             if (Items.Count + additions.Length > MaxTips || bytes + addedBytes > MaxBytes)
-                throw new InvalidOperationException("Ein Pack kann bis zu 20.000 Spitzen und 512 MiB Bilddaten enthalten.");
+                throw new InvalidOperationException(AppText.Get("PackCapacity"));
             foreach (var item in additions)
             {
                 keys.Add(item.Key);

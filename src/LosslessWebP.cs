@@ -15,10 +15,10 @@ namespace BrushViewer
             if (output == null) throw new ArgumentNullException("output");
             if (tip == null) throw new ArgumentNullException("tip");
             if (tip.Width < 1 || tip.Width > 16384 || tip.Height < 1 || tip.Height > 16384)
-                throw new InvalidDataException("WebP unterstützt Bildmaße von 1 bis 16.384 Pixeln pro Achse.");
+                throw new InvalidDataException(AppText.Get("WebPSizeLimit"));
             long pixels = (long)tip.Width * tip.Height;
             if (tip.Bgra == null ? tip.Alpha == null || tip.Alpha.LongLength != pixels : tip.Bgra.LongLength != 4 * pixels)
-                throw new InvalidDataException("Die Bilddaten stimmen nicht mit den angegebenen Pinselmaßen überein.");
+                throw new InvalidDataException(AppText.Get("WebPDataSize"));
 
             var encoder = new Encoder(tip);
             encoder.Encode(output);

@@ -21,7 +21,7 @@ namespace BrushViewer
         internal static void Save(BrushTip[] tips, string title, string path, bool overwrite,
             CancellationToken cancellation, IProgress<int> progress)
         {
-            if (tips.Length == 0) throw new InvalidDataException("Der Vorschaubogen benötigt mindestens eine Pinselspitze.");
+            if (tips.Length == 0) throw new InvalidDataException(AppText.Get("SheetNeedsTip"));
             int pages = Pages(tips.Length);
             BrushImages.SaveOutput(path, overwrite, output =>
             {
@@ -37,7 +37,7 @@ namespace BrushViewer
                             buffer.Position = 0;
                             WritePage(buffer, tips, title, page, pages, cancellation, progress);
                             buffer.Position = 0;
-                            string name = "Vorschaubogen-" + (page + 1).ToString("D3", CultureInfo.InvariantCulture) + ".png";
+                            string name = AppText.Get("SheetFilePrefix") + (page + 1).ToString("D3", CultureInfo.InvariantCulture) + ".png";
                             using (var entry = zip.CreateEntry(name, CompressionLevel.NoCompression).Open()) buffer.CopyTo(entry);
                         }
                     }
@@ -70,8 +70,8 @@ namespace BrushViewer
                 graphics.InterpolationMode = InterpolationMode.NearestNeighbor;
                 graphics.PixelOffsetMode = PixelOffsetMode.Half;
                 graphics.DrawString(title, heading, ink, new RectangleF(Margin, 13, width - 2 * Margin, 37), text);
-                string subtitle = tips.Length == 1 ? "1 Pinselspitze" : tips.Length + " Pinselspitzen";
-                if (pages > 1) subtitle += " · Seite " + (page + 1) + " von " + pages;
+                string subtitle = AppText.TipCount(tips.Length);
+                if (pages > 1) subtitle += " · " + AppText.Get("SheetPage", page + 1, pages);
                 graphics.DrawString(subtitle, detail, muted, Margin, 52);
 
                 for (int i = 0; i < count; i++)
