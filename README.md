@@ -1,52 +1,70 @@
 # FX Brush Viewer
 
-Windows-App zum Öffnen von Photoshop-Pinselsammlungen (`.abr`), GIMP-Pinseln (`.gbr`) und GIMP-Pinseln mit mehreren Spitzen (`.gih`). Die portable EXE läuft lokal unter Windows 10 und 11 mit .NET Framework 4.8. Alle Exportformate sind in der EXE enthalten.
+Öffne Photoshop- und GIMP-Pinseldateien unter Windows, prüfe ihre Spitzen und exportiere sie in der gewünschten Größe. Aus mehreren Sammlungen kannst du dir ein eigenes Brush Pack zusammenstellen.
 
-## Start und Bedienung
+## Download
 
-1. [FX Brush Viewer.exe](dist/FX%20Brush%20Viewer.exe) auf GitHub über **Download raw file** herunterladen und unter Windows per Doppelklick starten.
-2. Eine `.abr`-, `.gbr`- oder `.gih`-Datei auf der Dropzone ablegen oder über **Datei auswählen** öffnen. Bei geöffneter Sammlung kann eine weitere Datei ins Fenster gezogen werden.
-3. Eine Spitze in der Galerie auswählen. Ein Doppelklick öffnet die zoombare Detailansicht. Die Suche filtert nach Namen, die Sortierung bietet Dateireihenfolge, Namen und Bildgröße.
-4. Unter **Export** Umfang und Dateiformat wählen. Verfügbar sind die aktuelle Spitze, markierte Spitzen, Suchtreffer bei aktiver Suche und die gesamte Sammlung. Der Exportumfang folgt zunächst der aktuellen Vorschau, aktiven Suche oder Markierung und kann gezielt gewählt werden. Bereits belegte Dateinamen erhalten beim Stapelexport einen nummerierten Zusatz.
-5. Über **Dunkel** in der Titelleiste zwischen den beiden Atelier-Farbschemata wechseln. Die Einstellung wird lokal gespeichert und beim nächsten Start wiederhergestellt.
+**[FX Brush Viewer für Windows herunterladen](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases)
 
-Markierungen bleiben beim Suchen und Sortieren erhalten. Die Galerie zeigt an, wie viele davon außerhalb der aktuellen Suche liegen. **Markierung aufheben** leert die Auswahl. **Strg+Klick** auf eine Kachel schaltet ihre Markierung um. **Strg+A** in der Galerie markiert alle sichtbaren Spitzen. Beim Öffnen einer anderen Datei startet die Auswahl leer.
+Die portable EXE läuft lokal unter Windows 10 und 11 mit .NET Framework 4.8. Lade sie herunter und starte sie per Doppelklick.
 
-| Exportformat | Ausgabe |
+## Pinsel öffnen und exportieren
+
+1. Ziehe eine `.abr`-, `.gbr`- oder `.gih`-Datei auf die **Dropzone** oder klicke auf **Datei auswählen**.
+2. Wähle eine Spitze in der Galerie. **Strich** zeigt eine Vorschau aus wiederholten Abdrücken. Per Doppelklick auf eine Kachel öffnest du die Detailansicht mit Zoom.
+3. Wähle im Bereich **Export** den Umfang und das Dateiformat. Du kannst die aktuelle Spitze, markierte Spitzen, Suchtreffer oder die gesamte Sammlung speichern.
+4. Wähle unter **Auflösung** eine Vorgabe oder gib die gewünschte Länge der längsten Kante in Pixeln ein. Die App berechnet die andere Seite proportional und berücksichtigt die Transparenz an den Kanten. Für die Originalgröße bleibt das Feld leer.
+
+Die Galerie lässt sich nach Namen oder Bildgröße sortieren. Markierungen bleiben beim Suchen und Sortieren erhalten. Über **Dunkel** wechselst du zwischen hellem und dunklem Atelier. Die App merkt sich deine Wahl.
+
+| Einzel- und Stapelexport | Ausgabe |
 | --- | --- |
-| GBR | Wiederverwendbare GIMP-Pinselspitze mit Name und Spitzenabstand, als Deckkraftmaske oder in Farbe mit Alpha |
-| WebP | Verlustfreies Bild mit Transparenz, einschließlich der Farbwerte vollständig transparenter Pixel |
-| PNG und TIFF | Pinselspitze mit Transparenz |
-| JPEG und BMP | Pinselspitze auf weißem Grund |
+| PNG und TIFF | Bild mit Transparenz |
+| WebP | Verlustfreies Bild mit Transparenz |
+| JPEG und BMP | Bild auf weißem Grund |
+| GBR | GIMP-Pinselspitze mit Name und Spitzenabstand, als Deckkraftmaske oder in Farbe mit Alpha |
 
-Bei einer GIH-Datei erhält jede enthaltene Spitze eine eigene Kachel. Beim Speichern steht ihre Position im vorgeschlagenen Dateinamen, etwa `002 - Blatt.webp`. So lässt sich die ursprüngliche Reihenfolge auch nach dem Sortieren oder Filtern wiederherstellen. Der im GBR gespeicherte Pinselname behält seinen ursprünglichen Wortlaut.
+## Eigenes Brush Pack zusammenstellen
 
-Die Ansicht **Strich** simuliert wiederholte Abdrücke der ausgewählten Spitze. **Strg+O** öffnet eine Pinseldatei, **Strg+F** aktiviert die Suche und **Strg+S** speichert die aktuell angezeigte Spitze.
+Über **Zum Pack hinzufügen** sammelst du die aktuelle Spitze. Mit **Markierte zum Pack** übernimmst du mehrere auf einmal. Öffne weitere Dateien und ergänze deine Auswahl. Das Pack bleibt während der laufenden Sitzung erhalten.
 
-## Wunschauflösung und eigene Packs
+Unter **Eigenes Pack** kannst du die Liste prüfen, Spitzen entfernen und Name, Format und Auflösung für den Export wählen.
 
-- Unter **Auflösung** die gewünschte Länge der längsten Kante in Pixeln eingeben oder eine Vorgabe wählen. Die andere Seite wird proportional berechnet. Ein leeres Feld verwendet die Originalgröße. Die Skalierung berücksichtigt die Deckkraft der Pixel. Beim Vergrößern werden Zwischenpixel berechnet. Die Grenze liegt bei 16.384 Pixeln pro Kante und 64 MiPixeln pro Spitze. Für GBR und GIH sind es höchstens 10.000 Pixel pro Kante.
-- **Zum Pack hinzufügen** übernimmt die Spitze aus der Vorschau. **Markierte zum Pack** übernimmt alle markierten Spitzen der geöffneten Datei. Beim Öffnen weiterer Dateien bleiben die gesammelten Spitzen bis zum Schließen der App im Pack. **Eigenes Pack** öffnet die Liste zum Prüfen, Entfernen und Speichern.
-- Ein Pack lässt sich als ZIP mit PNG, WebP, TIFF, JPEG, BMP oder GBR speichern. Die Dateinamen beginnen mit der Position im Pack. Die Pack-Ansicht bietet eine eigene Einstellung für die Auflösung.
-- Native Packs sind als Legacy-ABR v2 für Masken oder als GIMP-Pinselgruppe (GIH) verfügbar. GIH erhält auch farbige Spitzen und verwendet die Spitzen beim Zeichnen nacheinander. ABR speichert die Rastermasken und Spitzenabstände der Pinsel. [GIH-Spezifikation](https://developer.gimp.org/core/standards/gih/)
+| Pack-Format | Ausgabe |
+| --- | --- |
+| ZIP | Einzeldateien als PNG, WebP, TIFF, JPEG, BMP oder GBR |
+| ABR v2 | Legacy-Pinseldatei für Rastermasken mit Spitzenabstand |
+| GIH | GIMP-Pinselgruppe für Masken und Farbspitzen, die beim Zeichnen nacheinander verwendet werden |
 
-## Unterstützte Inhalte
+## Tastenkürzel
 
-Der Importer liest eingebettete Rasterspitzen aus ABR 1 und 2 sowie aus ABR 6, 7, 9 und 10 mit den Unterversionen 1 und 2. Er verarbeitet rohe und PackBits-komprimierte Masken mit 1, 8 oder 16 Bit. Für den Bildexport werden 16-Bit-Masken in 8-Bit-Deckkraft umgerechnet. Mehrere Photoshop-Vorgaben können dieselbe Spitze verwenden. Die Galerie zeigt jede eingebettete Maske einmal an.
+| Kürzel | Aktion |
+| --- | --- |
+| **Strg+O** | Pinseldatei öffnen |
+| **Strg+F** | Pinsel suchen |
+| **Strg+S** | Aktuell angezeigte Spitze speichern |
+| **Strg+Klick** | Markierung einer Kachel umschalten |
+| **Strg+A** in der Galerie | Alle sichtbaren Spitzen markieren |
 
-GBR 1 und 2 unterstützen im Viewer Graustufenmasken und farbige RGBA-Spitzen. GBR 3 aus CinePaint mit Formatkennung 18 wird beim Einlesen in 8-Bit-Deckkraft umgerechnet. GIH-Dateien werden in der gespeicherten Reihenfolge gelesen. Die App schreibt GBR in Version 2 mit maximal 10.000 Pixeln pro Seite und bis zu 255 UTF-8-Bytes für den Pinselnamen. Fehlt ein Spitzenabstand, verwendet sie 25 Prozent. [GBR-Spezifikation](https://developer.gimp.org/core/standards/gbr/) · [GIH-Spezifikation](https://developer.gimp.org/core/standards/gih/)
+<details>
+<summary>Formatdetails und Größenlimits</summary>
 
-Rein parametrische Photoshop-Pinsel enthalten keine extrahierbare Bildmaske. Die App zeigt Importhinweise bei erkannten parametrischen Vorgaben, unlesbaren Einträgen und Größenüberschreitungen. Die Obergrenzen beim Einlesen liegen bei 16.384 Pixeln pro Achse, 64 MiPixel pro Spitze und 512 MiB dekodierter Bilddaten pro Sammlung.
+- **ABR-Import.** Liest eingebettete Rasterspitzen aus ABR 1 und 2 sowie ABR 6, 7, 9 und 10 mit den Unterversionen 1 und 2. Unterstützt werden rohe und PackBits-komprimierte Masken mit 1, 8 oder 16 Bit. Für den Bildexport werden 16-Bit-Masken in 8-Bit-Deckkraft umgerechnet. Gemeinsam genutzte Masken erscheinen einmal in der Galerie. Bei rein parametrischen Pinseln und übersprungenen Einträgen zeigt die App Importhinweise.
+- **GBR und GIH.** GBR 1 und 2 unterstützen Masken und RGBA-Spitzen. GBR 3 aus CinePaint wird mit Formatkennung 18 in 8-Bit-Deckkraft umgerechnet. GIH-Spitzen werden in der gespeicherten Reihenfolge angezeigt. Beim Einzelexport aus einer GIH bleibt die Position im Dateinamen erkennbar, etwa `002 - Blatt.webp`. Die App schreibt GBR 2 mit bis zu 255 UTF-8-Bytes für den Pinselnamen. Fehlt der Spitzenabstand, verwendet sie 25 Prozent. [GBR-Spezifikation](https://developer.gimp.org/core/standards/gbr/) · [GIH-Spezifikation](https://developer.gimp.org/core/standards/gih/)
+- **Auflösung.** Es gelten bis zu 16.384 Pixel pro Kante und 64 MiPixel pro Spitze. Für GBR und GIH sind es höchstens 10.000 Pixel pro Kante. Beim Vergrößern werden Zwischenpixel aus den vorhandenen Daten berechnet. Beim Import gelten bis zu 512 MiB dekodierte Bilddaten pro Sammlung.
+- **Dateinamen.** Bereits belegte Dateinamen erhalten beim Stapelexport einen nummerierten Zusatz. ZIP-Packs nummerieren die Einträge in der Reihenfolge des Packs.
+
+</details>
 
 ## Aus dem Quellcode bauen
 
-Im Projektordner mit Windows PowerShell ausführen. Das Skript verwendet den C#-Compiler des installierten .NET Frameworks und schreibt die EXE nach `dist`.
+Führe den Build im Projektordner mit Windows PowerShell aus. Er verwendet den C#-Compiler des installierten .NET Frameworks und schreibt `dist/FX Brush Viewer.exe`.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-Die Importtests erzeugen ihre Testdaten lokal. Der Oberflächentest lädt die gebaute EXE und prüft den Start in der Dropzone, den Import per Drag-and-drop, Galerie, Suche und Vorschau sowie die tatsächlich exportierten Dateien für Markierungen, Treffer und die gesamte Sammlung. Der zusätzliche WebP-Test verwendet FFmpeg als unabhängigen Decoder und vergleicht die Pixelwerte.
+Die Tests decken Import, Bildexport, Skalierung, Dropzone und Pack-Export ab. Der WebP-Test verwendet FFmpeg als unabhängigen Decoder.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Abr.ps1
