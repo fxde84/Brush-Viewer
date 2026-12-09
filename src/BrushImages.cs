@@ -101,7 +101,7 @@ namespace BrushViewer
             pixels[offset + 3] = (byte)((alpha * ink.A + 127) / 255);
         }
 
-        private static void Validate(BrushTip tip)
+        internal static void Validate(BrushTip tip)
         {
             if (tip == null) throw new ArgumentNullException("tip");
             long count = (long)tip.Width * tip.Height;
@@ -187,7 +187,7 @@ namespace BrushViewer
             }
         }
 
-        private static void WriteImage(BrushTip tip, Stream output, BrushImageFormat format)
+        internal static void WriteImage(BrushTip tip, Stream output, BrushImageFormat format)
         {
             if (format == BrushImageFormat.Gbr) { GimpBrushes.WriteGbr(output, tip); return; }
             if (format == BrushImageFormat.WebP) { LosslessWebP.Write(output, tip); return; }
@@ -198,7 +198,7 @@ namespace BrushViewer
             encoder.Save(output);
         }
 
-        private static string WriteTemporary(BrushTip tip, string directory, BrushImageFormat format)
+        private static string WriteTemporary(string directory, Action<Stream> write)
         {
             string path = Path.Combine(directory, ".brush-" + Guid.NewGuid().ToString("N") + ".tmp");
             FileStream stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);
@@ -206,7 +206,7 @@ namespace BrushViewer
             {
                 using (stream)
                 {
-                    WriteImage(tip, stream, format);
+                    write(stream);
                     stream.Flush(true);
                 }
             }
@@ -216,8 +216,13 @@ namespace BrushViewer
 
         public static void Save(BrushTip tip, string path, BrushImageFormat format, bool overwrite)
         {
+            SaveOutput(path, overwrite, stream => WriteImage(tip, stream, format));
+        }
+
+        internal static void SaveOutput(string path, bool overwrite, Action<Stream> write)
+        {
             string target = Path.GetFullPath(path);
-            string temporary = WriteTemporary(tip, Path.GetDirectoryName(target), format);
+            string temporary = WriteTemporary(Path.GetDirectoryName(target), write);
             try
             {
                 if (overwrite && File.Exists(target)) File.Replace(temporary, target, null, true);
@@ -236,7 +241,7 @@ namespace BrushViewer
         {
             string folder = Path.GetFullPath(directory);
             string extension = Extension(format);
-            string temporary = WriteTemporary(tip, folder, format);
+            string temporary = WriteTemporary(folder, stream => WriteImage(tip, stream, format));
             try
             {
                 string basename = SafeName(fileStem);

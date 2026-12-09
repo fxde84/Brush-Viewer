@@ -1,7 +1,9 @@
 param(
     [string] $BrushFile,
     [string] $ScreenshotPath,
-    [string] $DarkScreenshotPath
+    [string] $DarkScreenshotPath,
+    [string] $DropZoneScreenshotPath,
+    [string] $DarkDropZoneScreenshotPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -11,6 +13,7 @@ if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 $project = Split-Path -Parent $PSScriptRoot
 $executable = Join-Path $project 'dist\FX Brush Viewer.exe'
+$sampleFile = Join-Path $project 'assets\Beispielsammlung.abr'
 $null = [Reflection.Assembly]::LoadFrom($executable)
 $appearanceDirectory = Join-Path ([IO.Path]::GetTempPath()) ('FXBrushViewer-Test-' + [Guid]::NewGuid().ToString('N'))
 $appearancePath = Join-Path $appearanceDirectory 'appearance.txt'
@@ -80,11 +83,56 @@ function Toggle-CheckBox($box) {
     Update-Ui
 }
 
+function Send-BrushDrag([Windows.FrameworkElement] $target, [Windows.RoutedEvent] $eventId, [string[]] $paths) {
+    $data = [Windows.DataObject]::new()
+    $data.SetData([Windows.DataFormats]::FileDrop, $paths)
+    $dragConstructor = [Windows.DragEventArgs].GetConstructor($flags, $null, [type[]]@(
+        [Windows.IDataObject], [Windows.DragDropKeyStates], [Windows.DragDropEffects], [Windows.DependencyObject], [Windows.Point]
+    ), $null)
+    $drag = $dragConstructor.Invoke([object[]]@($data, [Windows.DragDropKeyStates]::LeftMouseButton,
+        [Windows.DragDropEffects]::Copy, $target.PSObject.BaseObject, [Windows.Point]::new(32, 32)))
+    $drag.RoutedEvent = $eventId
+    $target.RaiseEvent($drag)
+    return $drag
+}
+
+function Test-StartupDropZone {
+    $zone = $window.FindName('DropZone')
+    $highlight = $window.FindName('DropHighlight')
+    $workspace = $window.FindName('LibraryWorkspace')
+    Assert-Test ($window.Title -eq 'FX Brush Viewer' -and @(Get-Entries).Count -eq 0 -and $null -eq $preview.Source) 'startup has no imported brushes'
+    Assert-Test ([BrushViewer.Workbench].Assembly.GetManifestResourceNames() -notcontains 'BrushViewer.Samples') 'sample brushes are not embedded'
+    Assert-Test ($zone.Visibility -eq 'Visible' -and $workspace.Visibility -eq 'Collapsed' -and
+        $window.FindName('DropOpenButton').IsEnabled -and !$window.FindName('ExportButton').IsEnabled) 'startup shows an actionable drop zone'
+    if ($DropZoneScreenshotPath) { Save-Screenshot $DropZoneScreenshotPath }
+    if ($DarkDropZoneScreenshotPath) {
+        $theme = $window.FindName('ThemeToggle')
+        Toggle-CheckBox $theme
+        Save-Screenshot $DarkDropZoneScreenshotPath
+        Toggle-CheckBox $theme
+    }
+
+    $unsupported = Send-BrushDrag $zone ([Windows.DragDrop]::PreviewDragOverEvent) @((Join-Path $project 'README.md'))
+    $multiple = Send-BrushDrag $zone ([Windows.DragDrop]::PreviewDragOverEvent) @($sampleFile, $sampleFile)
+    Assert-Test ($unsupported.Effects -eq 'None' -and $multiple.Effects -eq 'None' -and $highlight.Visibility -eq 'Collapsed') 'invalid or multiple files do not activate the drop zone'
+    $enter = Send-BrushDrag $zone ([Windows.DragDrop]::PreviewDragEnterEvent) @($sampleFile)
+    Assert-Test ($enter.Effects -eq 'Copy' -and $highlight.Visibility -eq 'Visible') 'valid brush file highlights the drop zone'
+    $null = Send-BrushDrag $zone ([Windows.DragDrop]::PreviewDragLeaveEvent) @($sampleFile)
+    Assert-Test ($highlight.Visibility -eq 'Collapsed') 'leaving clears the highlight'
+
+    $drop = Send-BrushDrag $zone ([Windows.DragDrop]::PreviewDropEvent) @($sampleFile)
+    Assert-Test ($drop.Handled -and $drop.Effects -eq 'Copy') 'brush drop is accepted by the window'
+    Wait-Until { $workspace.Visibility -eq 'Visible' -and $null -ne $preview.Source } 'dropped brush collection'
+    Assert-Test ($zone.Visibility -eq 'Collapsed' -and $highlight.Visibility -eq 'Collapsed' -and
+        $window.FindName('LibraryName').Text -eq [IO.Path]::GetFileName($sampleFile)) 'successful drop replaces the drop zone with the loaded collection'
+    Write-Output 'OK: empty startup, drag feedback, and brush import through the drop zone.'
+}
+
 function Test-AtelierTheme {
     $toggle = $window.FindName('ThemeToggle')
     $canvas = $window.FindName('PreviewCanvas')
     $marks = @(Get-Entries)
-    Assert-Test (!$toggle.IsChecked -and $window.Title -eq 'FX Brush Viewer') 'default Atelier theme and renamed window'
+    Assert-Test (!$toggle.IsChecked) 'default Atelier theme'
     Assert-Test ($root.Background.Color.ToString() -eq '#FFF9F5ED') 'light palette reaches the visible canvas'
     Assert-Test ($null -ne $window.FindName('BrandIcon').Source) 'brand image uses the embedded Windows icon'
 
@@ -143,6 +191,8 @@ function Test-BatchExport {
 
         Toggle-ExportMark $frames[1]
         Toggle-ExportMark $frames[2]
+        Send-Click $window.FindName('AddMarksToPackButton')
+        Assert-Test ($window.FindName('PackLabel').Text -eq 'Eigenes Pack (3)') 'marked brushes from another file join the same pack'
         Assert-Test ($name.Text -eq $frames[0].Name -and $frames[0].Selected) 'marking leaves preview selection intact'
         Assert-Test (!$frames[4].Marked -and $frames[1].Marked -and $frames[2].Marked) 'identity of marked duplicate name'
         $sortItems = $type.GetField('sortItems', $flags).GetValue($bench)
@@ -188,10 +238,12 @@ function Test-BatchExport {
         foreach ($scope in 'Marked', 'Visible', 'All') {
             $outDir = Join-Path $workDir $scope
             $null = [IO.Directory]::CreateDirectory($outDir)
-            $exportArgs = [object[]]::new(3)
+            $exportArgs = [object[]]::new(4)
             $exportArgs[0] = $snapshots[$scope]
             $exportArgs[1] = [BrushViewer.BrushImageFormat]::Gbr
             $exportArgs[2] = $outDir.PSObject.BaseObject
+            $expectedEdge = if ($scope -eq 'Visible') { 16 } else { 1 }
+            $exportArgs[3] = if ($scope -eq 'Visible') { 16 } else { 0 }
             Wait-UiTask ($export.Invoke($bench, $exportArgs))
             Assert-Test ([IO.Directory]::GetFiles($outDir).Count -eq $expected[$scope].Count) "exact file count for $scope"
             foreach ($i in $expected[$scope]) {
@@ -200,6 +252,7 @@ function Test-BatchExport {
                 Assert-Test ([IO.File]::Exists($path)) "$scope includes original GIH position $filename"
                 $saved = [BrushViewer.BrushFiles]::Read($path).Brushes[0]
                 Assert-Test ($saved.Name -ceq $fixtureNames[$i] -and $saved.Alpha[0] -eq 40 * ($i + 1)) "$scope brush content at $filename"
+                Assert-Test ($saved.Width -eq $expectedEdge -and $saved.Height -eq $expectedEdge) "$scope export uses requested pixel size"
             }
         }
 
@@ -208,11 +261,13 @@ function Test-BatchExport {
         Toggle-ExportMark $frames[0]
         # Restore the normal sort so other optional input files are tested in source order.
         $sortItems[0].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent, $sortItems[0]))
-        Wait-UiTask ($bench.StartAsync($null))
+        Wait-UiTask ($bench.StartAsync($sampleFile))
         Update-Layout
         $newFrames = @(Get-Entries)
         Assert-Test ($newFrames.Count -eq $demo.Count -and @($newFrames | Where-Object Marked).Count -eq 0 -and
             $window.FindName('ScopeLabel').Text -eq 'Aktuelle Spitze (1)' -and $window.FindName('MarkSummary').Visibility -ne 'Visible') 'marks and scope reset on file switch'
+        Send-Click $window.FindName('AddToPackButton')
+        Assert-Test ($window.FindName('PackLabel').Text -eq 'Eigenes Pack (3)') 'pack persists when reopening and does not duplicate a tip'
         Write-Output 'OK: independent preview and marks, filtering/sorting, and exact GIH files for marks, hits and whole-collection snapshots.'
     } finally {
         # Only the unique fixture folder created by this invocation can be removed.
@@ -268,13 +323,25 @@ try {
     $preview = $window.FindName('PreviewImage')
     Wait-UiTask ($bench.StartAsync($null))
     Update-Layout
+    Test-StartupDropZone
+    Update-Layout
     $demo = @(Get-Entries)
-    Assert-Test ($demo.Count -gt 1) 'demo gallery contains multiple tips'
+    Assert-Test ($demo.Count -eq 9) 'ABR test fixture displays all nine tips'
     Assert-Test ($name.Text -eq $demo[0].Name -and $demo[0].Selected) 'first tip is selected'
     Assert-Test ($null -ne $preview.Source) 'preview contains an image'
     Assert-Test ($window.FindName('CountText').Text -match "\b$($demo.Count)\b") 'gallery count matches'
     if ($ScreenshotPath -and !$BrushFile) { Save-Screenshot $ScreenshotPath }
     Test-AtelierTheme
+
+    Send-Click $window.FindName('AddToPackButton')
+    Send-Click $window.FindName('AddToPackButton')
+    Assert-Test ($window.FindName('PackLabel').Text -eq 'Eigenes Pack (1)') 'selected tip can be collected once'
+    $sizeField = $window.FindName('ResolutionInput')
+    $sizeField.Text = '1024'
+    Assert-Test ($window.FindName('ResolutionNote').Text -match '1024.*461' -and $window.FindName('ExportButton').IsEnabled) 'custom size previews the proportional resolution'
+    $sizeField.Text = '16385'
+    Assert-Test (!$window.FindName('ExportButton').IsEnabled) 'invalid resolution disables export'
+    $sizeField.Clear()
 
     $second = $demo[1]
     $tile = Find-TileControl $gallery $second ([Windows.Controls.Button])
@@ -286,7 +353,7 @@ try {
     Assert-Test (@(Get-Entries)[0].Name -eq $second.Name) 'filter retains the named tip'
     $search.Text = 'unmatched-abr-4077'
     Wait-Until { @(Get-Entries).Count -eq 0 } 'empty search result'
-    Assert-Test ($window.FindName('EmptyText').Visibility -eq 'Visible') 'empty result message shown'
+    Assert-Test ($window.FindName('EmptyText').Visibility -eq 'Visible' -and $window.FindName('DropZone').Visibility -eq 'Collapsed') 'empty search result stays in the gallery'
     $search.Clear()
     Wait-Until { @(Get-Entries).Count -eq $demo.Count } 'cleared search result'
 
@@ -308,7 +375,7 @@ try {
     $webp.IsChecked = $true
     Assert-Test ($note.Text -match 'Verlustfrei' -and $window.FindName('ExportButton').ToolTip -match 'WebP') 'lossless WebP export selection'
     Assert-Test ($window.FindName('ExportButton').IsEnabled) 'export enabled'
-    Write-Output "OK: demo ($($demo.Count) tips), selection, filtering, empty result, stroke preview and format controls."
+    Write-Output "OK: imported ABR fixture ($($demo.Count) tips), selection, filtering, empty result, stroke preview and format controls."
     Test-BatchExport
 
     if ($BrushFile) {

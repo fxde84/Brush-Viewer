@@ -23,10 +23,10 @@ try {
         "/out:$stagingFile",
         '/win32manifest:src\app.manifest', '/win32icon:assets\BrushViewer.ico',
         '/resource:assets\BrushViewer.ico,BrushViewer.Icon',
-        '/resource:assets\Beispielsammlung.abr,BrushViewer.Samples',
         '/resource:src\MainWindow.xaml,BrushViewer.MainWindow.xaml',
+        '/resource:src\PackWindow.xaml,BrushViewer.PackWindow.xaml',
         '/reference:System.Xaml.dll', '/reference:System.Windows.Forms.dll',
-        '/reference:System.Drawing.dll',
+        '/reference:System.Drawing.dll', '/reference:System.IO.Compression.dll',
         "/reference:$frameworkRoot\WPF\WindowsBase.dll",
         "/reference:$frameworkRoot\WPF\PresentationFramework.dll",
         "/reference:$frameworkRoot\WPF\PresentationCore.dll"

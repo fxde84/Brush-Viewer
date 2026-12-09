@@ -10,7 +10,7 @@ namespace BrushViewer
     {
         private const uint Magic = 0x47494D50; // GIMP
         private const int MaxAxis = 16384;
-        private const int MaxGimpAxis = 10000;
+        internal const int MaxGimpAxis = 10000;
         private const int MaxGimpNameBytes = 256; // includes the terminating NUL
         private const long MaxTipPixels = 64L * 1024 * 1024;
         private const long MaxLibraryBytes = 512L * 1024 * 1024;
