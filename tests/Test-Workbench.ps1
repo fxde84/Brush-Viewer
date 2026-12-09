@@ -187,10 +187,64 @@ function Test-MultiDropAndPng {
                 $packWindow.FindName('PackProjectSave').IsEnabled -and $packWindow.FindName('PackSheetButton').IsEnabled) 'pack UI renames and reorders independently of source and exposes project and preview actions'
         } finally { $packWindow.Close() }
         Write-Output 'OK: pack editor rename, ordering, project and preview actions.'
+
+        $clearLibrary = $window.FindName('ClearLibraryButton')
+        $search.Text = 'Eigene-Pinselspitze'
+        $imported.Marked = $true
+        Assert-Test ($clearLibrary.IsVisible -and $clearLibrary.IsEnabled) 'clear library is available for an open collection'
+        Send-Click $clearLibrary
+        Assert-Test (@(Get-Entries).Count -eq 0 -and $window.Title -eq 'FX Brush Viewer' -and
+            $window.FindName('LibraryWorkspace').Visibility -eq 'Collapsed' -and
+            $window.FindName('DropZone').Visibility -eq 'Visible' -and $null -eq $preview.Source) 'clearing returns to the empty startup state'
+        Assert-Test ($search.Text.Length -eq 0 -and $sourceButton.Visibility -eq 'Collapsed' -and
+            $window.FindName('WarningsButton').Visibility -eq 'Collapsed' -and
+            $window.FindName('MarkSummary').Visibility -eq 'Collapsed' -and
+            !$window.FindName('ExportButton').IsEnabled -and
+            $window.FindName('PackLabel').Text -eq 'Eigenes Pack (4)') 'clear resets library controls and keeps the separate pack'
+        Wait-UiTask ($bench.OpenAsync($sampleFile))
+        Assert-Test (@(Get-Entries).Count -eq 9 -and $clearLibrary.IsVisible -and
+            $window.FindName('MarkSummary').Visibility -eq 'Collapsed') 'a new file can be opened immediately after clearing'
+        Write-Output 'OK: clearing resets the workbench, preserves the pack, and allows a new import.'
     } finally {
         $timer.Stop()
         [IO.File]::Delete($png)
         [IO.File]::Delete($invalid)
+    }
+}
+
+function Test-IncrementalImport {
+    $laterOpen = Join-Path $appearanceDirectory 'Weitere Pinsel.abr'
+    $laterDrop = Join-Path $appearanceDirectory 'Nachgezogene Pinsel.abr'
+    [IO.File]::Copy($sampleFile, $laterOpen)
+    [IO.File]::Copy($sampleFile, $laterDrop)
+    try {
+        $original = @(Get-Entries)[0]
+        $original.Marked = $true
+        $search.Text = $original.Name
+        Wait-UiTask ($bench.OpenFilesAsync([string[]]@($laterOpen)))
+        $matches = @(Get-Entries)
+        Assert-Test ($matches.Count -eq 2 -and $search.Text -eq $original.Name -and
+            [object]::ReferenceEquals($matches[0], $original) -and $original.Selected -and $original.Marked) 'opening a later ABR adds matching tips and preserves search, preview and mark'
+        Assert-Test ($original.Caption.Contains([IO.Path]::GetFileName($sampleFile))) 'first source gains a visible label when another source joins'
+
+        $search.Clear()
+        $sourceButton = $window.FindName('SourceButton')
+        $sourceButton.ContextMenu.Items[1].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent))
+        Assert-Test (@(Get-Entries).Count -eq 9) 'filter isolates first source before dropping another file'
+        $drop = Send-BrushDrag $root ([Windows.DragDrop]::PreviewDropEvent) @($laterDrop)
+        Assert-Test ($drop.Effects -eq 'Copy') 'another ABR can be dropped on the populated workbench'
+        Wait-Until { $window.FindName('OpenButton').IsEnabled -and @(Get-Entries).Count -eq 27 } 'three cumulative ABR sources'
+        $all = @(Get-Entries)
+        Assert-Test ($window.FindName('LibraryName').Text -eq '3 Dateien' -and
+            $window.FindName('SourceLabel').Text -eq 'Alle Quellen' -and
+            @($all | Select-Object -ExpandProperty SourcePath -Unique).Count -eq 3) 'a subsequent drop shows all three sources'
+        Assert-Test ($original.Selected -and $original.Marked -and $window.FindName('PackLabel').Text -eq 'Eigenes Pack (1)') 'adding files preserves original selection and the separate pack'
+        Wait-UiTask ($bench.OpenAsync($laterOpen))
+        Assert-Test (@(Get-Entries).Count -eq 27 -and $window.FindName('StatusText').Text -match 'bereits in der Bibliothek') 'choosing an open ABR again does not duplicate its tips'
+        Write-Output 'OK: sequential opening and dropping append ABR sources while preserving the original tips and marks.'
+    } finally {
+        [IO.File]::Delete($laterOpen)
+        [IO.File]::Delete($laterDrop)
     }
 }
 
@@ -242,6 +296,7 @@ function Test-BatchExport {
             }
         } finally { $stream.Dispose() }
 
+        Send-Click $window.FindName('ClearLibraryButton')
         Wait-UiTask ($bench.OpenAsync($fixture))
         Update-Layout
         $frames = @(Get-Entries)
@@ -329,9 +384,13 @@ function Test-BatchExport {
         $sortItems[0].RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent, $sortItems[0]))
         Wait-UiTask ($bench.StartAsync($sampleFile))
         Update-Layout
+        Assert-Test (@(Get-Entries).Count -eq ($fixtureNames.Count + $demo.Count) -and $frames[0].Marked -and
+            $window.FindName('ScopeLabel').Text -eq 'Markierte Spitzen (1)') 'marks and scope survive a later import'
+        Send-Click $window.FindName('ClearLibraryButton')
+        Wait-UiTask ($bench.StartAsync($sampleFile))
         $newFrames = @(Get-Entries)
         Assert-Test ($newFrames.Count -eq $demo.Count -and @($newFrames | Where-Object Marked).Count -eq 0 -and
-            $window.FindName('ScopeLabel').Text -eq 'Aktuelle Spitze (1)' -and $window.FindName('MarkSummary').Visibility -ne 'Visible') 'marks and scope reset on file switch'
+            $window.FindName('ScopeLabel').Text -eq 'Aktuelle Spitze (1)' -and $window.FindName('MarkSummary').Visibility -ne 'Visible') 'marks and scope reset after clearing the library'
         Send-Click $window.FindName('AddToPackButton')
         Assert-Test ($window.FindName('PackLabel').Text -eq 'Eigenes Pack (3)') 'pack persists when reopening and does not duplicate a tip'
         Write-Output 'OK: independent preview and marks, filtering/sorting, and exact GIH files for marks, hits and whole-collection snapshots.'
@@ -442,10 +501,12 @@ try {
     Assert-Test ($note.Text -match 'Verlustfrei' -and $window.FindName('ExportButton').ToolTip -match 'WebP') 'lossless WebP export selection'
     Assert-Test ($window.FindName('ExportButton').IsEnabled) 'export enabled'
     Write-Output "OK: imported ABR fixture ($($demo.Count) tips), selection, filtering, empty result, stroke preview and format controls."
+    Test-IncrementalImport
     Test-BatchExport
     Test-MultiDropAndPng
 
     if ($BrushFile) {
+        Send-Click $window.FindName('ClearLibraryButton')
         $expected = [BrushViewer.BrushFiles]::Read($BrushFile).Brushes
         Wait-UiTask ($bench.OpenAsync($BrushFile))
         Update-Layout

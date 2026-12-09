@@ -205,7 +205,7 @@
           <Button x:Name="PackButton" Style="{StaticResource BaseButton}" Margin="0,0,8,0" AutomationProperties.Name="{Binding Text, ElementName=PackLabel}">
             <TextBlock x:Name="PackLabel" Text="Eigenes Pack (0)"/>
           </Button>
-          <Button x:Name="OpenButton" Style="{StaticResource BaseButton}" ToolTip="ABR, GBR, GIH und PNG öffnen (Strg+O)">
+          <Button x:Name="OpenButton" Style="{StaticResource BaseButton}" ToolTip="Eine oder mehrere Pinseldateien öffnen (Strg+O)">
             <StackPanel Orientation="Horizontal"><Path Style="{StaticResource Icon}" Data="{StaticResource FolderIcon}"/><TextBlock Margin="7,0,0,0" Text="Pinsel öffnen"/></StackPanel>
           </Button>
         </StackPanel>
@@ -221,13 +221,17 @@
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="360" x:Name="InspectorColumn"/></Grid.ColumnDefinitions>
       <Grid Margin="22,23,10,0">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-        <StackPanel Margin="0,0,12,16">
-          <TextBlock Text="Pinselbibliothek" Style="{StaticResource SectionTitle}" FontSize="36"/>
-          <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-            <TextBlock x:Name="LibraryName" MaxWidth="260" TextTrimming="CharacterEllipsis" Style="{StaticResource Meta}"/>
-            <TextBlock Text=" · " Margin="4,0" Style="{StaticResource Meta}"/><TextBlock x:Name="CountText" Style="{StaticResource Meta}"/>
+        <DockPanel Margin="0,0,12,16">
+          <Button x:Name="ClearLibraryButton" DockPanel.Dock="Right" Content="Bibliothek leeren" Style="{StaticResource BaseButton}"
+                  Margin="10,0,0,0" VerticalAlignment="Center"/>
+          <StackPanel>
+            <TextBlock Text="Pinselbibliothek" Style="{StaticResource SectionTitle}" FontSize="36"/>
+            <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
+              <TextBlock x:Name="LibraryName" MaxWidth="260" TextTrimming="CharacterEllipsis" Style="{StaticResource Meta}"/>
+              <TextBlock Text=" · " Margin="4,0" Style="{StaticResource Meta}"/><TextBlock x:Name="CountText" Style="{StaticResource Meta}"/>
+            </StackPanel>
           </StackPanel>
-        </StackPanel>
+        </DockPanel>
         <Grid Grid.Row="1" Margin="0,0,12,14">
           <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
           <Border x:Name="SearchFrame" BorderThickness="1" CornerRadius="7" Background="{DynamicResource Card}" Height="36">

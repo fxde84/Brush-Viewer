@@ -20,12 +20,13 @@ namespace BrushViewer
     public sealed class BrushEntry : INotifyPropertyChanged
     {
         private WeakReference thumbnail;
-        private bool selected, marked;
+        private readonly string sizeCaption;
+        private bool selected, marked, showSource;
         public readonly BrushTip Tip;
         public readonly int Index;
         public string Name { get { return Tip.Name; } }
         public string Size { get { return Tip.Width + " × " + Tip.Height + " px"; } }
-        public string Caption { get; private set; }
+        public string Caption { get { return showSource ? sizeCaption + " · " + Path.GetFileName(SourcePath) : sizeCaption; } }
         public string ExportName { get; private set; }
         public string SourcePath { get; private set; }
         internal string SourceVariant { get; private set; }
@@ -77,9 +78,16 @@ namespace BrushViewer
             Index = index;
             SourcePath = sourcePath;
             SourceVariant = sourceVariant;
-            Caption = frameDigits > 0 ? "Spitze " + (index + 1) + " · " + Size : Size;
-            if (showSource) Caption += " · " + Path.GetFileName(sourcePath);
+            sizeCaption = frameDigits > 0 ? "Spitze " + (index + 1) + " · " + Size : Size;
+            this.showSource = showSource;
             ExportName = frameDigits > 0 ? (index + 1).ToString("D" + frameDigits) + " - " + Name : Name;
+        }
+
+        internal void ShowSource()
+        {
+            if (showSource) return;
+            showSource = true;
+            NotifyChange("Caption");
         }
     }
 
@@ -115,10 +123,11 @@ namespace BrushViewer
         private int previewRevision;
         private int sortIndex, columns;
         private BrushEntry selected;
-        private List<BrushEntry> entries = new List<BrushEntry>();
+        private readonly List<BrushEntry> entries = new List<BrushEntry>();
+        private readonly List<string> sourcePaths = new List<string>();
         private List<BrushEntry> visible = new List<BrushEntry>();
         private List<GalleryRow> rows = new List<GalleryRow>();
-        private List<string> warnings = new List<string>();
+        private readonly List<string> warnings = new List<string>();
         private bool busy, loadingControls, closed, exporting, closeAfterExport;
         private CancellationTokenSource batchCancel;
         public Window Window { get; private set; }
@@ -179,6 +188,7 @@ namespace BrushViewer
             };
             Get<Button>("OpenButton").Click += delegate { OpenDialog(); };
             Get<Button>("DropOpenButton").Click += delegate { OpenDialog(); };
+            Get<Button>("ClearLibraryButton").Click += delegate { ClearLibrary(); };
             Get<Button>("PackButton").Click += delegate { PackWindow.Show(Window, pack); };
             Get<Button>("AddToPackButton").Click += delegate { if (selected != null) AddToPack(new[] { selected }); };
             Get<Button>("AddMarksToPackButton").Click += delegate { AddToPack(entries.Where(entry => entry.Marked)); };
@@ -240,12 +250,17 @@ namespace BrushViewer
             return OpenFilesAsync(new[] { path });
         }
 
+        private static bool IsPngPath(string path)
+        {
+            return String.Equals(Path.GetExtension(path), ".png", StringComparison.OrdinalIgnoreCase);
+        }
+
         private sealed class LoadedLibrary
         {
             public readonly string Path;
             public readonly BrushLibrary Library;
             public string SourceVariant;
-            public bool IsPng { get { return String.Equals(System.IO.Path.GetExtension(Path), ".png", StringComparison.OrdinalIgnoreCase); } }
+            public bool IsPng { get { return IsPngPath(Path); } }
 
             public LoadedLibrary(string path, BrushLibrary library) { Path = path; Library = library; }
         }
@@ -258,20 +273,19 @@ namespace BrushViewer
             public int PngCount;
         }
 
-        private static ImportBatch ReadFiles(string[] paths)
+        private static ImportBatch ReadFiles(string[] paths, HashSet<string> existingPaths, int totalTips, long totalBytes)
         {
             var batch = new ImportBatch();
-            long totalBytes = 0;
-            int totalTips = 0;
             foreach (string path in paths.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase))
             {
+                if (existingPaths.Contains(path) && !IsPngPath(path)) continue;
                 string label = Path.GetFileName(path);
                 try
                 {
                     var library = BrushFiles.Read(path);
                     long bytes = library.Brushes.Sum(tip => (tip.Bgra ?? tip.Alpha).LongLength);
                     if (totalBytes + bytes > BrushPack.MaxBytes || totalTips + library.Brushes.Count > BrushPack.MaxTips)
-                        throw new InvalidDataException("Die gemeinsame Sammlung fasst bis zu 20.000 Spitzen und 512 MiB Bilddaten.");
+                        throw new InvalidDataException("Die Pinselbibliothek fasst bis zu 20.000 Spitzen und 512 MiB Bilddaten.");
                     var loaded = new LoadedLibrary(path, library);
                     if (loaded.IsPng)
                     {
@@ -298,24 +312,36 @@ namespace BrushViewer
             Status("Pinsel werden eingelesen …");
             try
             {
-                var batch = await Task.Run(() => ReadFiles(paths));
+                var existingPaths = new HashSet<string>(sourcePaths, StringComparer.OrdinalIgnoreCase);
+                int existingTips = entries.Count;
+                long existingBytes = entries.Sum(entry => (entry.Tip.Bgra ?? entry.Tip.Alpha).LongLength);
+                var batch = await Task.Run(() => ReadFiles(paths, existingPaths, existingTips, existingBytes));
                 if (closed) return;
-                if (batch.Libraries.Count == 0) throw new InvalidDataException(String.Join(Environment.NewLine, batch.Warnings.Take(15)));
                 if (batch.PngSample != null)
                 {
                     var choice = PngImportWindow.Choose(Window, batch.PngSample, batch.PngCount);
                     if (choice == null) { Status("Import abgebrochen."); return; }
+                    string variant = choice.Mode + (choice.Trim ? "-trim" : "");
+                    var existingVariantPaths = new HashSet<string>(entries.Where(entry => entry.SourceVariant == variant)
+                        .Select(entry => entry.SourcePath), StringComparer.OrdinalIgnoreCase);
+                    batch.Libraries.RemoveAll(library => library.IsPng && existingVariantPaths.Contains(library.Path));
                     await Task.Run(() =>
                     {
                         foreach (var library in batch.Libraries.Where(library => library.IsPng))
                         {
                             library.Library.Brushes[0] = BrushPng.Convert(library.Library.Brushes[0], choice.Mode, choice.Trim);
-                            library.SourceVariant = choice.Mode + (choice.Trim ? "-trim" : "");
+                            library.SourceVariant = variant;
                         }
                     });
                     if (closed) return;
                 }
-                ShowLibraries(batch);
+                if (batch.Libraries.Count == 0)
+                {
+                    if (batch.Warnings.Count > 0) throw new InvalidDataException(String.Join(Environment.NewLine, batch.Warnings.Take(15)));
+                    Status("Die ausgewählten Pinseldateien sind bereits in der Bibliothek.");
+                    return;
+                }
+                AppendLibraries(batch, existingPaths);
             }
             catch (Exception ex)
             {
@@ -326,49 +352,72 @@ namespace BrushViewer
             finally { if (!closed) SetBusy(false); }
         }
 
-        private void ShowLibraries(ImportBatch batch)
+        private void AppendLibraries(ImportBatch batch, HashSet<string> existingPaths)
         {
-            bool multiple = batch.Libraries.Count > 1;
-            string[] paths = batch.Libraries.Select(loaded => loaded.Path).ToArray();
-            var doc = Get<TextBlock>("LibraryName");
-            doc.Text = multiple ? paths.Length + " Dateien" : Path.GetFileName(paths[0]);
-            doc.ToolTip = String.Join(Environment.NewLine, paths.Take(30));
-            Window.Title = doc.Text + " · " + Program.AppName;
-            warnings = batch.Warnings;
-            var warningButton = Get<Button>("WarningsButton");
-            warningButton.Visibility = warnings.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-            warningButton.Content = "Importhinweise ansehen (" + warnings.Count + ")";
-            foreach (var entry in entries) entry.PropertyChanged -= OnEntryChanged;
-            entries = new List<BrushEntry>();
+            foreach (var loaded in batch.Libraries)
+                if (existingPaths.Add(loaded.Path)) sourcePaths.Add(loaded.Path);
+            bool multiple = sourcePaths.Count > 1;
+            if (multiple)
+                foreach (var entry in entries) entry.ShowSource();
+
+            int previousCount = entries.Count;
             foreach (var loaded in batch.Libraries)
             {
                 bool isPipe = String.Equals(Path.GetExtension(loaded.Path), ".gih", StringComparison.OrdinalIgnoreCase);
                 int frameDigits = isPipe ? Math.Max(3, loaded.Library.Brushes.Count.ToString().Length) : 0;
-                foreach (var tip in loaded.Library.Brushes.Select((brush, index) =>
-                    new BrushEntry(brush, index, frameDigits, loaded.Path, multiple, loaded.SourceVariant)))
+                for (int i = 0; i < loaded.Library.Brushes.Count; i++)
                 {
-                    tip.PropertyChanged += OnEntryChanged;
-                    entries.Add(tip);
+                    var entry = new BrushEntry(loaded.Library.Brushes[i], i, frameDigits, loaded.Path, multiple, loaded.SourceVariant);
+                    entry.PropertyChanged += OnEntryChanged;
+                    entries.Add(entry);
                 }
             }
-            SetSourceMenu(paths);
-            loadingControls = true;
-            try { search.Clear(); } finally { loadingControls = false; }
-            chosenScope = null;
-            Get<FrameworkElement>("LibraryWorkspace").Visibility = Visibility.Visible;
-            dropZone.Visibility = Visibility.Collapsed;
-            ApplyFilter();
-            if (rows.Count > 0) gallery.ScrollIntoView(rows[0]);
-            Status(entries.Count == 0 ? "Keine Pinselspitzen geladen." : doc.Text + " geöffnet");
+            warnings.AddRange(batch.Warnings);
+            UpdateLibrary();
+            int added = entries.Count - previousCount;
+            Status(added == 0 ? "Keine neuen Pinselspitzen geladen." :
+                added + (added == 1 ? " Pinselspitze hinzugefügt." : " Pinselspitzen hinzugefügt."));
         }
 
-        private void SetSourceMenu(string[] paths)
+        private void ClearLibrary()
+        {
+            if (busy) return;
+            foreach (var entry in entries) entry.PropertyChanged -= OnEntryChanged;
+            entries.Clear();
+            sourcePaths.Clear();
+            warnings.Clear();
+            chosenScope = null;
+            loadingControls = true;
+            try { search.Clear(); } finally { loadingControls = false; }
+            UpdateLibrary();
+            Status("Bibliothek geleert.");
+            Get<Button>("DropOpenButton").Focus();
+        }
+
+        private void UpdateLibrary()
+        {
+            bool libraryOpen = sourcePaths.Count > 0;
+            var doc = Get<TextBlock>("LibraryName");
+            doc.Text = sourcePaths.Count > 1 ? sourcePaths.Count + " Dateien" : Path.GetFileName(sourcePaths.FirstOrDefault()) ?? "";
+            doc.ToolTip = libraryOpen ? String.Join(Environment.NewLine, sourcePaths.Take(30)) : null;
+            Window.Title = libraryOpen ? doc.Text + " · " + Program.AppName : Program.AppName;
+            var warningButton = Get<Button>("WarningsButton");
+            warningButton.Visibility = warnings.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            warningButton.Content = "Importhinweise ansehen (" + warnings.Count + ")";
+            SetSourceMenu();
+            Get<FrameworkElement>("LibraryWorkspace").Visibility = libraryOpen ? Visibility.Visible : Visibility.Collapsed;
+            dropHighlight.Visibility = Visibility.Collapsed;
+            dropZone.Visibility = libraryOpen ? Visibility.Collapsed : Visibility.Visible;
+            ApplyFilter();
+        }
+
+        private void SetSourceMenu()
         {
             selectedSource = null;
-            Get<Button>("SourceButton").Visibility = paths.Length > 1 ? Visibility.Visible : Visibility.Collapsed;
+            Get<Button>("SourceButton").Visibility = sourcePaths.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
             Get<TextBlock>("SourceLabel").Text = "Alle Quellen";
             sourceMenu.Items.Clear();
-            foreach (string path in new[] { (string)null }.Concat(paths))
+            foreach (string path in new[] { (string)null }.Concat(sourcePaths))
             {
                 string label = path == null ? "Alle Quellen" : Path.GetFileName(path);
                 var item = new MenuItem { Header = label, ToolTip = path, IsCheckable = true, IsChecked = path == null };
@@ -544,7 +593,7 @@ namespace BrushViewer
             if (busy) return;
             var dialog = new OpenFileDialog
             {
-                Title = "Pinseldateien öffnen", CheckFileExists = true, Multiselect = true, DefaultExt = ".abr",
+                Title = "Eine oder mehrere Pinseldateien öffnen", CheckFileExists = true, Multiselect = true, DefaultExt = ".abr",
                 Filter = "Pinsel und PNG-Bilder|*.abr;*.gbr;*.gih;*.png|Photoshop-Pinsel (*.abr)|*.abr|GIMP-Pinsel (*.gbr;*.gih)|*.gbr;*.gih|PNG-Bilder (*.png)|*.png|Alle Dateien (*.*)|*.*"
             };
             if (dialog.ShowDialog(Window) == true) await OpenFilesAsync(dialog.FileNames);
@@ -576,6 +625,7 @@ namespace BrushViewer
             Get<Button>("InspectButton").IsEnabled = selected != null;
             Get<Button>("AddToPackButton").IsEnabled = selected != null && !busy;
             Get<Button>("PackButton").IsEnabled = !busy;
+            Get<Button>("ClearLibraryButton").IsEnabled = !busy;
             tipMode.IsEnabled = strokeMode.IsEnabled = selected != null;
         }
 
