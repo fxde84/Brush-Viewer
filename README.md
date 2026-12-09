@@ -22,6 +22,8 @@ Beide Ansichten zeigen die Galerie mit einer geöffneten ABR-Datei.
 
 ## Pinsel öffnen und exportieren
 
+![Startansicht von FX Brush Viewer mit einer Dropzone für ABR-, GBR- und GIH-Dateien](docs/screenshots/dropzone.png)
+
 1. Ziehe eine `.abr`-, `.gbr`- oder `.gih`-Datei auf die **Dropzone** oder klicke auf **Datei auswählen**.
 2. Wähle eine Spitze in der Galerie. **Strich** zeigt eine Vorschau aus wiederholten Abdrücken. Per Doppelklick auf eine Kachel öffnest du die Detailansicht mit Zoom.
 3. Wähle im Bereich **Export** den Umfang und das Dateiformat. Du kannst die aktuelle Spitze, markierte Spitzen, Suchtreffer oder die gesamte Sammlung speichern.
@@ -41,6 +43,8 @@ Die Galerie lässt sich nach Namen oder Bildgröße sortieren. Markierungen blei
 Über **Zum Pack hinzufügen** sammelst du die aktuelle Spitze. Mit **Markierte zum Pack** übernimmst du mehrere auf einmal. Öffne weitere Dateien und ergänze deine Auswahl. Das Pack bleibt während der laufenden Sitzung erhalten.
 
 Unter **Eigenes Pack** kannst du die Liste prüfen, Spitzen entfernen und Name, Format und Auflösung für den Export wählen.
+
+![Fenster Eigenes Brush Pack im dunklen Atelier mit drei Pinselspitzen aus zwei Dateien](docs/screenshots/eigenes-pack.png)
 
 | Pack-Format | Ausgabe |
 | --- | --- |
