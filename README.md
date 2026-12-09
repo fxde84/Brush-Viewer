@@ -8,6 +8,18 @@
 
 Die portable EXE läuft lokal unter Windows 10 und 11 mit .NET Framework 4.8. Lade sie herunter und starte sie per Doppelklick.
 
+## Atelier-Oberfläche
+
+Beide Ansichten zeigen die Galerie mit einer geöffneten ABR-Datei.
+
+### Hell
+
+![FX Brush Viewer im hellen Atelier mit Pinselgalerie, Detailvorschau und Exportbereich](docs/screenshots/atelier-hell.png)
+
+### Dunkel
+
+![FX Brush Viewer im dunklen Atelier mit Pinselgalerie, Detailvorschau und Exportbereich](docs/screenshots/atelier-dunkel.png)
+
 ## Pinsel öffnen und exportieren
 
 1. Ziehe eine `.abr`-, `.gbr`- oder `.gih`-Datei auf die **Dropzone** oder klicke auf **Datei auswählen**.
