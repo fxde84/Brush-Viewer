@@ -10,9 +10,9 @@ if (-not (Test-Path -LiteralPath $compiler)) {
 }
 
 $outputDir = Join-Path $PSScriptRoot 'dist'
-$outputFile = Join-Path $outputDir 'Brush Viewer.exe'
+$outputFile = Join-Path $outputDir 'FX Brush Viewer.exe'
 $stagingDir = Join-Path ([IO.Path]::GetTempPath()) ('BrushViewer-Build-' + [Guid]::NewGuid().ToString('N'))
-$stagingFile = Join-Path $stagingDir 'Brush Viewer.exe'
+$stagingFile = Join-Path $stagingDir 'FX Brush Viewer.exe'
 
 Push-Location -LiteralPath $PSScriptRoot
 try {

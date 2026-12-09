@@ -31,17 +31,20 @@ namespace BrushViewer
         {
             this.tip = tip;
             Owner = owner;
-            Title = "Pinselspitze · Brush Viewer";
+            Title = "Pinselspitze · " + Program.AppName;
             if (owner != null) Icon = owner.Icon;
             WindowStartupLocation = owner == null ? WindowStartupLocation.CenterScreen : WindowStartupLocation.CenterOwner;
             Width = Math.Min(1040, SystemParameters.WorkArea.Width);
             Height = Math.Min(740, SystemParameters.WorkArea.Height);
             MinWidth = 540;
             MinHeight = 320;
-            Background = new SolidColorBrush(Color.FromRgb(33, 38, 34));
-            Foreground = new SolidColorBrush(Color.FromRgb(239, 242, 235));
+            if (owner == null) AtelierTheme.Apply(this, AtelierTheme.ReadDarkPreference(AtelierTheme.PreferencePath));
+            else Resources.MergedDictionaries.Add(owner.Resources);
+            SetResourceReference(BackgroundProperty, "Panel");
+            SetResourceReference(ForegroundProperty, "Ink");
             FontFamily = owner == null ? new FontFamily("Segoe UI") : owner.FontFamily;
             UseLayoutRounding = true;
+            SourceInitialized += delegate { AtelierTheme.UpdateNativeTitleBar(this); };
 
             if (tip.Bgra == null)
             {
@@ -58,28 +61,29 @@ namespace BrushViewer
             DockPanel.SetDock(bar, Dock.Top);
             body.Children.Add(bar);
             StackPanel heading = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 18, 0) };
-            heading.Children.Add(new TextBlock { Text = tip.Name, FontSize = 18, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = tip.Name });
-            heading.Children.Add(new TextBlock { Text = tip.Width + " × " + tip.Height + " px", Foreground = new SolidColorBrush(Color.FromRgb(179, 187, 178)), FontSize = 12 });
+            heading.Children.Add(new TextBlock { Text = tip.Name, FontFamily = new FontFamily("Georgia"), FontSize = 22, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = tip.Name });
+            var size = new TextBlock { Text = tip.Width + " × " + tip.Height + " px", FontSize = 12 };
+            size.SetResourceReference(TextBlock.ForegroundProperty, "Muted");
+            heading.Children.Add(size);
             bar.Children.Add(heading);
 
             StackPanel choices = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(choices, 1);
             bar.Children.Add(choices);
-            Style chip = owner == null ? null : owner.TryFindResource("Chip") as Style;
+            Style chip = TryFindResource("Chip") as Style;
             AddZoom(choices, chip, "Einpassen", 0);
             AddZoom(choices, chip, "50 %", 0.5);
             AddZoom(choices, chip, "100 %", 1);
             AddZoom(choices, chip, "200 %", 2);
 
-            scroll.Background = new SolidColorBrush(Color.FromRgb(24, 27, 25));
+            scroll.SetResourceReference(Control.BackgroundProperty, "Canvas");
             scroll.CanContentScroll = false;
             scroll.PanningMode = PanningMode.Both;
             scroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
             scroll.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
             scroll.Content = stage;
             body.Children.Add(scroll);
-            paper.Fill = owner == null ? null : owner.TryFindResource("Checker") as Brush;
-            if (paper.Fill == null) paper.Fill = Checker();
+            paper.SetResourceReference(Shape.FillProperty, "Checker");
             stage.Children.Add(paper);
             stage.Children.Add(fitImage);
             RenderOptions.SetBitmapScalingMode(fitImage, BitmapScalingMode.HighQuality);
@@ -97,7 +101,7 @@ namespace BrushViewer
         {
             RadioButton button = new RadioButton { Content = text, GroupName = "Zoom", MinWidth = value == 0 ? 80 : 55, Margin = new Thickness(2, 0, 0, 0), IsChecked = value == 0 };
             if (chip != null) button.Style = chip;
-            else button.Foreground = new SolidColorBrush(Color.FromRgb(208, 235, 149));
+            else button.SetResourceReference(Control.ForegroundProperty, "Ink");
             button.Checked += delegate { ChangeZoom(value); };
             choices.Children.Add(button);
         }
@@ -196,20 +200,5 @@ namespace BrushViewer
             element.Height = height;
         }
 
-        private static Brush Checker()
-        {
-            DrawingGroup pattern = new DrawingGroup();
-            using (DrawingContext dc = pattern.Open())
-            {
-                Brush light = new SolidColorBrush(Color.FromRgb(240, 240, 233));
-                Brush shade = new SolidColorBrush(Color.FromRgb(226, 228, 218));
-                dc.DrawRectangle(light, null, new Rect(0, 0, 20, 20));
-                dc.DrawRectangle(shade, null, new Rect(0, 0, 10, 10));
-                dc.DrawRectangle(shade, null, new Rect(10, 10, 10, 10));
-            }
-            DrawingBrush brush = new DrawingBrush(pattern) { TileMode = TileMode.Tile, ViewportUnits = BrushMappingMode.Absolute, Viewport = new Rect(0, 0, 20, 20) };
-            brush.Freeze();
-            return brush;
-        }
     }
 }

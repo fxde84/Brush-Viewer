@@ -1,6 +1,7 @@
 param(
     [string] $BrushFile,
-    [string] $ScreenshotPath
+    [string] $ScreenshotPath,
+    [string] $DarkScreenshotPath
 )
 
 $ErrorActionPreference = 'Stop'
@@ -9,8 +10,13 @@ if ([Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {
 }
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 $project = Split-Path -Parent $PSScriptRoot
-$executable = Join-Path $project 'dist\Brush Viewer.exe'
+$executable = Join-Path $project 'dist\FX Brush Viewer.exe'
 $null = [Reflection.Assembly]::LoadFrom($executable)
+$appearanceDirectory = Join-Path ([IO.Path]::GetTempPath()) ('FXBrushViewer-Test-' + [Guid]::NewGuid().ToString('N'))
+$appearancePath = Join-Path $appearanceDirectory 'appearance.txt'
+$flags = [Reflection.BindingFlags]'NonPublic,Instance'
+$constructor = [BrushViewer.Workbench].GetConstructor($flags, $null, [type[]]@([string]), $null)
+$appearanceArguments = [object[]]@($appearancePath.PSObject.BaseObject)
 if ($BrushFile) { $BrushFile = (Resolve-Path -LiteralPath $BrushFile).ProviderPath }
 
 function Assert-Test([bool] $result, [string] $description) {
@@ -66,9 +72,41 @@ function Find-TileControl([Windows.DependencyObject] $parent, $entry, [type] $ki
 function Toggle-ExportMark($entry) {
     $box = Find-TileControl $gallery $entry ([Windows.Controls.CheckBox])
     Assert-Test ($null -ne $box -and $box.Tag -eq 'ExportMark') 'per-tip export checkbox is realized'
-    # Invoke the real WPF click handler, including the CheckBox toggle and routed event.
+    Toggle-CheckBox $box
+}
+
+function Toggle-CheckBox($box) {
     $box.GetType().GetMethod('OnClick', [Reflection.BindingFlags]'NonPublic,Instance').Invoke($box, @())
     Update-Ui
+}
+
+function Test-AtelierTheme {
+    $toggle = $window.FindName('ThemeToggle')
+    $canvas = $window.FindName('PreviewCanvas')
+    $marks = @(Get-Entries)
+    Assert-Test (!$toggle.IsChecked -and $window.Title -eq 'FX Brush Viewer') 'default Atelier theme and renamed window'
+    Assert-Test ($root.Background.Color.ToString() -eq '#FFF9F5ED') 'light palette reaches the visible canvas'
+    Assert-Test ($null -ne $window.FindName('BrandIcon').Source) 'brand image uses the embedded Windows icon'
+
+    Toggle-ExportMark $marks[1]
+    $lightChecker = $canvas.Background
+    Toggle-CheckBox $toggle
+    Assert-Test ($toggle.IsChecked -and $root.Background.Color.ToString() -eq '#FF211C19') 'dark palette reaches the visible canvas'
+    Assert-Test (![object]::ReferenceEquals($lightChecker, $canvas.Background)) 'transparency grid updates on theme change'
+    $scopeMenu = $window.FindName('ScopeButton').ContextMenu
+    Assert-Test ($scopeMenu.FindResource('Card').Color.ToString() -eq '#FF312824') 'popup uses the same dark Atelier palette'
+    Assert-Test ($marks[0].Selected -and $marks[1].Marked -and $name.Text -eq $marks[0].Name) 'theme change preserves preview and export marks'
+    Send-Click $window.FindName('ClearMarksButton')
+    if ($DarkScreenshotPath) { Save-Screenshot $DarkScreenshotPath }
+
+    $reopened = $constructor.Invoke($appearanceArguments)
+    try { Assert-Test ($reopened.Window.FindName('ThemeToggle').IsChecked) 'dark preference is restored in a fresh window' }
+    finally { $reopened.Window.Close() }
+
+    Toggle-CheckBox $toggle
+    Assert-Test (!$toggle.IsChecked -and $root.Background.Color.ToString() -eq '#FFF9F5ED') 'return to light mode'
+    Assert-Test ([IO.File]::ReadAllText($appearancePath) -eq 'light') 'light preference replaces dark preference'
+    Write-Output 'OK: Atelier light and dark palettes, state preservation and restored preference.'
 }
 
 function Test-BatchExport {
@@ -93,15 +131,15 @@ function Test-BatchExport {
         Wait-UiTask ($bench.OpenAsync($fixture))
         Update-Layout
         $frames = @(Get-Entries)
-        $batchLabel = $window.FindName('BatchLabel')
-        $batchButton = $window.FindName('BatchButton')
+        $batchLabel = $window.FindName('ExportLabel')
+        $batchButton = $window.FindName('ExportButton')
         $clear = $window.FindName('ClearMarksButton')
         $type = $bench.GetType()
-        $options = $window.FindName('BatchOptionsButton')
+        $options = $window.FindName('ScopeButton')
         $flags = [Reflection.BindingFlags]'NonPublic,Instance'
         $resolve = $type.GetMethod('GetBatchEntries', $flags)
         $export = $type.GetMethod('ExportBatchAsync', $flags)
-        Assert-Test ($frames.Count -eq 5 -and $batchLabel.Text -match '\b5\b') 'complete collection count before export'
+        Assert-Test ($frames.Count -eq 5 -and $window.FindName('ScopeLabel').Text -eq 'Aktuelle Spitze (1)') 'single tip is the initial export scope'
 
         Toggle-ExportMark $frames[1]
         Toggle-ExportMark $frames[2]
@@ -120,7 +158,7 @@ function Test-BatchExport {
         $snapshots = @{}
         $expected = @{ Marked = @(1, 2); Visible = @(2, 4, 0); All = @(0, 1, 2, 3, 4) }
         foreach ($option in $options.ContextMenu.Items) {
-            if ($null -eq $option.Tag) { continue }
+            if ($option.Tag.ToString() -eq 'Current') { continue }
             $scope = $option.Tag.ToString()
             $snapshots[$scope] = $resolve.Invoke($bench, [object[]]@($option.Tag))
             Assert-Test ($option.IsEnabled -and $option.Visibility -eq 'Visible' -and
@@ -128,6 +166,13 @@ function Test-BatchExport {
             Assert-Test (($snapshots[$scope].Index -join ',') -eq ($expected[$scope] -join ',')) "original positions and sort order for $scope"
         }
         Assert-Test ($snapshots.Count -eq 3) 'explicit choices for marks, hits and whole collection'
+        $all = $options.ContextMenu.Items | Where-Object { $_.Tag.ToString() -eq 'All' }
+        $all.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent, $all))
+        Update-Ui
+        Assert-Test ($all.IsChecked -and $batchLabel.Text -match '\b5\b') 'explicit whole collection overrides marks and search'
+        $marked = $options.ContextMenu.Items | Where-Object { $_.Tag.ToString() -eq 'Marked' }
+        $marked.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent, $marked))
+        Update-Ui
         $search.Text = 'no-matching-brush'
         Update-Layout
         Assert-Test ($batchButton.IsEnabled -and $batchLabel.Text -match '\b2\b') 'hidden marks remain available with no hits'
@@ -167,7 +212,7 @@ function Test-BatchExport {
         Update-Layout
         $newFrames = @(Get-Entries)
         Assert-Test ($newFrames.Count -eq $demo.Count -and @($newFrames | Where-Object Marked).Count -eq 0 -and
-            $batchLabel.Text -match "\b$($demo.Count)\b" -and $window.FindName('MarkSummary').Visibility -ne 'Visible') 'marks reset on file switch'
+            $window.FindName('ScopeLabel').Text -eq 'Aktuelle Spitze (1)' -and $window.FindName('MarkSummary').Visibility -ne 'Visible') 'marks and scope reset on file switch'
         Write-Output 'OK: independent preview and marks, filtering/sorting, and exact GIH files for marks, hits and whole-collection snapshots.'
     } finally {
         # Only the unique fixture folder created by this invocation can be removed.
@@ -183,7 +228,8 @@ function Send-Click([Windows.Controls.Primitives.ButtonBase] $button) {
     Update-Ui
 }
 
-function Save-Screenshot {
+function Save-Screenshot([string] $Path) {
+    Update-Layout
     $target = [Windows.Media.Imaging.RenderTargetBitmap]::new(
         [int]$root.ActualWidth, [int]$root.ActualHeight, 96, 96, [Windows.Media.PixelFormats]::Pbgra32)
     # A detached root has no window to paint behind its transparent regions.
@@ -197,9 +243,9 @@ function Save-Screenshot {
     $target.Render($visual)
     $encoder = [Windows.Media.Imaging.PngBitmapEncoder]::new()
     $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($target))
-    $stream = [IO.File]::Create($ScreenshotPath)
+    $stream = [IO.File]::Create($Path)
     try { $encoder.Save($stream) } finally { $stream.Dispose() }
-    Write-Output "Rendered workbench: $ScreenshotPath"
+    Write-Output "Rendered workbench: $Path"
 }
 
 $dispatcher = [Windows.Threading.Dispatcher]::CurrentDispatcher
@@ -213,7 +259,7 @@ if (-not $app) {
 }
 
 try {
-    $bench = [BrushViewer.Workbench]::new()
+    $bench = $constructor.Invoke($appearanceArguments)
     $window = $bench.Window
     $root = $window.Content
     $gallery = $window.FindName('Gallery')
@@ -227,7 +273,8 @@ try {
     Assert-Test ($name.Text -eq $demo[0].Name -and $demo[0].Selected) 'first tip is selected'
     Assert-Test ($null -ne $preview.Source) 'preview contains an image'
     Assert-Test ($window.FindName('CountText').Text -match "\b$($demo.Count)\b") 'gallery count matches'
-    if ($ScreenshotPath -and !$BrushFile) { Save-Screenshot }
+    if ($ScreenshotPath -and !$BrushFile) { Save-Screenshot $ScreenshotPath }
+    Test-AtelierTheme
 
     $second = $demo[1]
     $tile = Find-TileControl $gallery $second ([Windows.Controls.Button])
@@ -256,11 +303,11 @@ try {
     Assert-Test ($note.Text -match 'wei') 'JPEG indicates white background'
     $gbr = $window.FindName('FormatGbr')
     $gbr.IsChecked = $true
-    Assert-Test ($note.Text -match 'GIMP' -and $window.FindName('BatchButton').ToolTip -match 'GBR') 'GBR export selection'
+    Assert-Test ($note.Text -match 'GIMP' -and $window.FindName('ExportButton').ToolTip -match 'GBR') 'GBR export selection'
     $webp = $window.FindName('FormatWebP')
     $webp.IsChecked = $true
-    Assert-Test ($note.Text -match 'Verlustfrei' -and $window.FindName('BatchButton').ToolTip -match 'WebP') 'lossless WebP export selection'
-    Assert-Test ($window.FindName('SaveButton').IsEnabled -and $window.FindName('BatchButton').IsEnabled) 'exports enabled'
+    Assert-Test ($note.Text -match 'Verlustfrei' -and $window.FindName('ExportButton').ToolTip -match 'WebP') 'lossless WebP export selection'
+    Assert-Test ($window.FindName('ExportButton').IsEnabled) 'export enabled'
     Write-Output "OK: demo ($($demo.Count) tips), selection, filtering, empty result, stroke preview and format controls."
     Test-BatchExport
 
@@ -281,7 +328,7 @@ try {
             $window.FindName('TipMode').IsChecked = $true
             Wait-Until { $null -ne $preview.Source } 'imported tip preview'
             Update-Layout
-            Save-Screenshot
+            Save-Screenshot $ScreenshotPath
         }
         Write-Output "OK: $([IO.Path]::GetFileName($BrushFile)), $($entries.Count) displayed tips."
     }
@@ -289,4 +336,6 @@ try {
 finally {
     if ($window) { $window.Close() }
     [Threading.SynchronizationContext]::SetSynchronizationContext($previous)
+    if ([IO.File]::Exists($appearancePath)) { [IO.File]::Delete($appearancePath) }
+    if ([IO.Directory]::Exists($appearanceDirectory)) { [IO.Directory]::Delete($appearanceDirectory) }
 }

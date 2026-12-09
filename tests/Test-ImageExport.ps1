@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing,PresentationCore
 $project = Split-Path -Parent $PSScriptRoot
-$null = [Reflection.Assembly]::LoadFrom((Join-Path $project 'dist\Brush Viewer.exe'))
+$null = [Reflection.Assembly]::LoadFrom((Join-Path $project 'dist\FX Brush Viewer.exe'))
 $directory = Join-Path ([IO.Path]::GetTempPath()) ('BrushViewer-ExportTest-' + [Guid]::NewGuid().ToString('N'))
 $null = [IO.Directory]::CreateDirectory($directory)
 $written = [Collections.Generic.List[string]]::new()

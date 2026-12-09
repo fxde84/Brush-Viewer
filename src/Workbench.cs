@@ -27,7 +27,6 @@ namespace BrushViewer
         public string Size { get { return Tip.Width + " × " + Tip.Height + " px"; } }
         public string Caption { get; private set; }
         public string ExportName { get; private set; }
-        public string Paper { get; private set; }
         public BitmapSource Thumb
         {
             get
@@ -67,15 +66,13 @@ namespace BrushViewer
             if (handler != null) handler(this, new PropertyChangedEventArgs(property));
         }
 
-        public BrushEntry(BrushTip tip, int index, bool sample, int frameDigits = 0)
+        public BrushEntry(BrushTip tip, int index, int frameDigits = 0)
         {
             Tip = tip;
             Index = index;
             Caption = frameDigits > 0 ? "Spitze " + (index + 1) + " · " + Size : Size;
             ExportName = frameDigits > 0 ? (index + 1).ToString("D" + frameDigits) + " - " + Name : Name;
-            Paper = sample ? SamplePapers[index % SamplePapers.Length] : "#E8E8DE";
         }
-        private static readonly string[] SamplePapers = { "#E7E6D8", "#DCDDD3", "#EAE2D6", "#E2E4D7", "#EAE7DC", "#DCE1D8" };
     }
 
     public sealed class GalleryRow
@@ -86,9 +83,10 @@ namespace BrushViewer
 
     public sealed class Workbench
     {
-        private enum BatchScope { Marked, Visible, All }
-        private readonly ContextMenu batchMenu;
-        private BatchScope defaultScope;
+        private enum ExportScope { Current, Marked, Visible, All }
+        private readonly MenuItem[] scopeItems;
+        private ExportScope activeScope;
+        private ExportScope? chosenScope;
         private bool changingMarks;
         private readonly TextBox search;
         private readonly ListBox gallery;
@@ -111,13 +109,27 @@ namespace BrushViewer
         private CancellationTokenSource batchCancel;
         public Window Window { get; private set; }
 
-        public Workbench()
+        public Workbench() : this(AtelierTheme.PreferencePath) { }
+
+        internal Workbench(string appearancePath)
         {
             var assembly = typeof(Workbench).Assembly;
             using (var stream = assembly.GetManifestResourceStream("BrushViewer.MainWindow.xaml"))
                 Window = (Window)XamlReader.Load(stream);
             using (var stream = assembly.GetManifestResourceStream("BrushViewer.Icon"))
-                Window.Icon = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                Window.Icon = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad)
+                    .Frames.OrderBy(frame => Math.Abs(frame.PixelWidth - 48)).First();
+
+            var themeToggle = Get<CheckBox>("ThemeToggle");
+            bool dark = AtelierTheme.ReadDarkPreference(appearancePath);
+            AtelierTheme.Apply(Window, dark);
+            themeToggle.IsChecked = dark;
+            themeToggle.Click += delegate
+            {
+                bool enabled = themeToggle.IsChecked == true;
+                AtelierTheme.Apply(Window, enabled);
+                AtelierTheme.SavePreference(appearancePath, enabled);
+            };
 
             var area = SystemParameters.WorkArea;
             Window.Width = Math.Min(Window.Width, area.Width);
@@ -132,7 +144,7 @@ namespace BrushViewer
             formats = exportFormats.Select(format => Get<RadioButton>("Format" + format)).ToArray();
             foreach (var f in formats) f.Checked += delegate { UpdateExportControls(); };
             sortItems = BuildSortMenu();
-            batchMenu = BuildBatchMenu();
+            scopeItems = BuildScopeMenu();
             tipMode.Checked += delegate { RefreshPreview(); };
             strokeMode.Checked += delegate { RefreshPreview(); };
             search.TextChanged += delegate
@@ -148,9 +160,12 @@ namespace BrushViewer
                 if (tile != null) { Select(tile.DataContext as BrushEntry, false); Inspect(); e.Handled = true; }
             };
             Get<Button>("OpenButton").Click += delegate { OpenDialog(); };
-            Get<Button>("BatchButton").Click += delegate { BatchDialog(defaultScope); };
+            Get<Button>("ExportButton").Click += delegate
+            {
+                if (activeScope == ExportScope.Current) SaveDialog();
+                else BatchDialog(activeScope);
+            };
             Get<Button>("ClearMarksButton").Click += delegate { SetMarks(entries, false); };
-            Get<Button>("SaveButton").Click += delegate { SaveDialog(); };
             Get<Button>("InspectButton").Click += delegate { Inspect(); };
             Get<Button>("CancelButton").Click += delegate { if (batchCancel != null) batchCancel.Cancel(); };
             Get<Button>("WarningsButton").Click += delegate { ShowWarnings(); };
@@ -173,7 +188,11 @@ namespace BrushViewer
             Window.PreviewKeyDown += OnKeyDown;
             Window.PreviewDragOver += OnDragOver;
             Window.PreviewDrop += OnDrop;
-            Window.SizeChanged += delegate { Get<ColumnDefinition>("InspectorColumn").Width = new GridLength(Window.ActualWidth >= 1080 ? 318 : 276); };
+            Window.SizeChanged += delegate
+            {
+                double width = Window.ActualWidth;
+                Get<ColumnDefinition>("InspectorColumn").Width = new GridLength(width >= 1080 ? 360 : width >= 940 ? 330 : 294);
+            };
             UpdateExportControls();
         }
 
@@ -216,10 +235,10 @@ namespace BrushViewer
                 });
                 if (closed) return;
                 var doc = Get<TextBlock>("LibraryName");
-                doc.Text = path == null ? "Beispielsammlung" : Path.GetFileName(path);
+                doc.Text = path == null ? "Beispielsammlung.abr" : Path.GetFileName(path);
                 doc.ToolTip = path == null ? "Mitgelieferte ABR mit neun Beispielspitzen" : Path.GetFullPath(path);
                 doc.Tag = doc.ToolTip;
-                Window.Title = path == null ? "Brush Viewer" : doc.Text + " · Brush Viewer";
+                Window.Title = path == null ? Program.AppName : doc.Text + " · " + Program.AppName;
                 warnings = library.Warnings;
                 var warningButton = Get<Button>("WarningsButton");
                 warningButton.Visibility = warnings.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -227,10 +246,11 @@ namespace BrushViewer
                 bool isPipe = String.Equals(Path.GetExtension(path), ".gih", StringComparison.OrdinalIgnoreCase);
                 int frameDigits = isPipe ? Math.Max(3, library.Brushes.Count.ToString().Length) : 0;
                 foreach (var entry in entries) entry.PropertyChanged -= OnEntryChanged;
-                entries = library.Brushes.Select((tip, index) => new BrushEntry(tip, index, path == null, frameDigits)).ToList();
+                entries = library.Brushes.Select((tip, index) => new BrushEntry(tip, index, frameDigits)).ToList();
                 foreach (var entry in entries) entry.PropertyChanged += OnEntryChanged;
                 loadingControls = true;
                 try { search.Clear(); } finally { loadingControls = false; }
+                chosenScope = null;
                 ApplyFilter();
                 if (rows.Count > 0) gallery.ScrollIntoView(rows[0]);
                 Status(path == null ? "Bereit · Ziehe eine ABR-, GBR- oder GIH-Datei ins Fenster." :
@@ -245,10 +265,21 @@ namespace BrushViewer
             finally { if (!closed) SetBusy(false); }
         }
 
+        private ContextMenu CreateMenu(Button button)
+        {
+            var menu = new ContextMenu { PlacementTarget = button, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+            menu.Resources.MergedDictionaries.Add(Window.Resources);
+            menu.Style = (Style)Window.FindResource("PopupMenu");
+            menu.ItemContainerStyle = (Style)Window.FindResource("PopupItem");
+            button.ContextMenu = menu;
+            button.Click += delegate { menu.IsOpen = true; };
+            return menu;
+        }
+
         private MenuItem[] BuildSortMenu()
         {
             var button = Get<Button>("SortButton");
-            var menu = new ContextMenu { PlacementTarget = button, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+            var menu = CreateMenu(button);
             var items = new MenuItem[sortNames.Length];
             for (int i = 0; i < items.Length; i++)
             {
@@ -259,12 +290,11 @@ namespace BrushViewer
                     sortIndex = order;
                     for (int j = 0; j < sortItems.Length; j++) sortItems[j].IsChecked = j == order;
                     ApplyFilter();
-                    button.ToolTip = "Sortierung: " + sortNames[order];
+                    Get<TextBlock>("SortLabel").Text = sortNames[order];
                 };
                 items[i] = item;
                 menu.Items.Add(item);
             }
-            button.Click += delegate { menu.IsOpen = true; };
             return items;
         }
 
@@ -287,7 +317,7 @@ namespace BrushViewer
 
         private int GetColumns()
         {
-            return Math.Max(1, Math.Min(8, (int)Math.Floor((gallery.ActualWidth - 10) / 222)));
+            return Math.Max(1, Math.Min(8, (int)Math.Floor((gallery.ActualWidth - 10) / 210)));
         }
 
         private void Reflow()
@@ -322,7 +352,7 @@ namespace BrushViewer
 
         private void OnEntryChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == "Marked" && !changingMarks) UpdateBatchControls();
+            if (e.PropertyName == "Marked" && !changingMarks) UpdateExportScope();
         }
 
         private void SetMarks(IEnumerable<BrushEntry> targets, bool mark)
@@ -330,7 +360,7 @@ namespace BrushViewer
             changingMarks = true;
             try { foreach (var entry in targets) entry.Marked = mark; }
             finally { changingMarks = false; }
-            UpdateBatchControls();
+            UpdateExportScope();
         }
 
         private void Select(BrushEntry entry, bool scroll)
@@ -403,8 +433,7 @@ namespace BrushViewer
                 default: note = "Transparenter Hintergrund"; break;
             }
             Get<TextBlock>("FormatNote").Text = note;
-            Get<Button>("SaveButton").IsEnabled = selected != null && !busy;
-            UpdateBatchControls();
+            UpdateExportScope();
             Get<Button>("InspectButton").IsEnabled = selected != null;
             tipMode.IsEnabled = strokeMode.IsEnabled = selected != null;
         }
@@ -483,63 +512,72 @@ namespace BrushViewer
             finally { FinishExport(); }
         }
 
-        private ContextMenu BuildBatchMenu()
+        private MenuItem[] BuildScopeMenu()
         {
-            var button = Get<Button>("BatchOptionsButton");
-            var menu = new ContextMenu { PlacementTarget = button, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
-            foreach (BatchScope scope in Enum.GetValues(typeof(BatchScope)))
+            var menu = CreateMenu(Get<Button>("ScopeButton"));
+            var values = (ExportScope[])Enum.GetValues(typeof(ExportScope));
+            var items = new MenuItem[values.Length];
+            foreach (ExportScope scope in values)
             {
-                var item = new MenuItem { Tag = scope };
-                item.Click += delegate(object sender, RoutedEventArgs e) { BatchDialog((BatchScope)((MenuItem)sender).Tag); };
+                var item = new MenuItem { Tag = scope, IsCheckable = true };
+                item.Click += delegate(object sender, RoutedEventArgs e)
+                {
+                    chosenScope = (ExportScope)((MenuItem)sender).Tag;
+                    UpdateExportScope();
+                };
+                items[(int)scope] = item;
                 menu.Items.Add(item);
             }
-            button.ContextMenu = menu;
-            button.Click += delegate { menu.IsOpen = true; };
-            return menu;
+            return items;
         }
 
-        private void UpdateBatchControls()
+        private void UpdateExportScope()
         {
             bool filtered = !String.IsNullOrWhiteSpace(search.Text);
             int marked = entries.Count(b => b.Marked);
-            defaultScope = marked > 0 ? BatchScope.Marked : filtered ? BatchScope.Visible : BatchScope.All;
-            int count = defaultScope == BatchScope.Marked ? marked : visible.Count;
-            string noun = defaultScope == BatchScope.Visible ? "Treffer" : count == 1 ? "Spitze" : "Spitzen";
-            string caption = count + (defaultScope == BatchScope.Marked ? " markierte " : " ") + noun;
-            var button = Get<Button>("BatchButton");
-            button.IsEnabled = count > 0 && !busy;
-            button.ToolTip = caption + " als " + FormatTitle(CurrentFormat) + " exportieren";
-            Get<TextBlock>("BatchLabel").Text = caption + " exportieren";
-            Get<Button>("BatchOptionsButton").IsEnabled = entries.Count > 0 && !busy;
+            int current = selected == null ? 0 : 1;
+            int[] counts = { current, marked, visible.Count, entries.Count };
+            string[] names = { "Aktuelle Spitze", "Markierte Spitzen", "Suchtreffer", "Gesamte Sammlung" };
+            if (chosenScope.HasValue && (counts[(int)chosenScope.Value] == 0 ||
+                (chosenScope.Value == ExportScope.Visible && !filtered))) chosenScope = null;
+            activeScope = chosenScope ?? (marked > 0 ? ExportScope.Marked : filtered ? ExportScope.Visible : ExportScope.Current);
 
-            var markedOption = (MenuItem)batchMenu.Items[(int)BatchScope.Marked];
-            var hitsOption = (MenuItem)batchMenu.Items[(int)BatchScope.Visible];
-            var allOption = (MenuItem)batchMenu.Items[(int)BatchScope.All];
-            markedOption.Header = "Markierte Spitzen (" + marked + ")";
-            markedOption.IsEnabled = marked > 0 && !busy;
-            hitsOption.Header = "Suchtreffer (" + visible.Count + ")";
-            hitsOption.Visibility = filtered ? Visibility.Visible : Visibility.Collapsed;
-            hitsOption.IsEnabled = visible.Count > 0 && !busy;
-            allOption.Header = "Gesamte Sammlung (" + entries.Count + ")";
-            allOption.IsEnabled = entries.Count > 0 && !busy;
+            for (int i = 0; i < scopeItems.Length; i++)
+            {
+                var item = scopeItems[i];
+                item.Header = names[i] + " (" + counts[i] + ")";
+                item.IsChecked = i == (int)activeScope;
+                item.IsEnabled = counts[i] > 0 && !busy;
+                item.Visibility = i == (int)ExportScope.Visible && !filtered ? Visibility.Collapsed : Visibility.Visible;
+            }
+
+            int count = counts[(int)activeScope];
+            string target = activeScope == ExportScope.Current ? "Spitze" : count +
+                (activeScope == ExportScope.Visible ? " Treffer" : count == 1 ? " Spitze" : " Spitzen");
+            var button = Get<Button>("ExportButton");
+            button.IsEnabled = count > 0 && !busy;
+            button.ToolTip = target + " als " + FormatTitle(CurrentFormat) + " exportieren";
+            Get<TextBlock>("ExportLabel").Text = target + " exportieren";
+            Get<Button>("ScopeButton").IsEnabled = entries.Count > 0 && !busy;
+            Get<TextBlock>("ScopeLabel").Text = (string)scopeItems[(int)activeScope].Header;
 
             Get<FrameworkElement>("MarkSummary").Visibility = marked > 0 ? Visibility.Visible : Visibility.Collapsed;
             int hidden = marked > 0 && filtered ? marked - visible.Count(b => b.Marked) : 0;
             Get<TextBlock>("MarkCountText").Text = marked + " markiert" + (hidden > 0 ? " · " + hidden + " außerhalb der Suche" : "");
         }
 
-        private BrushEntry[] GetBatchEntries(BatchScope scope)
+        private BrushEntry[] GetBatchEntries(ExportScope scope)
         {
             switch (scope)
             {
-                case BatchScope.Marked: return entries.Where(b => b.Marked).ToArray();
-                case BatchScope.Visible: return visible.ToArray();
-                case BatchScope.All: return entries.ToArray();
+                case ExportScope.Marked: return entries.Where(b => b.Marked).ToArray();
+                case ExportScope.Visible: return visible.ToArray();
+                case ExportScope.All: return entries.ToArray();
                 default: throw new ArgumentOutOfRangeException("scope");
             }
         }
 
-        private async void BatchDialog(BatchScope scope)
+        private async void BatchDialog(ExportScope scope)
         {
             if (busy) return;
             var tips = GetBatchEntries(scope);

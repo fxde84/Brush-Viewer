@@ -1,14 +1,14 @@
-# Brush Viewer 0.2.0
+# FX Brush Viewer
 
 Windows-App zum Öffnen von Photoshop-Pinselsammlungen (`.abr`), GIMP-Pinseln (`.gbr`) und GIMP-Pinseln mit mehreren Spitzen (`.gih`). Die portable EXE enthält eine Beispielsammlung mit neun Pinselspitzen und läuft lokal unter Windows 10 und 11 mit .NET Framework 4.8. Alle Exportformate sind in der EXE enthalten.
 
 ## Start und Bedienung
 
-1. [Brush Viewer.exe](dist/Brush%20Viewer.exe) auf GitHub über **Download raw file** herunterladen und unter Windows per Doppelklick starten.
+1. [FX Brush Viewer.exe](dist/FX%20Brush%20Viewer.exe) auf GitHub über **Download raw file** herunterladen und unter Windows per Doppelklick starten.
 2. **Pinsel öffnen** wählen oder eine `.abr`-, `.gbr`- oder `.gih`-Datei ins Fenster ziehen.
 3. Eine Spitze in der Galerie auswählen. Ein Doppelklick öffnet die zoombare Detailansicht. Die Suche filtert nach Namen, die Sortierung bietet Dateireihenfolge, Namen und Bildgröße.
-4. Unter **Export** das Dateiformat wählen. **Pinsel speichern** speichert die Spitze aus der Vorschau. Für mehrere Spitzen die Kontrollkästchen auf den gewünschten Kacheln anklicken. Die Export-Schaltfläche oben zeigt die Anzahl der markierten Spitzen.
-5. Für alle Treffer einer Suche die Schaltfläche **Treffer exportieren** verwenden. Bei vorhandenen Markierungen bevorzugt die Schaltfläche die markierten Spitzen. Über den Pfeil daneben sind die Suchtreffer und die gesamte Sammlung weiterhin direkt erreichbar. Bereits belegte Dateinamen erhalten einen nummerierten Zusatz.
+4. Unter **Export** Umfang und Dateiformat wählen. Verfügbar sind die aktuelle Spitze, markierte Spitzen, Suchtreffer bei aktiver Suche und die gesamte Sammlung. Der Exportumfang folgt zunächst der aktuellen Vorschau, aktiven Suche oder Markierung und kann gezielt gewählt werden. Bereits belegte Dateinamen erhalten beim Stapelexport einen nummerierten Zusatz.
+5. Über **Dunkel** in der Titelleiste zwischen den beiden Atelier-Farbschemata wechseln. Die Einstellung wird lokal gespeichert und beim nächsten Start wiederhergestellt.
 
 Markierungen bleiben beim Suchen und Sortieren erhalten. Die Galerie zeigt an, wie viele davon außerhalb der aktuellen Suche liegen. **Markierung aufheben** leert die Auswahl. **Strg+Klick** auf eine Kachel schaltet ihre Markierung um. **Strg+A** in der Galerie markiert alle sichtbaren Spitzen. Beim Öffnen einer anderen Datei startet die Auswahl leer.
 
@@ -21,7 +21,7 @@ Markierungen bleiben beim Suchen und Sortieren erhalten. Die Galerie zeigt an, w
 
 Bei einer GIH-Datei erhält jede enthaltene Spitze eine eigene Kachel. Beim Speichern steht ihre Position im vorgeschlagenen Dateinamen, etwa `002 - Blatt.webp`. So lässt sich die ursprüngliche Reihenfolge auch nach dem Sortieren oder Filtern wiederherstellen. Der im GBR gespeicherte Pinselname behält seinen ursprünglichen Wortlaut.
 
-Die Ansicht **Pinselstrich** simuliert wiederholte Abdrücke der ausgewählten Spitze. Jede Exportdatei enthält die Spitze in ihrer Originalgröße. **Strg+O** öffnet eine Pinseldatei, **Strg+F** aktiviert die Suche und **Strg+S** speichert die Auswahl.
+Die Ansicht **Strich** simuliert wiederholte Abdrücke der ausgewählten Spitze. Jede Exportdatei enthält die Spitze in ihrer Originalgröße. **Strg+O** öffnet eine Pinseldatei, **Strg+F** aktiviert die Suche und **Strg+S** speichert die aktuell angezeigte Spitze.
 
 ## Unterstützte Inhalte
 

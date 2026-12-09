@@ -1,8 +1,7 @@
-// Recreates the original, procedurally drawn brush library and application icon.
-// Run with Node.js. The generated assets are already included for normal builds.
+// Recreates the procedurally drawn example brush library with Node.js.
+// The Windows application icon is maintained in generate-icon.ps1.
 const fs = require('fs');
 const path = require('path');
-const zlib = require('zlib');
 const out = path.join(__dirname, '..', 'assets');
 fs.mkdirSync(out, { recursive: true });
 const clamp = x => Math.max(0, Math.min(1, x));
@@ -102,43 +101,3 @@ const sections = tips.map(([name, w, h, draw]) => {
   return Buffer.concat([u16(2), u32(record.length), record]);
 });
 fs.writeFileSync(path.join(out, 'Beispielsammlung.abr'), Buffer.concat([u16(2), u16(tips.length), ...sections]));
-
-// Draw a scalable three-bristle mark into PNG-backed Windows icon entries.
-function crc32(buf) {
-  let c = -1;
-  for (const byte of buf) { c ^= byte; for (let i = 0; i < 8; i++) c = (c >>> 1) ^ ((c & 1) ? 0xEDB88320 : 0); }
-  return (c ^ -1) >>> 0;
-}
-function chunk(name, data) {
-  const body = Buffer.concat([Buffer.from(name), data]);
-  return Buffer.concat([u32(data.length), body, u32(crc32(body))]);
-}
-function iconPng(s) {
-  const rows = Buffer.alloc(s * (1 + s * 4));
-  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
-    let paint = 0, visible = 0;
-    for (let sy = 0; sy < 4; sy++) for (let sx = 0; sx < 4; sx++) {
-      const u = (x + (sx + 0.5) / 4) / s, v = (y + (sy + 0.5) / 4) / s;
-      if (Math.hypot(Math.max(0, Math.abs(u - 0.5) - 0.31), Math.max(0, Math.abs(v - 0.5) - 0.31)) > 0.18) continue;
-      visible++;
-      const q = u + 0.57 * v;
-      if ((q > 0.46 && q < 0.57 && v > 0.39 && v < 0.76) ||
-          (q > 0.64 && q < 0.78 && v > 0.24 && v < 0.75) ||
-          (q > 0.85 && q < 0.98 && v > 0.23 && v < 0.58)) paint++;
-    }
-    const o = y * (1 + 4 * s) + 1 + x * 4;
-    [208, 235, 149].forEach((value,k) => { rows[o + k] = mix(value, [34,42,30][k], visible ? paint / visible : 0); });
-    rows[o + 3] = 255 * visible / 16;
-  }
-  const head = Buffer.alloc(13); head.writeUInt32BE(s); head.writeUInt32BE(s,4); head[8] = 8; head[9] = 6;
-  return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]), chunk('IHDR', head), chunk('IDAT', zlib.deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]);
-}
-const sizes = [16, 24, 32, 48, 64, 256], icons = sizes.map(iconPng);
-const header = Buffer.alloc(6 + sizes.length * 16); header.writeUInt16LE(1, 2); header.writeUInt16LE(sizes.length, 4);
-let offset = header.length;
-icons.forEach((png, i) => {
-  const n = 6 + i * 16, s = sizes[i];
-  header[n] = header[n + 1] = s % 256; header.writeUInt16LE(1, n + 4); header.writeUInt16LE(32, n + 6);
-  header.writeUInt32LE(png.length, n + 8); header.writeUInt32LE(offset, n + 12); offset += png.length;
-});
-fs.writeFileSync(path.join(out, 'BrushViewer.ico'), Buffer.concat([header, ...icons]));

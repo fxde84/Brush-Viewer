@@ -3,8 +3,8 @@ using System.Reflection;
 using System.Runtime.Versioning;
 using System.Windows;
 
-[assembly: AssemblyTitle("Brush Viewer")]
-[assembly: AssemblyProduct("Brush Viewer")]
+[assembly: AssemblyTitle(BrushViewer.Program.AppName)]
+[assembly: AssemblyProduct(BrushViewer.Program.AppName)]
 [assembly: AssemblyDescription("Photoshop- und GIMP-Pinselspitzen betrachten und exportieren")]
 [assembly: AssemblyVersion("0.2.0.0")]
 [assembly: AssemblyFileVersion("0.2.0.0")]
@@ -15,6 +15,8 @@ namespace BrushViewer
 {
     internal static class Program
     {
+        internal const string AppName = "FX Brush Viewer";
+
         [STAThread]
         private static int Main(string[] args)
         {
@@ -44,7 +46,7 @@ namespace BrushViewer
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.GetBaseException().Message, "Brush Viewer konnte nicht gestartet werden",
+                MessageBox.Show(ex.GetBaseException().Message, AppName + " konnte nicht gestartet werden",
                     MessageBoxButton.OK, MessageBoxImage.Error);
                 return 1;
             }

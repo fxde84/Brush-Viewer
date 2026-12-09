@@ -1,5 +1,5 @@
 param(
-    [string] $AssemblyPath = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\Brush Viewer.exe')
+    [string] $AssemblyPath = (Join-Path (Split-Path -Parent $PSScriptRoot) 'dist\FX Brush Viewer.exe')
 )
 
 $ErrorActionPreference = 'Stop'
