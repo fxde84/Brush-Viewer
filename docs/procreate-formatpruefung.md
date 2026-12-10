@@ -1,5 +1,7 @@
 # Procreate – Ergebnis der Formatprüfung
 
+[English](procreate-format-check.md) · **Deutsch**
+
 Für einen möglichen Import wurden zwei einzelne Pinsel und ein Set mit sechs Pinseln untersucht. Pinselform und Körnung ließen sich separat und pixelgenau auslesen, wenn die jeweilige Datei im Archiv eingebettet war.
 
 | Testdatei | Pinselform | Körnung |

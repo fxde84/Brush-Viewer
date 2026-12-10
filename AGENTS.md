@@ -1,5 +1,7 @@
 # Projektregeln für Git, GitHub und Builds
 
+[English](docs/project-rules.en.md) · **Deutsch**
+
 Diese Regeln gelten für alle Änderungen am Projekt, auch für Dokumentation und Tests. `main` bezeichnet den Hauptzweig. Hat ein bestehendes Projekt einen anders benannten Standardzweig, gelten die Regeln für diesen Zweig.
 
 ## Projekt einrichten oder übernehmen
@@ -33,6 +35,7 @@ Diese Regeln gelten für alle Änderungen am Projekt, auch für Dokumentation un
 ## Projektspezifische Anweisungen für FX Brush Viewer
 
 - Dieses Projekt ist die portable Windows-App **FX Brush Viewer** mit WPF und .NET Framework 4.8. Das zugehörige Repository ist `fxde84/Brush-Viewer` mit dem Hauptzweig `main`. Es wurde von Flo bereits öffentlich freigegeben und verwendet die MIT-Lizenz.
-- Baue unter Windows im jeweiligen Arbeitsbaum mit `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1`. Das Skript schreibt `dist/FX Brush Viewer.exe`. Die Tests unter `tests/Test-*.ps1` verwenden die neu gebaute EXE oder kompilieren die betroffenen Leser direkt. Die konkreten Testbefehle stehen im [README](README.md). Der WebP-Test benötigt FFmpeg.
+- Baue unter Windows im jeweiligen Arbeitsbaum mit `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1`. Das Skript schreibt `dist/FX Brush Viewer.exe`. Die Tests unter `tests/Test-*.ps1` verwenden die neu gebaute EXE oder kompilieren die betroffenen Leser direkt. Die konkreten Testbefehle stehen im [deutschen README](README.de.md#aus-dem-quellcode-bauen). Der WebP-Test benötigt FFmpeg.
 - Der vollständige Workflow heißt **Build und Abnahme** (`.github/workflows/build-abnahme.yml`). Er baut und testet den gewählten Commit unter Windows. Sein Artefakt enthält `FX-Brush-Viewer.exe`, `LICENSE.txt` und `SHA256SUMS.txt`. Nimm für neue GitHub-Releases die geprüfte EXE aus dem passenden Lauf.
 - `dist/` enthält lokale Build-Ausgaben und ist von Git ausgeschlossen. Stelle geprüfte Windows-EXEs über das Actions-Artefakt des passenden Commits und über ausdrücklich freigegebene GitHub-Releases bereit.
+- Pflege das Haupt-README auf Englisch und die vollständige deutsche Fassung in `README.de.md`. Verlinke beide miteinander. Stelle Release-Beschreibungen und öffentliche Projektdokumentation auf Englisch und Deutsch bereit.
