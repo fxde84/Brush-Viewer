@@ -1,0 +1,55 @@
+{
+  "name": "FX Brush Viewer",
+  "kategorie": "kreativ",
+  "kurz": "Öffne Pinsel aus Photoshop, GIMP und Procreate, speichere einzelne Spitzen in deiner Wunschgröße und stelle eigene Pinselsets zusammen.",
+  "text": "Mit FX Brush Viewer sichtest du deine Pinseldateien unter Windows und probierst Spitzen in einer Strichvorschau aus. Wenn du mit mehreren Zeichenprogrammen arbeitest, kannst du Spitzen aus verschiedenen Sammlungen in einem eigenen Pinselset bündeln oder als Bilder exportieren.",
+  "funktionen": [
+    "Öffne mehrere Pinseldateien aus Photoshop, GIMP und Procreate in einer Galerie.",
+    "Zieh PNG-Bilder ins Fenster und verwende sie als Pinselspitzen.",
+    "Sieh dir einzelne Spitzen oder einen Beispielstrich an.",
+    "Exportiere ausgewählte Spitzen in deiner Wunschgröße, etwa als PNG, WebP oder GIMP-Pinsel.",
+    "Sammle Spitzen aus verschiedenen Dateien und speichere dein eigenes Pinselset.",
+    "Exportiere dein Set als ZIP, Pinseldatei oder OpenRaster-Bild mit einzelnen Ebenen."
+  ],
+  "schritte": [
+    "Lade die Windows-EXE herunter und starte sie per Doppelklick.",
+    "Zieh eine oder mehrere Pinseldateien ins Fenster.",
+    "Wähle Spitzen aus und prüfe sie in der Vorschau.",
+    "Speichere die Auswahl in deiner Wunschgröße oder füge sie deinem eigenen Pinselset hinzu."
+  ],
+  "voraussetzungen": [
+    "Windows 10 oder 11",
+    ".NET Framework 4.8"
+  ],
+  "faq": [
+    {
+      "frage": "Kann ich das Tool kostenlos nutzen?",
+      "antwort": "Ja, du kannst es kostenlos herunterladen und nutzen. Der Quellcode ist öffentlich."
+    },
+    {
+      "frage": "Muss ich die App installieren?",
+      "antwort": "Die App ist portabel. Du kannst die heruntergeladene EXE direkt starten."
+    },
+    {
+      "frage": "Werden meine Pinseldateien hochgeladen?",
+      "antwort": "Deine Pinseldateien bleiben auf deinem PC. Beim Start fragt die App GitHub nur nach einer neuen Version ab."
+    },
+    {
+      "frage": "Läuft das Tool auf dem Mac?",
+      "antwort": "FX Brush Viewer ist für Windows verfügbar."
+    }
+  ],
+  "downloads": [
+    {
+      "datei": "FX-Brush-Viewer.exe",
+      "name": "Für Windows herunterladen",
+      "haupt": true
+    }
+  ],
+  "screenshots": [
+    {
+      "datei": "docs/screenshots/atelier-dunkel.png",
+      "alt": "Dunkle Pinselgalerie mit ausgewählter Pinselspitze, großer Vorschau und Exportoptionen."
+    }
+  ]
+}
