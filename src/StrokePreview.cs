@@ -1,4 +1,6 @@
 using System;
+using System.Threading;
+using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -6,8 +8,8 @@ namespace BrushViewer
 {
     public static class StrokePreview
     {
-        private const int CanvasWidth = 630;
-        private const int CanvasHeight = 350;
+        internal const int CanvasWidth = 630;
+        internal const int CanvasHeight = 350;
 
         public static BitmapSource Render(BrushTip tip)
         {
@@ -34,6 +36,60 @@ namespace BrushViewer
                 distance += Math.Max(0.9, dabWidth * 0.105);
             }
 
+            return Finish(canvas);
+        }
+
+        internal static Point[] SamplePath()
+        {
+            var points = new Point[65];
+            for (int i = 0; i < points.Length; i++)
+            {
+                double t = (double)i / (points.Length - 1);
+                points[i] = new Point(72 + t * (CanvasWidth - 144),
+                    CanvasHeight * (0.55 - 0.1 * t - 0.19 * Math.Sin(2 * Math.PI * t)));
+            }
+            return points;
+        }
+
+        internal static BitmapSource RenderComparison(BrushTip scaled, Point[] path, int spacingPercent,
+            int opacityPercent, CancellationToken cancel)
+        {
+            if (path == null || path.Length == 0) throw new ArgumentException("path");
+            if (spacingPercent <= 0) throw new ArgumentOutOfRangeException("spacingPercent");
+            if (opacityPercent < 0 || opacityPercent > 100) throw new ArgumentOutOfRangeException("opacityPercent");
+            cancel.ThrowIfCancellationRequested();
+            var stamp = BrushImages.Render(scaled, 0, Colors.Black);
+            int w = stamp.PixelWidth, h = stamp.PixelHeight;
+            var pixels = new byte[w * h * 4];
+            stamp.CopyPixels(pixels, w * 4, 0);
+            bool color = scaled.Bgra != null;
+            var canvas = new byte[CanvasWidth * CanvasHeight * 4];
+            double gap = Math.Max(1, Math.Max(w, h) * spacingPercent / 100.0);
+            double next = gap;
+            CompositeDab(canvas, pixels, color, w, h, path[0].X, path[0].Y, w, h, 1);
+            // Carry leftover distance across segments so both tips land at the same positions,
+            // regardless of their aspect ratios or the mouse event rate.
+            for (int i = 1; i < path.Length; i++)
+            {
+                Vector delta = path[i] - path[i - 1];
+                double length = delta.Length;
+                while (next <= length)
+                {
+                    cancel.ThrowIfCancellationRequested();
+                    Point at = path[i - 1] + delta * (next / length);
+                    CompositeDab(canvas, pixels, color, w, h, at.X, at.Y, w, h, 1);
+                    next += gap;
+                }
+                next -= length;
+            }
+            if (opacityPercent < 100)
+                for (int i = 3; i < canvas.Length; i += 4)
+                    canvas[i] = (byte)((canvas[i] * opacityPercent + 50) / 100);
+            return Finish(canvas);
+        }
+
+        private static BitmapSource Finish(byte[] canvas)
+        {
             BitmapSource image = BitmapSource.Create(CanvasWidth, CanvasHeight, 96, 96, PixelFormats.Bgra32, null, canvas, CanvasWidth * 4);
             image.Freeze();
             return image;

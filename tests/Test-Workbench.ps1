@@ -297,6 +297,7 @@ function Test-Language {
         $window.FindName('LanguageButton').Content -eq 'EN' -and $window.Language.IetfLanguageTag -eq 'en-US') 'English is active and saved'
     Assert-Test ($window.FindName('OpenButton').ToolTip -match '^Open one or more' -and
         $window.FindName('ClearLibraryButton').Content -eq 'Clear library' -and
+        $window.FindName('CompareStrokesButton').Content -eq 'Compare strokes' -and
         $window.FindName('DropOpenButton').Content -eq 'Choose files' -and
         $window.FindName('SearchHint').Text -eq 'Search brushes' -and
         $window.FindName('CountText').Text -match 'brush tips$') 'English updates static and dynamic workbench labels'
@@ -365,6 +366,85 @@ function Test-Language {
     Assert-Test ([IO.File]::ReadAllText($languagePath) -eq 'de' -and
         $window.FindName('ClearLibraryButton').Content -eq 'Bibliothek leeren') 'switching back restores German'
     Write-Output 'OK: live English and German workbench, pack and PNG import UI, localized parser error, saved language and preserved session state.'
+}
+
+function Test-ComparisonDetail($dialog, $button, $expectedEdge) {
+    $result = @{ edge = 0 }
+    $inspector = [Windows.Threading.DispatcherTimer]::new()
+    $inspector.Interval = [TimeSpan]::FromMilliseconds(40)
+    $inspector.Add_Tick({
+        $detail = $dialog.OwnedWindows | Where-Object { $_ -is [BrushViewer.DetailWindow] } | Select-Object -First 1
+        if (!$detail) { return }
+        $inspector.Stop()
+        try {
+            $tip = $detail.GetType().GetField('tip', $flags).GetValue($detail)
+            $result.edge = [Math]::Max($tip.Width, $tip.Height)
+        } finally { $detail.Close() }
+    })
+    try { $inspector.Start(); Send-Click $button } finally { $inspector.Stop() }
+    Assert-Test ($result.edge -eq $expectedEdge) 'detail shows the expected original or scaled pixel size'
+}
+
+function Test-ComparisonWindow {
+    $entries = @(Get-Entries)
+    foreach ($entry in $entries) { $entry.Marked = $false }
+    $button = $window.FindName('CompareStrokesButton')
+    $entries[0].Marked = $true
+    Assert-Test (!$button.IsEnabled) 'one tip cannot start a pair comparison'
+    $entries[1].Marked = $entries[2].Marked = $true
+    Assert-Test (!$button.IsEnabled) 'three tips cannot start a pair comparison'
+    $entries[2].Marked = $false
+    $search.Text = $entries[0].Name
+    Wait-Until { @(Get-Entries).Count -eq 1 } 'filter for the first marked tip'
+    Assert-Test $button.IsEnabled 'two marked tips can be compared across a filter'
+    $result = @{ done = $false; failure = $null }
+    $timer = [Windows.Threading.DispatcherTimer]::new()
+    $timer.Interval = [TimeSpan]::FromMilliseconds(40)
+    $timer.Add_Tick({
+        $dialog = $window.OwnedWindows | Where-Object { $_.IsVisible -and $_.FindName('Panes') } | Select-Object -First 1
+        if (!$dialog) { return }
+        $timer.Stop()
+        try {
+            $left, $right = $dialog.FindName('Panes').Children
+            Assert-Test ($dialog.Title -ceq 'Strichvergleich' -and $left.FindName('TipName').Text -ceq $entries[0].Name -and
+                $right.FindName('TipName').Text -ceq $entries[1].Name) 'both marked tips are named in the German dialog'
+            $a = $left.FindName('Stroke')
+            $b = $right.FindName('Stroke')
+            Wait-Until { $a.Source -and $b.Source } 'both sample strokes'
+            $firstA, $firstB = $a.Source, $b.Source
+            $dialog.FindName('SizeSlider').Value = 72
+            $dialog.FindName('SpacingSlider').Value = 115
+            $dialog.FindName('OpacitySlider').Value = 0
+            Wait-Until { ![object]::ReferenceEquals($a.Source, $firstA) -and ![object]::ReferenceEquals($b.Source, $firstB) } 'both resized strokes'
+            foreach ($bitmap in @($a.Source, $b.Source)) {
+                $alpha = [Windows.Media.Imaging.FormatConvertedBitmap]::new($bitmap, [Windows.Media.PixelFormats]::Pbgra32, $null, 0)
+                $pixels = [byte[]]::new($alpha.PixelWidth * $alpha.PixelHeight * 4)
+                $alpha.CopyPixels($pixels, $alpha.PixelWidth * 4, 0)
+                Assert-Test ([Convert]::ToBase64String($pixels) -ceq [Convert]::ToBase64String([byte[]]::new($pixels.Length))) 'zero opacity hides the whole stroke'
+            }
+            Test-ComparisonDetail $dialog $left.FindName('Original') ([Math]::Max($entries[0].Tip.Width, $entries[0].Tip.Height))
+            Test-ComparisonDetail $dialog $left.FindName('Target') 72
+            $dialog.FindName('OpacitySlider').Value = 100
+            Wait-Until { !$dialog.FindName('Status').Text } 'full stroke opacity'
+            $surface = $right.FindName('Surface')
+            $sample = $a.Source
+            foreach ($event in @([Windows.UIElement]::MouseLeftButtonDownEvent, [Windows.UIElement]::MouseLeftButtonUpEvent)) {
+                $mouseEvent = [Windows.Input.MouseButtonEventArgs]::new([Windows.Input.Mouse]::PrimaryDevice, 0, [Windows.Input.MouseButton]::Left)
+                $mouseEvent.RoutedEvent = $event
+                $surface.RaiseEvent($mouseEvent)
+                Assert-Test $mouseEvent.Handled 'the second pane accepts pointer input'
+            }
+            Wait-Until { ![object]::ReferenceEquals($sample, $a.Source) } 'a new gesture in the second pane updates the first'
+            $freehand = $a.Source
+            Send-Click $dialog.FindName('Sample')
+            Wait-Until { ![object]::ReferenceEquals($freehand, $a.Source) } 'restored sample path'
+            $result.done = $true
+        } catch { $result.failure = $_ } finally { $dialog.Close() }
+    })
+    try { $timer.Start(); Send-Click $button } finally { $timer.Stop(); $search.Clear() }
+    if ($result.failure) { throw $result.failure }
+    Assert-Test ($result.done -and $entries[0].Marked -and $entries[1].Marked) 'comparison preserves the marked pair'
+    Write-Output 'OK: filtered pair comparison, shared controls, original and target detail, pointer input and sample reset.'
 }
 
 function Test-BatchExport {
@@ -597,6 +677,7 @@ try {
     Test-BatchExport
     Test-MultiDropAndPng
     Test-Language
+    Test-ComparisonWindow
 
     if ($BrushFile) {
         Send-Click $window.FindName('ClearLibraryButton')

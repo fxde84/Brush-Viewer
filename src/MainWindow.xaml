@@ -327,7 +327,11 @@
               <TextBlock x:Name="TipSize" DockPanel.Dock="Right" Style="{StaticResource Meta}" Margin="8,3,0,0"/>
               <TextBlock x:Name="TipName" TextWrapping="Wrap" FontFamily="{StaticResource Serif}" FontSize="20"/>
             </DockPanel>
-            <Button x:Name="AddToPackButton" Content="{DynamicResource AddToPack}" Style="{StaticResource BaseButton}"/>
+            <WrapPanel>
+              <Button x:Name="AddToPackButton" Content="{DynamicResource AddToPack}" Style="{StaticResource BaseButton}" Margin="0,0,3,0"/>
+              <Button x:Name="CompareStrokesButton" Content="{DynamicResource CompareStrokes}" Style="{StaticResource BaseButton}" Margin="3,0,0,0"
+                      ToolTip="{DynamicResource CompareSelectHint}" ToolTipService.ShowOnDisabled="True"/>
+            </WrapPanel>
             <Border Height="1" Background="{DynamicResource Line}" Margin="0,13,0,13"/>
             <TextBlock Text="Export" Style="{StaticResource SectionTitle}"/>
             <TextBlock Text="{DynamicResource Scope}" Style="{StaticResource Meta}" Margin="0,12,0,4"/>
