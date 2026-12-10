@@ -1,4 +1,5 @@
 name: Build und Abnahme
+run-name: Build and verify / Build und Abnahme · ${{ github.ref_name }}
 
 on:
   workflow_dispatch:
@@ -11,16 +12,16 @@ jobs:
     name: Windows
     runs-on: windows-2025
     steps:
-      - name: Quellcode auschecken
+      - name: Check out source / Quellcode auschecken
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Windows-EXE bauen
+      - name: Build Windows executable / Windows-EXE bauen
         shell: powershell
         run: .\build.ps1
 
-      - name: FFmpeg für den WebP-Test bereitstellen
+      - name: Set up FFmpeg for the WebP test / FFmpeg für den WebP-Test bereitstellen
         shell: powershell
         run: |
           if (-not (Get-Command ffmpeg.exe -CommandType Application -ErrorAction SilentlyContinue)) {
@@ -29,18 +30,18 @@ jobs:
           }
           Get-Command ffmpeg.exe -CommandType Application -ErrorAction Stop | Select-Object Name, Source
 
-      - name: Windows-Tests ausführen
+      - name: Run Windows tests / Windows-Tests ausführen
         shell: powershell
         run: |
           $testScripts = @(Get-ChildItem -LiteralPath 'tests' -Filter 'Test-*.ps1' -File | Sort-Object Name)
-          if ($testScripts.Count -eq 0) { throw 'Keine Tests gefunden.' }
+          if ($testScripts.Count -eq 0) { throw 'No tests found. / Keine Tests gefunden.' }
           foreach ($testScript in $testScripts) {
-              Write-Host "Prüfe $($testScript.Name)"
+              Write-Host "Testing / Prüfe $($testScript.Name)"
               powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File $testScript.FullName
-              if ($LASTEXITCODE -ne 0) { throw "Test fehlgeschlagen: $($testScript.Name)" }
+              if ($LASTEXITCODE -ne 0) { throw "Test failed / Test fehlgeschlagen: $($testScript.Name)" }
           }
 
-      - name: Windows-Artefakt vorbereiten
+      - name: Prepare Windows artifact / Windows-Artefakt vorbereiten
         shell: powershell
         run: |
           $artifact = Join-Path $env:RUNNER_TEMP 'fx-brush-viewer-release'
@@ -51,7 +52,7 @@ jobs:
           $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  FX-Brush-Viewer.exe" | Set-Content -LiteralPath (Join-Path $artifact 'SHA256SUMS.txt') -Encoding ascii
 
-      - name: Geprüfte Windows-EXE hochladen
+      - name: Upload tested Windows executable / Geprüfte Windows-EXE hochladen
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: FX-Brush-Viewer-Windows-${{ github.sha }}

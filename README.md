@@ -1,99 +1,115 @@
 # FX Brush Viewer
 
-Öffne Photoshop-, GIMP- und Procreate-Pinseldateien unter Windows, prüfe ihre Spitzen und exportiere sie in der gewünschten Größe. Aus mehreren Sammlungen kannst du dir ein eigenes Brush Pack zusammenstellen.
+**English** · [Deutsch](README.de.md)
+
+Open Photoshop, GIMP and Procreate brushes on Windows, preview their tips and export the ones you want. You can also import your own PNGs and combine tips from different files into a brush pack.
 
 ## Download
 
-**[FX Brush Viewer für Windows herunterladen](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases)
+**[Download FX Brush Viewer for Windows](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [All releases](https://github.com/fxde84/Brush-Viewer/releases)
 
-Die portable EXE läuft lokal unter Windows 10 und 11 mit .NET Framework 4.8. Lade sie herunter und starte sie per Doppelklick.
+The portable app runs on Windows 10 and 11 with .NET Framework 4.8. Double-click `FX-Brush-Viewer.exe` to start. For the English interface, click the language button at the top and choose **English**. The app remembers your choice.
 
-Beim Start prüft die App im Hintergrund, ob eine neuere stabile Version auf GitHub verfügbar ist. **Download öffnen** führt zur Seite dieser Version. Dort kannst du die neue EXE selbst herunterladen. **Später** blendet den Hinweis bis zum nächsten App-Start aus.
+To try it, drop a brush file into the window, select a tip and choose **PNG** under **Export**. To collect tips from several files, choose **Add to pack**.
 
-Der lokale Entwicklungsstand 0.5.0-dev ergänzt Procreate-Import und OpenRaster-Export. Der Download oben führt zum veröffentlichten Release.
+Version 0.5.0 introduced Procreate import and OpenRaster export. Builds from `main` after v0.5.0 also check GitHub for a newer stable release at startup. **Open download** opens the release page, where you can download the new EXE yourself. **Later** hides the notice until the next start.
 
-## Atelier-Oberfläche
+<a id="atelier-oberfläche"></a>
 
-Beide Ansichten zeigen die Galerie mit einer geöffneten ABR-Datei.
+## Atelier interface
 
-### Hell
+The screenshots show the same ABR collection in the light and dark themes, with the interface set to German.
 
-![FX Brush Viewer im hellen Atelier mit Pinselgalerie, Detailvorschau und Exportbereich](docs/screenshots/atelier-hell.png)
+<a id="hell"></a>
 
-### Dunkel
+### Light
 
-![FX Brush Viewer im dunklen Atelier mit Pinselgalerie, Detailvorschau und Exportbereich](docs/screenshots/atelier-dunkel.png)
+![Light theme with the brush gallery on the left and the selected tip and export options on the right](docs/screenshots/atelier-hell.png)
 
-## Pinsel öffnen und exportieren
+<a id="dunkel"></a>
 
-![Startansicht von FX Brush Viewer mit einer Dropzone für ABR-, GBR- und GIH-Dateien](docs/screenshots/dropzone.png)
+### Dark
 
-1. Ziehe eine oder mehrere Dateien ins Fenster oder markiere sie im Dialog **Pinsel öffnen** mit Strg oder Umschalt. Unterstützt werden `.abr`, `.gbr`, `.gih`, `.png`, `.brush` und `.brushset`. Jeder weitere Import ergänzt die Bibliothek. Mit **Alle Quellen** lässt sich eine einzelne Datei in der gemeinsamen Galerie anzeigen.
-2. Wähle eine Spitze in der Galerie. **Strich** zeigt eine Vorschau aus wiederholten Abdrücken. Per Doppelklick auf eine Kachel öffnest du die Detailansicht mit Zoom.
-3. Wähle im Bereich **Export** den Umfang und das Dateiformat. Du kannst die aktuelle Spitze, markierte Spitzen, Suchtreffer oder die gesamte Sammlung speichern.
-4. Wähle unter **Auflösung** eine Vorgabe oder gib die gewünschte Länge der längsten Kante in Pixeln ein. Die App berechnet die andere Seite proportional und berücksichtigt die Transparenz an den Kanten. Für die Originalgröße bleibt das Feld leer.
+![Dark theme showing the same gallery, tip preview and export options](docs/screenshots/atelier-dunkel.png)
 
-Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als Deckkraftmaske verwenden oder eine Helligkeitsmaske aus den dunklen Bildbereichen erstellen. Die Vorschau zeigt die gewählte Variante. Leere Ränder lassen sich zuschneiden.
+<a id="pinsel-öffnen-und-exportieren"></a>
 
-Bei Procreate erscheinen eingebettete **Form**, **Körnung** und Bilder einer **zweiten Spitze** einzeln mit dem Pinselnamen in der Galerie. Wähle **PNG** und **Originalgröße**, um das jeweilige Ressourcenbild zu exportieren. Bei einem Verweis auf die interne Procreate-Bibliothek findest du den Ressourcennamen unter **Importhinweise ansehen**. Dort erscheint beim Auswählen des Hinweises die verfügbare Pinselvorschau. Der Import übernimmt die Bildressourcen. Strichdynamik und weitere Einstellungen der Procreate-Pinsel-Engine sind vom Import ausgenommen.
+## Open and export brushes
 
-Die Galerie lässt sich nach Namen oder Bildgröße sortieren. Markierungen bleiben beim Suchen, Filtern und Sortieren erhalten. **Bibliothek leeren** führt zurück zur Dropzone und behält die Spitzen in **Eigenes Pack**. Oben wechselst du zwischen hellem und dunklem Atelier sowie über **DE / EN** zwischen Deutsch und Englisch. Die App merkt sich beide Einstellungen.
+![Startup screen with a central drop zone and a button to choose brush files](docs/screenshots/dropzone.png)
 
-| Einzel- und Stapelexport | Ausgabe |
+1. Drop one or more files into the window, or use Ctrl or Shift in **Open brushes** to select several. The viewer accepts `.abr`, `.gbr`, `.gih`, `.png`, `.brush` and `.brushset`. Each import adds to the gallery. Use **All sources** to filter by file.
+2. Select a tip to preview it. Choose **Stroke** to see a sequence of stamps, or double-click the tile to zoom in.
+3. Under **Export**, choose a format and what to save. You can export the current tip, marked tips, search results or the entire collection.
+4. Under **Resolution**, choose a preset or enter the longest edge in pixels. The viewer preserves proportions and accounts for transparency at the edges when resizing. Leave the field empty to export at the original size.
+
+**PNG import.** Keep the image’s color and transparency, use its alpha channel as an opacity mask, or create a mask from the darker areas. The preview shows the selected mode. You can also trim empty borders.
+
+**Procreate import.** Embedded **Shape**, **Grain** and **Second tip** images appear separately under the brush name. Choose **PNG** and **Original size** to export an individual resource. If a brush refers to Procreate’s built-in library, open **View import notes** for the resource name. Selecting the note shows the brush preview when available. The viewer imports the images. Stroke dynamics and other Procreate engine settings stay in the original brush.
+
+You can sort the gallery by name or image size. Marks persist when you search, filter or sort. **Clear library** returns to the drop zone and keeps the tips already in **My Pack**. The theme and language controls at the top let you switch between light and dark and between English and German. The app remembers both settings.
+
+| Single and batch export | Output |
 | --- | --- |
-| PNG und TIFF | Bild mit Transparenz |
-| WebP | Verlustfreies Bild mit Transparenz |
-| JPEG und BMP | Bild auf weißem Grund |
-| GBR | GIMP-Pinselspitze mit Name und Spitzenabstand, als Deckkraftmaske oder in Farbe mit Alpha |
+| PNG and TIFF | Image with transparency |
+| WebP | Lossless image with transparency |
+| JPEG and BMP | Image on a white background |
+| GBR | GIMP tip with a brush name and spacing, stored as an opacity mask or in color with alpha |
 
-## Eigenes Brush Pack zusammenstellen
+<a id="eigenes-brush-pack-zusammenstellen"></a>
 
-Über **Zum Pack hinzufügen** sammelst du die aktuelle Spitze. Mit **Markierte zum Pack** übernimmst du mehrere auf einmal. Öffne weitere Dateien und ergänze deine Auswahl. Im Fenster **Eigenes Pack** kannst du Spitzen umbenennen, verschieben und entfernen.
+## Build your own brush pack
 
-- **Projekt speichern** legt eine bearbeitbare `.fxbrushpack`-Datei mit den eingebetteten Spitzen in ihrer jeweiligen Größe, ihrer Reihenfolge und den Exportvorgaben an. Über **Projekt öffnen** kannst du sie auch ohne die Quelldateien weiterbearbeiten.
-- **Vorschaubogen exportieren** erstellt eine nummerierte PNG-Übersicht mit Namen und Originalgrößen. Für mehr als 60 Spitzen enthält ein ZIP mehrere PNG-Seiten.
-- **Pack exportieren** erzeugt die Dateien für andere Programme. Dafür kannst du Format und Auflösung wählen.
+Use **Add to pack** for the current tip or **Add marked to pack** for several tips at once. Open more files to add to your selection. In **My Pack**, you can rename, reorder and remove tips.
 
-![Fenster Eigenes Brush Pack im dunklen Atelier mit drei Pinselspitzen aus zwei Dateien](docs/screenshots/eigenes-pack.png)
+- **Save project** stores an editable `.fxbrushpack` with the tips at their original sizes, their order and the export settings. **Open project** restores the pack even if the source files are unavailable.
+- **Export preview sheet** creates a numbered PNG overview with names and original dimensions. Packs with more than 60 tips produce a ZIP containing several PNG pages.
+- **Export pack** writes files for use in other programs. Choose the pack format and the resolution.
 
-| Pack-Format | Ausgabe |
+![My Pack in the dark theme with three tips from two source files](docs/screenshots/eigenes-pack.png)
+
+| Pack format | Output |
 | --- | --- |
-| ZIP | Einzeldateien als PNG, WebP, TIFF, JPEG, BMP oder GBR |
-| ABR v2 | Legacy-Pinseldatei für Rastermasken mit Spitzenabstand |
-| GIH | GIMP-Pinselgruppe für Masken und Farbspitzen, die beim Zeichnen nacheinander verwendet werden |
-| OpenRaster (.ora) | Editierbares Bild mit einer benannten Ebene je Spitze, z. B. für PhotoCraft. Die erste Pack-Spitze liegt oben. |
+| ZIP | Individual PNG, WebP, TIFF, JPEG, BMP or GBR files |
+| ABR v2 | Legacy Photoshop brush file for raster masks with tip spacing |
+| GIH | GIMP brush pipe that cycles through mask or color tips as you paint |
+| OpenRaster (.ora) | Editable image with a named layer for each tip. The first tip in the pack is the top layer. |
 
-Für eine Ebenendatei wähle in **Eigenes Pack** unter **Pack-Format** den Eintrag **OpenRaster (.ora)** und anschließend **Pack exportieren**. Die Spitzen liegen zentriert auf einer transparenten Arbeitsfläche. Deren Breite und Höhe richten sich nach den größten Spitzenmaßen bei der gewählten Auflösung. Der Export schneidet transparente Ebenenränder ab und speichert die Position jeder Ebene. In PhotoCraft kannst du die Ebenen einzeln auswählen, ausblenden und verschieben.
+For PhotoCraft, open **My Pack**, choose **OpenRaster (.ora)** under **Pack format**, then click **Export pack**. The tips are centered on a transparent canvas sized to the widest and tallest tips at the selected resolution. The exporter trims transparent borders from each layer and saves its position. In PhotoCraft you can select, hide and move each layer independently.
 
-## Tastenkürzel
+<a id="tastenkürzel"></a>
 
-| Kürzel | Aktion |
+## Keyboard shortcuts
+
+| Shortcut | Action |
 | --- | --- |
-| **Strg+O** | Pinseldatei öffnen |
-| **Strg+F** | Pinsel suchen |
-| **Strg+S** | Aktuell angezeigte Spitze speichern |
-| **Strg+Klick** | Markierung einer Kachel umschalten |
-| **Strg+A** in der Galerie | Alle sichtbaren Spitzen markieren |
+| **Ctrl+O** | Open a brush file |
+| **Ctrl+F** | Search brushes |
+| **Ctrl+S** | Save the current tip |
+| **Ctrl+click** | Toggle a tile’s export mark |
+| **Ctrl+A** in the gallery | Mark all visible tips |
 
 <details>
-<summary>Formatdetails und Größenlimits</summary>
+<summary>Format details and size limits</summary>
 
-- **ABR-Import.** Liest eingebettete Rasterspitzen aus ABR 1 und 2 sowie ABR 6, 7, 9 und 10 mit den Unterversionen 1 und 2. Unterstützt werden rohe und PackBits-komprimierte Masken mit 1, 8 oder 16 Bit. Für den Bildexport werden 16-Bit-Masken in 8-Bit-Deckkraft umgerechnet. Gemeinsam genutzte Masken erscheinen einmal in der Galerie. Bei rein parametrischen Pinseln und übersprungenen Einträgen zeigt die App Importhinweise.
-- **GBR und GIH.** GBR 1 und 2 unterstützen Masken und RGBA-Spitzen. GBR 3 aus CinePaint wird mit Formatkennung 18 in 8-Bit-Deckkraft umgerechnet. GIH-Spitzen werden in der gespeicherten Reihenfolge angezeigt. Beim Einzelexport aus einer GIH bleibt die Position im Dateinamen erkennbar, etwa `002 - Blatt.webp`. Die App schreibt GBR 2 mit bis zu 255 UTF-8-Bytes für den Pinselnamen. Fehlt der Spitzenabstand, verwendet sie 25 Prozent. [GBR-Spezifikation](https://developer.gimp.org/core/standards/gbr/) · [GIH-Spezifikation](https://developer.gimp.org/core/standards/gih/)
-- **Auflösung.** Es gelten bis zu 16.384 Pixel pro Kante und 64 MiPixel pro Spitze. Für GBR und GIH sind es höchstens 10.000 Pixel pro Kante. Beim Vergrößern werden Zwischenpixel aus den vorhandenen Daten berechnet. Beim Import gelten bis zu 512 MiB dekodierte Bilddaten pro Sammlung.
-- **Dateinamen.** Bereits belegte Dateinamen erhalten beim Stapelexport einen nummerierten Zusatz. ZIP-Packs nummerieren die Einträge in der Reihenfolge des Packs.
+- **ABR import.** Reads embedded raster tips from ABR 1 and 2, and from ABR 6, 7, 9 and 10 with subversions 1 and 2. Supports raw and PackBits-compressed 1-, 8- and 16-bit masks. Image export converts 16-bit masks to 8-bit opacity. Shared masks appear once in the gallery. Import notes identify purely parametric brushes and skipped entries.
+- **GBR and GIH.** GBR 1 and 2 support masks and RGBA tips. The viewer converts CinePaint GBR 3 with format identifier 18 to 8-bit opacity. GIH tips appear in file order. Exporting one preserves its position in the filename, for example `002 - Blatt.webp`. The viewer writes GBR 2 with up to 255 UTF-8 bytes for the brush name. Spacing defaults to 25% when the source omits it. [GBR specification](https://developer.gimp.org/core/standards/gbr/) · [GIH specification](https://developer.gimp.org/core/standards/gih/)
+- **Resolution.** Each tip can have up to 16,384 pixels per side and 64 mebipixels in total. GBR and GIH allow up to 10,000 pixels per side. Upscaling interpolates pixels from the source image. Import accepts up to 512 MiB of decoded image data per collection.
+- **Filenames.** Batch export adds a numbered suffix when a filename is already in use. ZIP packs number entries in pack order.
 
 </details>
 
-## Aus dem Quellcode bauen
+<a id="aus-dem-quellcode-bauen"></a>
 
-Führe den Build im Projektordner mit Windows PowerShell aus. Er verwendet den C#-Compiler des installierten .NET Frameworks und schreibt `dist/FX Brush Viewer.exe`.
+## Build from source
+
+Run this command from the project directory in Windows PowerShell. It uses the C# compiler included with .NET Framework and writes `dist/FX Brush Viewer.exe`.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-Die Tests decken Import, Bildexport, Skalierung, Dropzone, Update-Prüfung und Pack-Export ab. Der WebP-Test verwendet FFmpeg als unabhängigen Decoder.
+The tests cover import, image export, scaling, drag-and-drop, update checks and pack export. The WebP test uses FFmpeg as an independent decoder.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Abr.ps1
@@ -106,8 +122,10 @@ powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-BrushP
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-WebP.ps1
 ```
 
-Die Procreate-Formatprüfung beschreibt die zwei Einzelpinsel und das Set, mit denen der Import erprobt wurde. [Ergebnisse der Formatprüfung](docs/procreate-formatpruefung.md)
+The Procreate format report lists the two individual brushes and the set used to check import and export. [Procreate format report](docs/procreate-format-check.md)
 
-## Lizenz
+<a id="lizenz"></a>
 
-FX Brush Viewer steht unter der MIT-Lizenz. [Lizenztext](LICENSE)
+## License
+
+FX Brush Viewer is available under the [MIT license](LICENSE).
