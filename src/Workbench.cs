@@ -232,6 +232,12 @@ namespace BrushViewer
             Get<Button>("ClearLibraryButton").Click += delegate { ClearLibrary(); };
             Get<Button>("PackButton").Click += delegate { PackWindow.Show(Window, pack); };
             Get<Button>("AddToPackButton").Click += delegate { if (selected != null) AddToPack(new[] { selected }); };
+            Get<Button>("CompareStrokesButton").Click += delegate
+            {
+                if (busy) return;
+                var pair = entries.Where(entry => entry.Marked).Take(3).ToArray();
+                if (pair.Length == 2) StrokeComparison.Show(Window, pair[0], pair[1]);
+            };
             Get<Button>("AddMarksToPackButton").Click += delegate { AddToPack(entries.Where(entry => entry.Marked)); };
             pack.Items.CollectionChanged += delegate { UpdatePackButton(); };
             Get<Button>("ExportButton").Click += delegate
@@ -930,6 +936,7 @@ namespace BrushViewer
 
             Get<FrameworkElement>("MarkSummary").Visibility = marked > 0 ? Visibility.Visible : Visibility.Collapsed;
             Get<Button>("AddMarksToPackButton").IsEnabled = marked > 0 && !busy;
+            Get<Button>("CompareStrokesButton").IsEnabled = marked == 2 && !busy;
             int hidden = marked > 0 && filtered ? marked - visible.Count(b => b.Marked) : 0;
             Get<TextBlock>("MarkCountText").Text = AppText.Get("MarkedCount", marked) + (hidden > 0 ? " · " + AppText.Get("HiddenCount", hidden) : "");
         }

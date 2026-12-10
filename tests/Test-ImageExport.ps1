@@ -7,7 +7,48 @@ $null = [IO.Directory]::CreateDirectory($directory)
 $written = [Collections.Generic.List[string]]::new()
 $bitmapFormats = @('Png', 'Jpeg', 'Bmp', 'Tiff')
 
+function Test-StrokeComparison {
+    $render = [BrushViewer.StrokePreview].GetMethod('RenderComparison', [Reflection.BindingFlags]'Static,NonPublic')
+    $stamp = [BrushViewer.BrushTip]::new()
+    $stamp.Width = 2
+    $stamp.Height = 8
+    $stamp.Bgra = [byte[]](@(80, 120, 240, 255) * 16)
+    $start = [Windows.Point]::new(40, 40)
+    $end = [Windows.Point]::new(64, 40)
+    $direct = [Windows.Point[]]@($start, $end)
+    $split = [Windows.Point[]]@($start, $start, [Windows.Point]::new(43, 40), $end)
+    $token = [Threading.CancellationToken]::None
+    $line = $render.Invoke($null, @($stamp, $direct, 100, 50, $token))
+    $segmented = $render.Invoke($null, @($stamp, $split, 100, 50, $token))
+    $stride = $line.PixelWidth * 4
+    $row = [Windows.Int32Rect]::new(0, 40, $line.PixelWidth, 1)
+    $pixels = [byte[]]::new($stride)
+    $other = [byte[]]::new($stride)
+    $line.CopyPixels($row, $pixels, $stride, 0)
+    $segmented.CopyPixels($row, $other, $stride, 0)
+    if ([Convert]::ToBase64String($pixels) -cne [Convert]::ToBase64String($other)) {
+        throw 'Dab positions changed when the same path had more input points.'
+    }
+    foreach ($x in @(40, 48, 56, 64)) {
+        $offset = $x * 4
+        if (($pixels[$offset..($offset + 3)] -join ',') -ne '80,120,240,128') { throw 'Incorrect dab color, spacing or opacity.' }
+        if ($pixels[($x + 3) * 4 + 3] -ne 0) { throw 'Spaced dabs should be separate.' }
+    }
+    $mask = [BrushViewer.BrushTip]::new()
+    $mask.Width = 8
+    $mask.Height = 2
+    $mask.Alpha = [byte[]](@(255) * 16)
+    $overlap = $render.Invoke($null, @($mask, $direct, 25, 50, $token))
+    $overlap.CopyPixels($row, $pixels, $stride, 0)
+    if ($pixels[48 * 4 + 3] -ne 128) { throw 'Overlapping dabs exceed the selected stroke opacity.' }
+    $dab = $render.Invoke($null, @($mask, [Windows.Point[]]@($start), 100, 100, $token))
+    $dab.CopyPixels($row, $pixels, $stride, 0)
+    if ($pixels[40 * 4 + 3] -ne 255 -or $pixels[48 * 4 + 3] -ne 0) { throw 'A click should draw a single dab.' }
+    Write-Output 'OK: comparison handles color and mask tips, shared spacing, path subdivision, opacity and single dabs.'
+}
+
 try {
+    Test-StrokeComparison
     # Wide, flat bands allow a loss-tolerant check of JPEG's white matte as well.
     $tip = [BrushViewer.BrushTip]::new()
     $tip.Name = 'Pinsel*test'

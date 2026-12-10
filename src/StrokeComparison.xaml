@@ -1,0 +1,54 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource CompareStrokes}" Width="980" Height="575" MinWidth="580" MinHeight="460"
+        WindowStartupLocation="CenterOwner" UseLayoutRounding="True" FontFamily="Segoe UI" FontSize="13"
+        Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}">
+  <Window.Resources>
+    <DataTemplate x:Key="Pane">
+      <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="12">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <TextBlock x:Name="TipName" FontFamily="Georgia" FontSize="21" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="Origin" Grid.Row="1" Style="{DynamicResource Meta}" TextTrimming="CharacterEllipsis" Margin="0,3,0,9"/>
+          <Viewbox Grid.Row="2" Stretch="Uniform">
+            <Grid x:Name="Surface" Background="{DynamicResource Checker}" Cursor="Pen" ClipToBounds="True">
+              <Image x:Name="Stroke" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality" IsHitTestVisible="False"/>
+              <Polyline x:Name="Guide" Stroke="{DynamicResource Accent}" StrokeThickness="2" StrokeLineJoin="Round" IsHitTestVisible="False"/>
+            </Grid>
+          </Viewbox>
+          <WrapPanel Grid.Row="3" Margin="0,9,0,0">
+            <Button x:Name="Original" Content="{DynamicResource OriginalSize}" Style="{DynamicResource BaseButton}" Margin="0,0,6,0"/>
+            <Button x:Name="Target" Content="{DynamicResource CompareTarget}" Style="{DynamicResource BaseButton}" IsEnabled="False"/>
+          </WrapPanel>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </Window.Resources>
+  <Grid Margin="20">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <StackPanel>
+      <TextBlock Text="{DynamicResource CompareStrokes}" FontFamily="Georgia" FontSize="28"/>
+      <TextBlock Text="{DynamicResource CompareDrawHint}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,3,0,12"/>
+    </StackPanel>
+    <UniformGrid Grid.Row="1" Rows="1" Columns="3" Margin="0,0,0,12">
+      <StackPanel Margin="0,0,14,0">
+        <DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding Value, ElementName=SizeSlider, StringFormat={}{0:0} px}"/><Label Target="{Binding ElementName=SizeSlider}" Content="{DynamicResource CompareSize}" Padding="0" Foreground="{DynamicResource Ink}"/></DockPanel>
+        <Slider x:Name="SizeSlider" Minimum="4" Maximum="128" Value="64" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,5,0,0" AutomationProperties.Name="{DynamicResource CompareSize}"/>
+      </StackPanel>
+      <StackPanel Margin="0,0,14,0">
+        <DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding Value, ElementName=SpacingSlider, StringFormat={}{0:0} %}"/><Label Target="{Binding ElementName=SpacingSlider}" Content="{DynamicResource CompareSpacing}" Padding="0" Foreground="{DynamicResource Ink}"/></DockPanel>
+        <Slider x:Name="SpacingSlider" Minimum="5" Maximum="200" Value="25" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,5,0,0" AutomationProperties.Name="{DynamicResource CompareSpacing}"/>
+      </StackPanel>
+      <StackPanel>
+        <DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding Value, ElementName=OpacitySlider, StringFormat={}{0:0} %}"/><Label Target="{Binding ElementName=OpacitySlider}" Content="{DynamicResource CompareOpacity}" Padding="0" Foreground="{DynamicResource Ink}"/></DockPanel>
+        <Slider x:Name="OpacitySlider" Minimum="0" Maximum="100" Value="100" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,5,0,0" AutomationProperties.Name="{DynamicResource CompareOpacity}"/>
+      </StackPanel>
+    </UniformGrid>
+    <Grid x:Name="Panes" Grid.Row="2"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions></Grid>
+    <DockPanel Grid.Row="3" Margin="0,12,0,0">
+      <Button DockPanel.Dock="Right" Content="{DynamicResource Close}" Style="{DynamicResource BaseButton}" IsCancel="True"/>
+      <Button x:Name="Sample" DockPanel.Dock="Left" Content="{DynamicResource CompareSample}" Style="{DynamicResource BaseButton}"/>
+      <TextBlock x:Name="Status" VerticalAlignment="Center" Margin="10,0" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+    </DockPanel>
+  </Grid>
+</Window>
