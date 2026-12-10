@@ -1,0 +1,22 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource ImportNotes}" Width="660" Height="460" MinWidth="380" MinHeight="280"
+        Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}" WindowStartupLocation="CenterOwner">
+  <DockPanel Margin="18">
+    <Button DockPanel.Dock="Bottom" Content="{DynamicResource Close}" Style="{DynamicResource BaseButton}"
+            HorizontalAlignment="Right" Margin="0,10,0,0" IsCancel="True"/>
+    <StackPanel DockPanel.Dock="Bottom" x:Name="PreviewArea" Margin="0,10,0,0" Visibility="Collapsed">
+      <TextBlock x:Name="PreviewCaption" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,0,0,4"/>
+      <Border x:Name="PreviewFrame" Background="#757575" CornerRadius="4" Padding="4">
+        <Image x:Name="Preview" Height="110" Stretch="Uniform"/>
+      </Border>
+    </StackPanel>
+    <ListBox x:Name="Notes" Background="{DynamicResource Card}" Foreground="{DynamicResource Ink}"
+             BorderBrush="{DynamicResource Line}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+             VirtualizingPanel.VirtualizationMode="Recycling" AutomationProperties.Name="{DynamicResource ImportNotes}">
+      <ListBox.ItemTemplate>
+        <DataTemplate><TextBlock Text="{Binding Message}" TextWrapping="Wrap" Margin="4"/></DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>

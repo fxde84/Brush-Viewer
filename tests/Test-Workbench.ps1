@@ -186,6 +186,13 @@ function Test-MultiDropAndPng {
             Send-Click $packWindow.FindName('PackMoveUp')
             Assert-Test ($items.Items[2].Name -eq 'Eigene Lasur' -and $imported.Name -eq 'Eigene-Pinselspitze' -and
                 $packWindow.FindName('PackProjectSave').IsEnabled -and $packWindow.FindName('PackSheetButton').IsEnabled) 'pack UI renames and reorders independently of source and exposes project and preview actions'
+            $choices = $packWindow.FindName('PackFormatButton').ContextMenu.Items
+            $previousFormat = $choices | Where-Object IsChecked
+            $ora = $choices[8]
+            $ora.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent))
+            Assert-Test ($packWindow.FindName('PackFormatLabel').Text -like 'OpenRaster*' -and
+                $packWindow.FindName('PackExportButton').IsEnabled) 'OpenRaster pack export is selectable'
+            $previousFormat.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.MenuItem]::ClickEvent))
         } finally { $packWindow.Close() }
         Write-Output 'OK: pack editor rename, ordering, project and preview actions.'
 
@@ -593,19 +600,39 @@ try {
 
     if ($BrushFile) {
         Send-Click $window.FindName('ClearLibraryButton')
-        $expected = [BrushViewer.BrushFiles]::Read($BrushFile).Brushes
+        $library = [BrushViewer.BrushFiles]::Read($BrushFile)
+        $expected = $library.Brushes
         Wait-UiTask ($bench.OpenAsync($BrushFile))
         Update-Layout
         $entries = @(Get-Entries)
-        Assert-Test ($entries.Count -eq $expected.Count -and $entries.Count -gt 0) 'file import displays all tips'
-        Assert-Test ($entries[0].Name -eq $expected[0].Name -and $name.Text -eq $entries[0].Name) 'imported tip names'
+        Assert-Test ($entries.Count -eq $expected.Count) 'file import displays all tips'
+        if ($entries.Count) {
+            Assert-Test ($entries[0].Name -eq $expected[0].Name -and $name.Text -eq $entries[0].Name) 'imported tip names'
+            Wait-Until { $null -ne $preview.Source } 'imported preview'
+        }
+        $quickLook = $library.GetType().GetField('PreviewPaths', $flags).GetValue($library)
+        if ($quickLook.Count) {
+            $noteIndex = @($quickLook.Keys)[0]
+            $state = @{ previewShown = $false }
+            $clock = [Diagnostics.Stopwatch]::StartNew()
+            $notesTimer = [Windows.Threading.DispatcherTimer]::new()
+            $notesTimer.Interval = [TimeSpan]::FromMilliseconds(40)
+            $notesTimer.Add_Tick({
+                $dialog = $window.OwnedWindows | Where-Object { $_.IsVisible -and $_.FindName('Notes') } | Select-Object -First 1
+                if (!$dialog) { return }
+                $dialog.FindName('Notes').SelectedIndex = $noteIndex
+                $state.previewShown = $null -ne $dialog.FindName('Preview').Source -and $dialog.FindName('PreviewArea').IsVisible
+                if ($state.previewShown -or $clock.Elapsed.TotalSeconds -gt 8) { $notesTimer.Stop(); $dialog.Close() }
+            })
+            try { $notesTimer.Start(); Send-Click $window.FindName('WarningsButton') } finally { $notesTimer.Stop() }
+            Assert-Test ($state.previewShown) 'QuickLook is displayed in import notes'
+        }
         if ([IO.Path]::GetExtension($BrushFile) -eq '.gih') {
             for ($i = 0; $i -lt $entries.Length; $i++) {
                 Assert-Test ($entries[$i].Name -eq $expected[$i].Name -and $entries[$i].ExportName -match '^\d{3,} - ') 'GIH frame sequence and export filename'
             }
         }
-        Wait-Until { $null -ne $preview.Source } 'imported preview'
-        if ($ScreenshotPath) {
+        if ($ScreenshotPath -and $entries.Count) {
             $window.FindName('TipMode').IsChecked = $true
             Wait-Until { $null -ne $preview.Source } 'imported tip preview'
             Update-Layout

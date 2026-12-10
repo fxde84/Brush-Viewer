@@ -110,6 +110,46 @@ try {
     }
     Write-Output 'OK: scaled ZIP, ABR and GIH packs with order, dimensions, metadata and mixed color support.'
 
+    $oraPath = Join-Path $directory 'Layers.ora'
+    $empty = New-Tip 'Leer' 4 1 @(0,0,0,0) $null
+    Save-Pack @($mask,$color,$empty) $oraPath 'Ora' 'Png' 0
+    $archiveBytes = [IO.File]::ReadAllBytes($oraPath)
+    Assert-Test ([BitConverter]::ToUInt16($archiveBytes,8) -eq 0) 'ORA mimetype uses the STORED method'
+    $file = [IO.File]::OpenRead($oraPath)
+    try {
+        $zip = [IO.Compression.ZipArchive]::new($file, 'Read', $true)
+        try {
+            Assert-Test ($zip.Entries[0].FullName -ceq 'mimetype') 'mimetype is the first entry'
+            $read = [IO.StreamReader]::new($zip.Entries[0].Open())
+            try { Assert-Test ($read.ReadToEnd() -ceq 'image/openraster') 'exact MIME type' } finally { $read.Dispose() }
+            $xml = [xml]::new()
+            $stream = $zip.GetEntry('stack.xml').Open()
+            try { $xml.Load($stream) } finally { $stream.Dispose() }
+            $layers = $xml.image.stack.layer
+            Assert-Test (($layers.name -join ',') -ceq 'Kante,Tinte,Leer' -and $xml.image.w -eq 4 -and $xml.image.h -eq 1) 'canvas and top-to-bottom order'
+            Assert-Test ($layers[0].x -eq 1 -and $layers[1].x -eq 2 -and $layers[1].y -eq 0) 'trim preserves centered placement'
+            $expectedWidths = @(3,1,1,4,4)
+            $paths = @($layers.src) + @('mergedimage.png','Thumbnails/thumbnail.png')
+            for ($i = 0; $i -lt $paths.Count; $i++) {
+                $stream = $zip.GetEntry($paths[$i]).Open()
+                $buffer = [IO.MemoryStream]::new()
+                try {
+                    $stream.CopyTo($buffer); $buffer.Position = 0
+                    $image = [Drawing.Bitmap]::new($buffer)
+                    try {
+                        Assert-Test ($image.Width -eq $expectedWidths[$i] -and $image.Height -eq 1) 'compact PNG dimensions'
+                        if ($i -eq 2) { Assert-Test ($image.GetPixel(0,0).A -eq 0) 'empty layer remains transparent' }
+                        if ($i -ge 3) {
+                            Assert-Test ($image.GetPixel(0,0).A -eq 0 -and $image.GetPixel(1,0).A -eq 100 -and
+                                $image.GetPixel(2,0).B -eq 55 -and $image.GetPixel(2,0).A -eq 255) 'source-over preview matches mask over color'
+                        }
+                    } finally { $image.Dispose() }
+                } finally { $buffer.Dispose(); $stream.Dispose() }
+            }
+        } finally { $zip.Dispose() }
+    } finally { $file.Dispose() }
+    Write-Output 'OK: OpenRaster layer order, cropped offsets, empty layers, transparency, merged image and thumbnail.'
+
     $before = [IO.File]::ReadAllBytes($gih)
     $cancel = [Threading.CancellationTokenSource]::new()
     try {
@@ -141,7 +181,7 @@ try {
     $packType.GetMethod('Rename', $instance).Invoke($pack, @($colorItem, 'Tinte – neu'))
     $packType.GetProperty('Name', $instance).SetValue($pack, 'Atelier-Test')
     $packType.GetProperty('Resolution', $instance).SetValue($pack, '2048')
-    $packType.GetProperty('FormatIndex', $instance).SetValue($pack, 7)
+    $packType.GetProperty('FormatIndex', $instance).SetValue($pack, 8)
     $project = $projectType.GetConstructor($instance, $null, [type[]]@($packType), $null).Invoke(@($pack))
     $projectPath = Join-Path $directory 'Atelier.fxbrushpack'
     $projectType.GetMethod('Save', $instance).Invoke($project, @($projectPath.PSObject.BaseObject, $false, [Threading.CancellationToken]::None, $null))
@@ -157,7 +197,7 @@ try {
         ($loadedTips[1].Alpha -join ',') -eq ($mask.Alpha -join ',') -and $loadedTips[1].Spacing -eq $mask.Spacing) 'project stores original color and mask pixels'
     Assert-Test ($packType.GetProperty('Name', $instance).GetValue($freshPack) -eq 'Atelier-Test' -and
         $packType.GetProperty('Resolution', $instance).GetValue($freshPack) -eq '2048' -and
-        $packType.GetProperty('FormatIndex', $instance).GetValue($freshPack) -eq 7 -and
+        $packType.GetProperty('FormatIndex', $instance).GetValue($freshPack) -eq 8 -and
         !$packType.GetProperty('IsDirty', $instance).GetValue($freshPack)) 'project restores export settings'
     Assert-Test ($add.Invoke($freshPack, (,$entries)) -eq 0 -and $color.Name -eq 'Tinte') 'reloaded tips deduplicate and rename leaves source alone'
     Write-Output 'OK: portable pack project restores embedded pixels, order, custom names and export settings.'

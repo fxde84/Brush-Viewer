@@ -14,24 +14,28 @@ namespace BrushViewer
         {
             using (var stream = File.OpenRead(path))
             {
-                var decoder = new PngBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnDemand);
-                var frame = decoder.Frames[0];
-                int width = frame.PixelWidth, height = frame.PixelHeight;
-                if (width < 1 || height < 1 || width > BrushScaling.MaxEdge || height > BrushScaling.MaxEdge ||
-                    (long)width * height > BrushScaling.MaxPixels)
-                    throw new InvalidDataException(AppText.Get("PngSizeLimit"));
-
-                BitmapSource image = frame.Format == PixelFormats.Bgra32 ? (BitmapSource)frame :
-                    new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0);
-                var data = new byte[width * height * 4];
-                image.CopyPixels(data, width * 4, 0);
                 var library = new BrushLibrary();
-                library.Brushes.Add(new BrushTip
-                {
-                    Name = Path.GetFileNameWithoutExtension(path), Width = width, Height = height, Bgra = data
-                });
+                library.Brushes.Add(ReadTip(stream, Path.GetFileNameWithoutExtension(path), BrushPack.MaxBytes));
                 return library;
             }
+        }
+
+        internal static BrushTip ReadTip(Stream stream, string name, long remainingBytes)
+        {
+            var decoder = new PngBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnDemand);
+            var frame = decoder.Frames[0];
+            int width = frame.PixelWidth, height = frame.PixelHeight;
+            if (width < 1 || height < 1 || width > BrushScaling.MaxEdge || height > BrushScaling.MaxEdge ||
+                (long)width * height > BrushScaling.MaxPixels)
+                throw new InvalidDataException(AppText.Get("PngSizeLimit"));
+
+            if ((long)width * height * 4 > remainingBytes)
+                throw new InvalidDataException(AppText.Get("LibraryCapacity"));
+            BitmapSource image = frame.Format == PixelFormats.Bgra32 ? (BitmapSource)frame :
+                new FormatConvertedBitmap(frame, PixelFormats.Bgra32, null, 0);
+            var data = new byte[width * height * 4];
+            image.CopyPixels(data, width * 4, 0);
+            return new BrushTip { Name = name, Width = width, Height = height, Bgra = data };
         }
 
         internal static BrushTip PreviewSource(BrushTip tip)
@@ -50,7 +54,8 @@ namespace BrushViewer
             int width = source.Width, height = source.Height;
             int channels = color ? 4 : 1;
             byte[] data = color ? source.Bgra : CreateMask(source.Bgra, mode);
-            var bounds = trim ? FindBounds(data, width, height, channels) : new Int32Rect(0, 0, width, height);
+            var bounds = trim ? FindBounds(data, width, height, channels) : Int32Rect.Empty;
+            if (bounds.IsEmpty) bounds = new Int32Rect(0, 0, width, height);
             if (bounds.Width != width || bounds.Height != height)
             {
                 var cropped = new byte[bounds.Width * bounds.Height * channels];
@@ -83,7 +88,7 @@ namespace BrushViewer
             return mask;
         }
 
-        private static Int32Rect FindBounds(byte[] data, int width, int height, int channels)
+        internal static Int32Rect FindBounds(byte[] data, int width, int height, int channels)
         {
             int left = width, top = height, right = -1, bottom = -1;
             for (int y = 0, offset = channels - 1; y < height; y++)
@@ -95,7 +100,7 @@ namespace BrushViewer
                     top = Math.Min(top, y);
                     bottom = y;
                 }
-            return right < 0 ? new Int32Rect(0, 0, width, height) :
+            return right < 0 ? Int32Rect.Empty :
                 new Int32Rect(left, top, right - left + 1, bottom - top + 1);
         }
     }

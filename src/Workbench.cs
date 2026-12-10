@@ -145,7 +145,7 @@ namespace BrushViewer
         private readonly List<string> sourcePaths = new List<string>();
         private List<BrushEntry> visible = new List<BrushEntry>();
         private List<GalleryRow> rows = new List<GalleryRow>();
-        private readonly List<string> warnings = new List<string>();
+        private readonly List<ImportNote> warnings = new List<ImportNote>();
         private bool busy, loadingControls, closed, exporting, closeAfterExport;
         private CancellationTokenSource batchCancel;
         public Window Window { get; private set; }
@@ -339,9 +339,22 @@ namespace BrushViewer
         private sealed class ImportBatch
         {
             public readonly List<LoadedLibrary> Libraries = new List<LoadedLibrary>();
-            public readonly List<string> Warnings = new List<string>();
+            public readonly List<ImportNote> Warnings = new List<ImportNote>();
             public BrushTip PngSample;
             public int PngCount;
+        }
+
+        private sealed class ImportNote
+        {
+            public string Message { get; private set; }
+            internal readonly string Path, Preview;
+
+            internal ImportNote(string path, string message, string preview = null)
+            {
+                Path = path;
+                Preview = preview;
+                Message = System.IO.Path.GetFileName(path) + " · " + message;
+            }
         }
 
         private static ImportBatch ReadFiles(string[] paths, HashSet<string> existingPaths, int totalTips, long totalBytes)
@@ -350,7 +363,6 @@ namespace BrushViewer
             foreach (string path in paths.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase))
             {
                 if (existingPaths.Contains(path) && !IsPngPath(path)) continue;
-                string label = Path.GetFileName(path);
                 try
                 {
                     var library = BrushFiles.Read(path);
@@ -366,11 +378,16 @@ namespace BrushViewer
                     batch.Libraries.Add(loaded);
                     totalBytes += bytes;
                     totalTips += library.Brushes.Count;
-                    batch.Warnings.AddRange(library.Warnings.Select(warning => label + " · " + warning));
+                    for (int i = 0; i < library.Warnings.Count; i++)
+                    {
+                        string previewPath;
+                        library.PreviewPaths.TryGetValue(i, out previewPath);
+                        batch.Warnings.Add(new ImportNote(path, library.Warnings[i], previewPath));
+                    }
                 }
                 catch (Exception ex)
                 {
-                    batch.Warnings.Add(label + " · " + ex.Message);
+                    batch.Warnings.Add(new ImportNote(path, ex.Message));
                 }
             }
             return batch;
@@ -408,7 +425,7 @@ namespace BrushViewer
                 }
                 if (batch.Libraries.Count == 0)
                 {
-                    if (batch.Warnings.Count > 0) throw new InvalidDataException(String.Join(Environment.NewLine, batch.Warnings.Take(15)));
+                    if (batch.Warnings.Count > 0) throw new InvalidDataException(String.Join(Environment.NewLine, batch.Warnings.Take(15).Select(note => note.Message)));
                     Status(AppText.Get("FilesAlreadyLoaded"));
                     return;
                 }
@@ -666,7 +683,8 @@ namespace BrushViewer
             var dialog = new OpenFileDialog
             {
                 Title = AppText.Get("OpenOneOrMore"), CheckFileExists = true, Multiselect = true, DefaultExt = ".abr",
-                Filter = AppText.Get("BrushesAndPng") + "|*.abr;*.gbr;*.gih;*.png|" + AppText.Get("PhotoshopBrushes") + " (*.abr)|*.abr|" +
+                Filter = AppText.Get("BrushesAndPng") + "|*.abr;*.gbr;*.gih;*.png;*.brush;*.brushset|" + AppText.Get("PhotoshopBrushes") + " (*.abr)|*.abr|" +
+                    "Procreate (*.brush;*.brushset)|*.brush;*.brushset|" +
                     AppText.Get("GimpBrushes") + " (*.gbr;*.gih)|*.gbr;*.gih|" + AppText.Get("PngImages") + " (*.png)|*.png|" + AppText.Get("AllFiles") + " (*.*)|*.*"
             };
             if (dialog.ShowDialog(Window) == true) await OpenFilesAsync(dialog.FileNames);
@@ -932,7 +950,51 @@ namespace BrushViewer
 
         private void ShowWarnings()
         {
-            MessageBox.Show(Window, String.Join(Environment.NewLine, warnings), AppText.Get("ImportNotes"), MessageBoxButton.OK, MessageBoxImage.Information);
+            Window dialog;
+            using (var stream = typeof(Workbench).Assembly.GetManifestResourceStream("BrushViewer.ImportNotes.xaml"))
+                dialog = (Window)XamlReader.Load(stream);
+            dialog.Owner = Window;
+            dialog.Icon = Window.Icon;
+            dialog.Language = Window.Language;
+            dialog.Resources.MergedDictionaries.Add(Window.Resources);
+            dialog.SourceInitialized += delegate { AtelierTheme.UpdateNativeTitleBar(dialog); };
+            var list = (ListBox)dialog.FindName("Notes");
+            var area = (FrameworkElement)dialog.FindName("PreviewArea");
+            var frame = (FrameworkElement)dialog.FindName("PreviewFrame");
+            var caption = (TextBlock)dialog.FindName("PreviewCaption");
+            var image = (Image)dialog.FindName("Preview");
+            var reader = new SemaphoreSlim(1);
+            bool finished = false;
+            dialog.Closed += delegate { finished = true; };
+            list.ItemsSource = warnings;
+            list.SelectionChanged += async delegate
+            {
+                var note = list.SelectedItem as ImportNote;
+                image.Source = null;
+                area.Visibility = Visibility.Collapsed;
+                if (note == null || note.Preview == null) return;
+                await reader.WaitAsync();
+                try
+                {
+                    if (finished || list.SelectedItem != note) return;
+                    var thumbnail = await Task.Run(() => ProcreateReader.ReadPreview(note.Path, note.Preview));
+                    if (finished || list.SelectedItem != note) return;
+                    image.Source = thumbnail;
+                    caption.Text = AppText.Get("ProcreatePreview");
+                    frame.Visibility = Visibility.Visible;
+                    area.Visibility = Visibility.Visible;
+                }
+                catch (Exception ex)
+                {
+                    if (finished || list.SelectedItem != note) return;
+                    caption.Text = AppText.Get("PreviewError", ex.Message);
+                    frame.Visibility = Visibility.Collapsed;
+                    area.Visibility = Visibility.Visible;
+                }
+                finally { reader.Release(); }
+            };
+            list.SelectedIndex = 0;
+            dialog.ShowDialog();
         }
 
         private static string[] DroppedFiles(DragEventArgs e)

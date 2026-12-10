@@ -1,12 +1,14 @@
 # FX Brush Viewer
 
-Öffne Photoshop- und GIMP-Pinseldateien unter Windows, prüfe ihre Spitzen und exportiere sie in der gewünschten Größe. Aus mehreren Sammlungen kannst du dir ein eigenes Brush Pack zusammenstellen.
+Öffne Photoshop-, GIMP- und Procreate-Pinseldateien unter Windows, prüfe ihre Spitzen und exportiere sie in der gewünschten Größe. Aus mehreren Sammlungen kannst du dir ein eigenes Brush Pack zusammenstellen.
 
 ## Download
 
 **[FX Brush Viewer für Windows herunterladen](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases)
 
 Die portable EXE läuft lokal unter Windows 10 und 11 mit .NET Framework 4.8. Lade sie herunter und starte sie per Doppelklick.
+
+Der lokale Entwicklungsstand 0.5.0-dev ergänzt Procreate-Import und OpenRaster-Export. Der Download oben führt zum veröffentlichten Release.
 
 ## Atelier-Oberfläche
 
@@ -24,12 +26,14 @@ Beide Ansichten zeigen die Galerie mit einer geöffneten ABR-Datei.
 
 ![Startansicht von FX Brush Viewer mit einer Dropzone für ABR-, GBR- und GIH-Dateien](docs/screenshots/dropzone.png)
 
-1. Ziehe eine oder mehrere `.abr`-, `.gbr`-, `.gih`- oder `.png`-Dateien ins Fenster oder markiere sie im Dialog **Pinsel öffnen** mit Strg oder Umschalt. Jeder weitere Import ergänzt die Bibliothek. Mit **Alle Quellen** lässt sich eine einzelne Datei in der gemeinsamen Galerie anzeigen.
+1. Ziehe eine oder mehrere Dateien ins Fenster oder markiere sie im Dialog **Pinsel öffnen** mit Strg oder Umschalt. Unterstützt werden `.abr`, `.gbr`, `.gih`, `.png`, `.brush` und `.brushset`. Jeder weitere Import ergänzt die Bibliothek. Mit **Alle Quellen** lässt sich eine einzelne Datei in der gemeinsamen Galerie anzeigen.
 2. Wähle eine Spitze in der Galerie. **Strich** zeigt eine Vorschau aus wiederholten Abdrücken. Per Doppelklick auf eine Kachel öffnest du die Detailansicht mit Zoom.
 3. Wähle im Bereich **Export** den Umfang und das Dateiformat. Du kannst die aktuelle Spitze, markierte Spitzen, Suchtreffer oder die gesamte Sammlung speichern.
 4. Wähle unter **Auflösung** eine Vorgabe oder gib die gewünschte Länge der längsten Kante in Pixeln ein. Die App berechnet die andere Seite proportional und berücksichtigt die Transparenz an den Kanten. Für die Originalgröße bleibt das Feld leer.
 
 Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als Deckkraftmaske verwenden oder eine Helligkeitsmaske aus den dunklen Bildbereichen erstellen. Die Vorschau zeigt die gewählte Variante. Leere Ränder lassen sich zuschneiden.
+
+Bei Procreate erscheinen eingebettete **Form**, **Körnung** und Bilder einer **zweiten Spitze** einzeln mit dem Pinselnamen in der Galerie. Wähle **PNG** und **Originalgröße**, um das jeweilige Ressourcenbild zu exportieren. Bei einem Verweis auf die interne Procreate-Bibliothek findest du den Ressourcennamen unter **Importhinweise ansehen**. Dort erscheint beim Auswählen des Hinweises die verfügbare Pinselvorschau. Der Import übernimmt die Bildressourcen. Strichdynamik und weitere Einstellungen der Procreate-Pinsel-Engine sind vom Import ausgenommen.
 
 Die Galerie lässt sich nach Namen oder Bildgröße sortieren. Markierungen bleiben beim Suchen, Filtern und Sortieren erhalten. **Bibliothek leeren** führt zurück zur Dropzone und behält die Spitzen in **Eigenes Pack**. Oben wechselst du zwischen hellem und dunklem Atelier sowie über **DE / EN** zwischen Deutsch und Englisch. Die App merkt sich beide Einstellungen.
 
@@ -55,6 +59,9 @@ Die Galerie lässt sich nach Namen oder Bildgröße sortieren. Markierungen blei
 | ZIP | Einzeldateien als PNG, WebP, TIFF, JPEG, BMP oder GBR |
 | ABR v2 | Legacy-Pinseldatei für Rastermasken mit Spitzenabstand |
 | GIH | GIMP-Pinselgruppe für Masken und Farbspitzen, die beim Zeichnen nacheinander verwendet werden |
+| OpenRaster (.ora) | Editierbares Bild mit einer benannten Ebene je Spitze, z. B. für PhotoCraft. Die erste Pack-Spitze liegt oben. |
+
+Für eine Ebenendatei wähle in **Eigenes Pack** unter **Pack-Format** den Eintrag **OpenRaster (.ora)** und anschließend **Pack exportieren**. Die Spitzen liegen zentriert auf einer transparenten Arbeitsfläche. Deren Breite und Höhe richten sich nach den größten Spitzenmaßen bei der gewählten Auflösung. Der Export schneidet transparente Ebenenränder ab und speichert die Position jeder Ebene. In PhotoCraft kannst du die Ebenen einzeln auswählen, ausblenden und verschieben.
 
 ## Tastenkürzel
 
@@ -89,13 +96,14 @@ Die Tests decken Import, Bildexport, Skalierung, Dropzone und Pack-Export ab. De
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Abr.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Gimp.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Procreate.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImageExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Workbench.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-BrushPack.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-WebP.ps1
 ```
 
-Zur Vorbereitung eines möglichen Procreate-Imports wurden zwei Einzelpinsel und ein Set untersucht. [Ergebnisse der Formatprüfung](docs/procreate-formatpruefung.md)
+Die Procreate-Formatprüfung beschreibt die zwei Einzelpinsel und das Set, mit denen der Import erprobt wurde. [Ergebnisse der Formatprüfung](docs/procreate-formatpruefung.md)
 
 ## Lizenz
 
