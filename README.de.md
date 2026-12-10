@@ -12,7 +12,7 @@ Die portable EXE läuft lokal unter Windows 10 und 11 mit .NET Framework 4.8. La
 
 Zum Ausprobieren ziehst du eine Pinseldatei ins Fenster, wählst eine Spitze und unter **Export** das Format **PNG**. Mit **Zum Pack hinzufügen** sammelst du Spitzen aus mehreren Dateien.
 
-Procreate-Import und OpenRaster-Export sind seit v0.5.0 verfügbar. Builds aus `main` nach v0.5.0 prüfen beim Start außerdem im Hintergrund, ob eine neuere stabile Version auf GitHub verfügbar ist. **Download öffnen** führt zur Seite dieser Version. Dort kannst du die neue EXE selbst herunterladen. **Später** blendet den Hinweis bis zum nächsten App-Start aus.
+Procreate-Import und OpenRaster-Export sind seit v0.5.0 verfügbar. Seit v0.5.1 prüft die App beim Start im Hintergrund, ob eine neuere stabile Version auf GitHub verfügbar ist. **Download öffnen** führt zur Seite dieser Version. Dort kannst du die neue EXE selbst herunterladen. **Später** blendet den Hinweis bis zum nächsten App-Start aus.
 
 ## Atelier-Oberfläche
 

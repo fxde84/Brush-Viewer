@@ -12,7 +12,7 @@ The portable app runs on Windows 10 and 11 with .NET Framework 4.8. Double-click
 
 To try it, drop a brush file into the window, select a tip and choose **PNG** under **Export**. To collect tips from several files, choose **Add to pack**.
 
-Version 0.5.0 introduced Procreate import and OpenRaster export. Builds from `main` after v0.5.0 also check GitHub for a newer stable release at startup. **Open download** opens the release page, where you can download the new EXE yourself. **Later** hides the notice until the next start.
+Version 0.5.0 introduced Procreate import and OpenRaster export. Starting with v0.5.1, the app checks GitHub for a newer stable release in the background at startup. **Open download** opens the release page, where you can download the new EXE yourself. **Later** hides the notice until the next start.
 
 <a id="atelier-oberfläche"></a>
 
