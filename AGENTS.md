@@ -13,7 +13,8 @@ Diese Regeln gelten für alle Änderungen am Projekt, auch für Dokumentation un
 
 ## Auf einem Arbeitszweig entwickeln
 
-- Prüfe vor Änderungen und erneut vor dem Merge den lokalen Status, die belegten Arbeitskopien und Zweige. Hole den aktuellen Stand von GitHub. Beginne neue Aufgaben auf einem eigenen, aussagekräftig benannten Arbeitszweig vom aktuellen Hauptzweig, zum Beispiel `codex/bildvorschau`.
+- Prüfe vor Änderungen und erneut vor dem Merge den lokalen Status, die belegten Arbeitskopien und Zweige. Hole den aktuellen Stand von GitHub. Beginne neue Aufgaben auf einem eigenen, aussagekräftig benannten Arbeitszweig vom aktuellen Hauptzweig.
+- Benenne neue Arbeitszweige nach ihrem Zweck. Verwende `funktion/<thema>` für Funktionen, `fix/<thema>` für Korrekturen und `doku/<thema>` für Dokumentation. Wähle kurze Themen in Kleinbuchstaben mit Bindestrichen. Halte die auf GitHub sichtbaren Namen und Pfade frei von Assistentennamen. Das gilt auch für PR-Titel, neue Datei- und Ordnerpfade sowie die Namen von Build-Artefakten.
 - Verwende bei parallelen Chats pro Aufgabe einen eigenen Zweig, eine eigene Arbeitskopie (Git-Worktree) und bei kompilierten Projekten einen getrennten Build-Ordner. Führe Beiträge anderer Chats über Git zusammen. Erhalte fremde lokale Änderungen.
 - Fasse zusammengehörige Änderungen in nachvollziehbaren Commits zusammen. Versioniere Quellcode, Dokumentation und reproduzierbare Testdaten. Schließe Zugangsdaten, private Nutzerdaten und generierte Build-Ausgaben über die `.gitignore` aus.
 - Führe die lokalen Kurztests und die zur Änderung passenden Integrationstests aus. Pushe den fertigen Stand auf den zugehörigen Arbeitszweig auf GitHub. Fehlt der Schreibzugriff, sichere die Arbeit in lokalen Commits und nenne den ausstehenden Push.

@@ -13,7 +13,8 @@ These rules apply to all project changes, including documentation and tests. Her
 
 ## Develop on a working branch
 
-- Before making changes and again before merging, check local status, occupied worktrees and branches. Fetch the latest changes from GitHub. Start each new task on a descriptive working branch from the current default branch, for example `codex/bildvorschau`.
+- Before making changes and again before merging, check local status, occupied worktrees and branches. Fetch the latest changes from GitHub. Start each new task on a descriptive working branch from the current default branch.
+- Name working branches by purpose. Use `funktion/<thema>` for features, `fix/<thema>` for fixes and `doku/<thema>` for documentation. Choose a short, lowercase topic and separate words with hyphens. Keep assistant names out of public GitHub names and paths, including PR titles, new file and directory paths, and build artifact names.
 - For concurrent chats, use a separate branch and Git worktree for each task. For compiled projects, use a separate build directory as well. Integrate contributions from other chats through Git and preserve other people’s local changes.
 - Group related changes in clear commits. Track source code, documentation and reproducible test data. Exclude credentials, private user data and generated build output through `.gitignore`.
 - Run the local smoke tests and the integration tests relevant to the change. Push the completed work to its branch on GitHub. If write access is unavailable, save the work in local commits and report the pending push.
