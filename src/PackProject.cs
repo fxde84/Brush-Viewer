@@ -137,7 +137,7 @@ namespace BrushViewer
                 if (manifest.Tips == null || manifest.Tips.Length > BrushPack.MaxTips ||
                     manifest.Tips.Length != byPath.Count - 1 || manifest.Name == null || manifest.Name.Length > 100 ||
                     manifest.Resolution == null || manifest.Resolution.Length > 12 ||
-                    manifest.FormatIndex < 0 || manifest.FormatIndex >= 8)
+                    manifest.FormatIndex < 0 || manifest.FormatIndex >= 9)
                     throw new InvalidDataException(AppText.Get("ProjectSettingsInvalid"));
 
                 var items = new PackItem[manifest.Tips.Length];

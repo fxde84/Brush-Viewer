@@ -12,6 +12,8 @@ namespace BrushViewer
                 { ".abr", AbrReader.Read },
                 { ".gbr", GimpBrushes.ReadGbr },
                 { ".gih", GimpBrushes.ReadGih },
+                { ".brush", ProcreateReader.Read },
+                { ".brushset", ProcreateReader.Read },
                 { ".png", BrushPng.Read }
             };
 

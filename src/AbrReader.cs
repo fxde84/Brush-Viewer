@@ -23,6 +23,8 @@ namespace BrushViewer
     {
         public List<BrushTip> Brushes { get; private set; }
         public List<string> Warnings { get; private set; }
+        // Optional QuickLook image in the source archive, indexed by import note.
+        internal readonly Dictionary<int, string> PreviewPaths = new Dictionary<int, string>();
 
         public BrushLibrary()
         {

@@ -38,7 +38,8 @@ namespace BrushViewer
             Zip("BMP", BrushImageFormat.Bmp, AppText.Get("PackImagesWhite")),
             Zip("GBR", BrushImageFormat.Gbr, AppText.Get("PackGimpBrushes")),
             new FormatChoice(AppText.Get("AbrPackLabel"), ".abr", AppText.Get("AbrPackNote"), PackFormat.Abr, BrushImageFormat.Png),
-            new FormatChoice(AppText.Get("GihPackLabel"), ".gih", AppText.Get("GihPackNote"), PackFormat.Gih, BrushImageFormat.Gbr)
+            new FormatChoice(AppText.Get("GihPackLabel"), ".gih", AppText.Get("GihPackNote"), PackFormat.Gih, BrushImageFormat.Gbr),
+            new FormatChoice("OpenRaster (.ora)", ".ora", AppText.Get("OraPackNote"), PackFormat.Ora, BrushImageFormat.Png)
         };
 
         private static FormatChoice Zip(string name, BrushImageFormat format, string note)

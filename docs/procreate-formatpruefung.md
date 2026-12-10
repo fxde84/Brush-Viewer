@@ -16,4 +16,8 @@ Die Testdateien stammen von [vtf6259](https://github.com/vtf6259/procreate-brush
 2. Pro Pinsel `Shape.png`, `Grain.png` und die Referenzen `bundledShapePath` und `bundledGrainPath` im Wurzelobjekt von `Brush.archive` prüfen. Beim Doppelpinsel enthält `Sub01/Shape.png` die zweite Form.
 3. Die acht eingebetteten Formen und drei Körnungen mit Pillow und dem Windows-WPF-Bilddecoder öffnen und die Prüfsummen der dekodierten Pixel vergleichen. Alle elf Vergleiche stimmten überein. Die separat gespeicherten Bilder unter `QuickLook/Thumbnail.png` zeigen die Vorschauen der Pinsel.
 
-Für eine erste Importfunktion bieten sich die eingebetteten Formen und Körnungen an. Bei einer Bibliotheksreferenz könnte der Viewer den Ressourcennamen und die vorhandene Vorschau anzeigen. Der Test deckt die genannten Dateien ab.
+## Prüfung mit FX Brush Viewer 0.5.0-dev
+
+Der Viewer öffnete alle drei Dateien. Der anschließende PNG-Export in Originalgröße ergab bei allen acht Formen und drei Körnungen dieselben dekodierten RGBA-Pixel wie bei den eingebetteten Bildern. Bei `Canvas.brush` blieben die Bibliotheksbilder als Verweise mit Ressourcennamen und QuickLook-Vorschau in den Importhinweisen sichtbar.
+
+PhotoCraft 0.24.4 öffnete den OpenRaster-Export dieser elf Ressourcen mit elf benannten Pixelebenen auf einer Arbeitsfläche von 2048 × 2048 Pixeln. Über die PhotoCraft-CLI wurde die oberste Ebene um fünf Pixel nach rechts und sieben nach unten verschoben. Nach dem Speichern und erneuten Öffnen der Arbeitsdatei stimmten Namen, Reihenfolge und die Positionen aller zehn weiteren Ebenen mit dem Import überein.

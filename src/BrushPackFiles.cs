@@ -7,7 +7,7 @@ using System.Threading;
 
 namespace BrushViewer
 {
-    internal enum PackFormat { Zip, Abr, Gih }
+    internal enum PackFormat { Zip, Abr, Gih, Ora }
 
     internal static class BrushPackFiles
     {
@@ -21,6 +21,8 @@ namespace BrushViewer
             {
                 if (format == PackFormat.Zip)
                     WriteZip(output, tips, imageFormat, edge, cancellation, progress);
+                else if (format == PackFormat.Ora)
+                    OpenRaster.Write(output, name, tips, edge, cellWidth, cellHeight, cancellation, progress);
                 else
                     WriteBrushFile(output, tips, name, format, edge, cellWidth, cellHeight, cancellation, progress);
                 cancellation.ThrowIfCancellationRequested();

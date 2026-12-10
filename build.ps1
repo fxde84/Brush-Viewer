@@ -26,6 +26,7 @@ try {
         '/resource:src\MainWindow.xaml,BrushViewer.MainWindow.xaml',
         '/resource:src\PackWindow.xaml,BrushViewer.PackWindow.xaml',
         '/resource:src\PngImportWindow.xaml,BrushViewer.PngImportWindow.xaml',
+        '/resource:src\ImportNotes.xaml,BrushViewer.ImportNotes.xaml',
         '/reference:System.Xaml.dll', '/reference:System.Windows.Forms.dll',
         '/reference:System.Drawing.dll', '/reference:System.IO.Compression.dll', '/reference:System.Runtime.Serialization.dll',
         "/reference:$frameworkRoot\WPF\WindowsBase.dll",
