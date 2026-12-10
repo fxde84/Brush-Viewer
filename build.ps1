@@ -28,7 +28,7 @@ try {
         '/resource:src\PngImportWindow.xaml,BrushViewer.PngImportWindow.xaml',
         '/resource:src\ImportNotes.xaml,BrushViewer.ImportNotes.xaml',
         '/reference:System.Xaml.dll', '/reference:System.Windows.Forms.dll',
-        '/reference:System.Drawing.dll', '/reference:System.IO.Compression.dll', '/reference:System.Runtime.Serialization.dll',
+        '/reference:System.Net.Http.dll', '/reference:System.Drawing.dll', '/reference:System.IO.Compression.dll', '/reference:System.Runtime.Serialization.dll',
         "/reference:$frameworkRoot\WPF\WindowsBase.dll",
         "/reference:$frameworkRoot\WPF\PresentationFramework.dll",
         "/reference:$frameworkRoot\WPF\PresentationCore.dll"
