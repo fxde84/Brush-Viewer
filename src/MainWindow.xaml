@@ -189,7 +189,7 @@
   </Window.Resources>
 
   <Grid x:Name="Root" Background="{DynamicResource Canvas}">
-    <Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition Height="*"/><RowDefinition Height="32"/></Grid.RowDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="32"/></Grid.RowDefinitions>
     <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Background="{DynamicResource WindowBar}">
       <Grid Margin="21,0,6,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -219,7 +219,18 @@
       </Grid>
     </Border>
 
-    <Grid Grid.Row="1" x:Name="LibraryWorkspace" Visibility="Collapsed">
+    <Border Grid.Row="1" x:Name="UpdateBanner" Visibility="Collapsed" Background="{DynamicResource Selected}"
+            BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="22,8">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
+          <Button x:Name="OpenUpdateButton" Content="{DynamicResource UpdateDownload}" Style="{StaticResource Primary}" Margin="0,0,8,0"/>
+          <Button x:Name="LaterUpdateButton" Content="{DynamicResource UpdateLater}" Style="{StaticResource BaseButton}"/>
+        </StackPanel>
+        <TextBlock x:Name="UpdateVersion" VerticalAlignment="Center" TextWrapping="Wrap" FontWeight="SemiBold"/>
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Row="2" x:Name="LibraryWorkspace" Visibility="Collapsed">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="360" x:Name="InspectorColumn"/></Grid.ColumnDefinitions>
       <Grid Margin="22,23,10,0">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
@@ -356,7 +367,7 @@
         </ScrollViewer>
       </Border>
     </Grid>
-    <Grid Grid.Row="1" x:Name="DropZone" Margin="22,22,22,22">
+    <Grid Grid.Row="2" x:Name="DropZone" Margin="22,22,22,22">
       <Rectangle RadiusX="12" RadiusY="12" Fill="{DynamicResource Card}" Stroke="{DynamicResource MarkLine}" StrokeThickness="1" StrokeDashArray="5,5"/>
       <Rectangle x:Name="DropHighlight" RadiusX="12" RadiusY="12" Fill="{DynamicResource Selected}" Stroke="{DynamicResource Accent}" StrokeThickness="2"
                  Visibility="Collapsed" IsHitTestVisible="False"/>
@@ -369,7 +380,7 @@
         <Button x:Name="DropOpenButton" Content="{DynamicResource SelectFiles}" Style="{StaticResource Primary}" HorizontalAlignment="Center" Padding="16,7"/>
       </StackPanel>
     </Grid>
-    <Border Grid.Row="2" Background="{DynamicResource WindowBar}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="20,0">
+    <Border Grid.Row="3" Background="{DynamicResource WindowBar}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="20,0">
       <DockPanel>
         <TextBlock x:Name="PositionText" DockPanel.Dock="Right" Style="{StaticResource Meta}" VerticalAlignment="Center" Margin="10,0,0,0"/>
         <Button x:Name="CancelButton" DockPanel.Dock="Right" Visibility="Collapsed" Style="{StaticResource Ghost}" Content="{DynamicResource Cancel}"/>

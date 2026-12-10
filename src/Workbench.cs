@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -148,12 +149,20 @@ namespace BrushViewer
         private readonly List<ImportNote> warnings = new List<ImportNote>();
         private bool busy, loadingControls, closed, exporting, closeAfterExport;
         private CancellationTokenSource batchCancel;
+        private readonly ReleaseUpdateChecker updateChecker;
+        private readonly Action<Uri> openRelease;
+        private CancellationTokenSource updateCheckCancel;
+        private ReleaseUpdate availableUpdate;
         public Window Window { get; private set; }
 
-        public Workbench() : this(AtelierTheme.PreferencePath) { }
+        public Workbench() : this(AtelierTheme.PreferencePath, new ReleaseUpdateChecker(), OpenReleasePage) { }
 
-        internal Workbench(string appearancePath)
+        internal Workbench(string appearancePath) : this(appearancePath, null, null) { }
+
+        internal Workbench(string appearancePath, ReleaseUpdateChecker updateChecker, Action<Uri> openRelease)
         {
+            this.updateChecker = updateChecker;
+            this.openRelease = openRelease;
             languagePath = Path.Combine(Path.GetDirectoryName(appearancePath), "language.txt");
             string language = AppPreferences.Read(languagePath);
             AppText.English = language == "en" || (language != "de" && CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "de");
@@ -249,7 +258,20 @@ namespace BrushViewer
                 if (batchCancel != null) batchCancel.Cancel();
                 Status(AppText.Get("CloseAfterSave"));
             };
-            Window.Closed += delegate { closed = true; ++previewRevision; if (batchCancel != null) batchCancel.Cancel(); };
+            Window.Closed += delegate
+            {
+                closed = true;
+                ++previewRevision;
+                if (batchCancel != null) batchCancel.Cancel();
+                if (updateCheckCancel != null) updateCheckCancel.Cancel();
+            };
+            Get<Button>("OpenUpdateButton").Click += delegate { OpenUpdateRelease(); };
+            Get<Button>("LaterUpdateButton").Click += delegate
+            {
+                availableUpdate = null;
+                Get<Border>("UpdateBanner").Visibility = Visibility.Collapsed;
+            };
+            if (updateChecker != null) Window.Loaded += CheckForUpdateOnLoad;
             Window.PreviewKeyDown += OnKeyDown;
             Window.PreviewDragEnter += OnDragOver;
             Window.PreviewDragOver += OnDragOver;
@@ -261,6 +283,54 @@ namespace BrushViewer
                 Get<ColumnDefinition>("InspectorColumn").Width = new GridLength(width >= 1080 ? 360 : width >= 940 ? 330 : 294);
             };
             UpdateExportControls();
+        }
+
+        private async void CheckForUpdateOnLoad(object sender, RoutedEventArgs e)
+        {
+            Window.Loaded -= CheckForUpdateOnLoad;
+            using (var cancellation = new CancellationTokenSource())
+            {
+                updateCheckCancel = cancellation;
+                try
+                {
+                    availableUpdate = await Task.Run(() => updateChecker.FindUpdateAsync(cancellation.Token));
+                    if (closed || availableUpdate == null) return;
+                    UpdateVersionLabel();
+                    Get<Border>("UpdateBanner").Visibility = Visibility.Visible;
+                }
+                finally
+                {
+                    updateCheckCancel = null;
+                }
+            }
+        }
+
+        private void UpdateVersionLabel()
+        {
+            if (availableUpdate != null)
+                Get<TextBlock>("UpdateVersion").Text = AppText.Get("UpdateAvailable", availableUpdate.VersionLabel);
+        }
+
+        private void OpenUpdateRelease()
+        {
+            if (availableUpdate == null) return;
+            try
+            {
+                openRelease(availableUpdate.Page);
+            }
+            catch (Win32Exception)
+            {
+                Status(AppText.Get("UpdateBrowserFailed"));
+            }
+            catch (InvalidOperationException)
+            {
+                Status(AppText.Get("UpdateBrowserFailed"));
+            }
+        }
+
+        private static void OpenReleasePage(Uri page)
+        {
+            using (Process.Start(new ProcessStartInfo(page.AbsoluteUri) { UseShellExecute = true })) { }
         }
 
         private T Get<T>(string name) where T : class { return (T)Window.FindName(name); }
@@ -293,6 +363,7 @@ namespace BrushViewer
             if (changed)
             {
                 ApplyLanguageResources();
+                UpdateVersionLabel();
                 for (int i = 0; i < sortItems.Length; i++) sortItems[i].Header = AppText.Get(sortKeys[i]);
                 Get<TextBlock>("SortLabel").Text = AppText.Get(sortKeys[sortIndex]);
                 Get<TextBlock>("DropTitle").Text = AppText.Get("DropFiles");

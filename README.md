@@ -8,6 +8,8 @@
 
 Die portable EXE läuft lokal unter Windows 10 und 11 mit .NET Framework 4.8. Lade sie herunter und starte sie per Doppelklick.
 
+Beim Start prüft die App im Hintergrund, ob eine neuere stabile Version auf GitHub verfügbar ist. **Download öffnen** führt zur Seite dieser Version. Dort kannst du die neue EXE selbst herunterladen. **Später** blendet den Hinweis bis zum nächsten App-Start aus.
+
 Der lokale Entwicklungsstand 0.5.0-dev ergänzt Procreate-Import und OpenRaster-Export. Der Download oben führt zum veröffentlichten Release.
 
 ## Atelier-Oberfläche
@@ -91,7 +93,7 @@ Führe den Build im Projektordner mit Windows PowerShell aus. Er verwendet den C
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-Die Tests decken Import, Bildexport, Skalierung, Dropzone und Pack-Export ab. Der WebP-Test verwendet FFmpeg als unabhängigen Decoder.
+Die Tests decken Import, Bildexport, Skalierung, Dropzone, Update-Prüfung und Pack-Export ab. Der WebP-Test verwendet FFmpeg als unabhängigen Decoder.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Abr.ps1
@@ -99,6 +101,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Gimp.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Procreate.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImageExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Workbench.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Update.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-BrushPack.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-WebP.ps1
 ```
