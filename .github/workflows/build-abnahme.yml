@@ -1,0 +1,59 @@
+name: Build und Abnahme
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-2025
+    steps:
+      - name: Quellcode auschecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Windows-EXE bauen
+        shell: powershell
+        run: .\build.ps1
+
+      - name: FFmpeg für den WebP-Test bereitstellen
+        shell: powershell
+        run: |
+          if (-not (Get-Command ffmpeg.exe -CommandType Application -ErrorAction SilentlyContinue)) {
+              choco install ffmpeg --yes --no-progress
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          Get-Command ffmpeg.exe -CommandType Application -ErrorAction Stop | Select-Object Name, Source
+
+      - name: Windows-Tests ausführen
+        shell: powershell
+        run: |
+          $testScripts = @(Get-ChildItem -LiteralPath 'tests' -Filter 'Test-*.ps1' -File | Sort-Object Name)
+          if ($testScripts.Count -eq 0) { throw 'Keine Tests gefunden.' }
+          foreach ($testScript in $testScripts) {
+              Write-Host "Prüfe $($testScript.Name)"
+              powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File $testScript.FullName
+              if ($LASTEXITCODE -ne 0) { throw "Test fehlgeschlagen: $($testScript.Name)" }
+          }
+
+      - name: Windows-Artefakt vorbereiten
+        shell: powershell
+        run: |
+          $artifact = Join-Path $env:RUNNER_TEMP 'fx-brush-viewer-release'
+          [void][IO.Directory]::CreateDirectory($artifact)
+          $exe = Join-Path $artifact 'FX-Brush-Viewer.exe'
+          Copy-Item -LiteralPath 'dist/FX Brush Viewer.exe' -Destination $exe
+          Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $artifact 'LICENSE.txt')
+          $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  FX-Brush-Viewer.exe" | Set-Content -LiteralPath (Join-Path $artifact 'SHA256SUMS.txt') -Encoding ascii
+
+      - name: Geprüfte Windows-EXE hochladen
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: FX-Brush-Viewer-Windows-${{ github.sha }}
+          path: ${{ runner.temp }}/fx-brush-viewer-release/
+          if-no-files-found: error
