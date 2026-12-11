@@ -19,7 +19,7 @@ namespace BrushViewer
         public BrushTip() { Spacing = 25; }
     }
 
-    public sealed class BrushLibrary
+    public class BrushLibrary
     {
         public List<BrushTip> Brushes { get; private set; }
         public List<string> Warnings { get; private set; }

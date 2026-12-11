@@ -23,3 +23,11 @@ The individual brush files come from vtf6259 and aptcraft. The set comes from Ca
 The viewer opened all three files. The eight shapes and three grains exported to PNG at original size had exactly the same decoded RGBA pixels as the embedded images. For `Canvas.brush`, the import notes displayed the names of the referenced library images and the QuickLook preview.
 
 PhotoCraft 0.24.4 opened an OpenRaster export of all eleven resources as eleven named pixel layers on a 2048 × 2048 canvas. We used the PhotoCraft CLI to move the top layer five pixels right and seven pixels down, then saved and reopened the document. The layer names and order were preserved, and all ten other layers kept their original positions.
+
+## Native set export acceptance
+
+The Windows test builds **FX Atelier** from three sources and reopens it in FX. The brush order is **Graphite ink** (a dual brush from Cat’s Basics), **Canvas** (built-in shape and grain), **Monopixel** (embedded shape). The test checks the set name, brush names, order, previews and resources. All 24 copied files match their originals by SHA-256, including the settings and resources for both tips and the supplied reset data.
+
+Automated tests also cover brushes from different sets with identical names and folder IDs, changed sources and damaged archive entries. The UI test covers opening multiple files, searching, ordering the export and switching to the tip gallery.
+
+**iPad acceptance pending.** In Procreate’s brush library, use **Import from Files** to open `FX Atelier.brushset`. Check the set name and brush order above. Draw with each brush and compare the dual brush with its original. [Procreate import handbook](https://help.procreate.com/procreate/handbook/5.4/brushes/brushes-share)

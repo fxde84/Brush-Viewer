@@ -87,13 +87,29 @@ namespace BrushViewer
             return -1;
         }
 
-        internal List<string> StringArray(int index)
+        internal List<string> SetOrder(out string name)
+        {
+            int objects = Field(Root, "$objects");
+            int dictionary = objects < 0 ? Root : ResolveUid(objects, Field(Field(Root, "$top"), "root"));
+            int field = Field(dictionary, "name");
+            name = field < 0 ? null : StringValue(Dereference(objects, field));
+            int array = Dereference(objects, Field(dictionary, "brushes"));
+            if ((data[Offset(array)] >> 4) == 13) array = Field(array, "NS.objects");
+            return StringArray(array, objects);
+        }
+
+        private int Dereference(int objects, int index)
+        {
+            return objects >= 0 && (data[Offset(index)] >> 4) == 8 ? ResolveUid(objects, index) : index;
+        }
+
+        private List<string> StringArray(int index, int objects)
         {
             int count;
             int pos = Contents(index, 10, referenceSize, out count);
             if (count > BrushPack.MaxTips) throw Invalid();
             var strings = new List<string>(count);
-            for (int i = 0; i < count; i++) strings.Add(StringValue(Number(pos + i * referenceSize, referenceSize)));
+            for (int i = 0; i < count; i++) strings.Add(StringValue(Dereference(objects, Number(pos + i * referenceSize, referenceSize))));
             return strings;
         }
 

@@ -120,6 +120,7 @@ namespace BrushViewer
         private ExportScope activeScope;
         private ExportScope? chosenScope;
         private bool changingMarks;
+        private readonly ProcreateView procreate;
         private readonly BrushPack pack = new BrushPack();
         private readonly ExportResolution resolution;
         private readonly ContextMenu sourceMenu;
@@ -227,6 +228,9 @@ namespace BrushViewer
                 var tile = TileAt(e.OriginalSource as DependencyObject);
                 if (tile != null) { Select(tile.DataContext as BrushEntry, false); Inspect(); e.Handled = true; }
             };
+            procreate = new ProcreateView(Window, delegate { procreate.Active = false; UpdateLibrary(); }, ClearLibrary,
+                BeginExport, FinishExport, () => closeAfterExport || closed, Status);
+            Get<Button>("ProcreateViewButton").Click += delegate { procreate.Active = true; UpdateLibrary(); };
             Get<Button>("OpenButton").Click += delegate { OpenDialog(); };
             Get<Button>("DropOpenButton").Click += delegate { OpenDialog(); };
             Get<Button>("ClearLibraryButton").Click += delegate { ClearLibrary(); };
@@ -375,6 +379,7 @@ namespace BrushViewer
                 Get<TextBlock>("DropTitle").Text = AppText.Get("DropFiles");
                 Get<Button>("LanguageButton").ContextMenu.IsOpen = false;
                 foreach (var entry in entries) entry.RefreshLabels();
+                procreate.RefreshLanguage();
                 UpdatePackButton();
                 UpdateLibrary();
             }
@@ -444,7 +449,10 @@ namespace BrushViewer
                 {
                     var library = BrushFiles.Read(path);
                     long bytes = library.Brushes.Sum(tip => (tip.Bgra ?? tip.Alpha).LongLength);
-                    if (totalBytes + bytes > BrushPack.MaxBytes || totalTips + library.Brushes.Count > BrushPack.MaxTips)
+                    var native = library as ProcreateLibrary;
+                    int count = library.Brushes.Count;
+                    if (native != null) { bytes += native.PreviewBytes; count += native.Presets.Count; }
+                    if (totalBytes + bytes > BrushPack.MaxBytes || totalTips + count > BrushPack.MaxTips)
                         throw new InvalidDataException(AppText.Get("LibraryCapacity"));
                     var loaded = new LoadedLibrary(path, library);
                     if (loaded.IsPng)
@@ -454,7 +462,7 @@ namespace BrushViewer
                     }
                     batch.Libraries.Add(loaded);
                     totalBytes += bytes;
-                    totalTips += library.Brushes.Count;
+                    totalTips += count;
                     for (int i = 0; i < library.Warnings.Count; i++)
                     {
                         string previewPath;
@@ -478,8 +486,8 @@ namespace BrushViewer
             try
             {
                 var existingPaths = new HashSet<string>(sourcePaths, StringComparer.OrdinalIgnoreCase);
-                int existingTips = entries.Count;
-                long existingBytes = entries.Sum(entry => (entry.Tip.Bgra ?? entry.Tip.Alpha).LongLength);
+                int existingTips = entries.Count + procreate.Count;
+                long existingBytes = procreate.PreviewBytes + entries.Sum(entry => (entry.Tip.Bgra ?? entry.Tip.Alpha).LongLength);
                 var batch = await Task.Run(() => ReadFiles(paths, existingPaths, existingTips, existingBytes));
                 if (closed) return;
                 if (batch.PngSample != null)
@@ -526,8 +534,11 @@ namespace BrushViewer
                 foreach (var entry in entries) entry.ShowSource();
 
             int previousCount = entries.Count;
+            int previousPresets = procreate.Count;
             foreach (var loaded in batch.Libraries)
             {
+                var native = loaded.Library as ProcreateLibrary;
+                if (native != null) procreate.Add(native);
                 bool isPipe = String.Equals(Path.GetExtension(loaded.Path), ".gih", StringComparison.OrdinalIgnoreCase);
                 int frameDigits = isPipe ? Math.Max(3, loaded.Library.Brushes.Count.ToString().Length) : 0;
                 for (int i = 0; i < loaded.Library.Brushes.Count; i++)
@@ -537,11 +548,13 @@ namespace BrushViewer
                     entries.Add(entry);
                 }
             }
+            procreate.Active = procreate.Count > previousPresets;
             warnings.AddRange(batch.Warnings);
             selectedSource = null;
             UpdateLibrary();
             int added = entries.Count - previousCount;
-            Status(added == 0 ? AppText.Get("NoNewTips") :
+            if (procreate.Active) Status(AppText.Get("PcImported", procreate.Count - previousPresets));
+            else Status(added == 0 ? AppText.Get("NoNewTips") :
                 AppText.Get(added == 1 ? "TipAdded" : "TipsAdded", added));
         }
 
@@ -551,6 +564,7 @@ namespace BrushViewer
             foreach (var entry in entries) entry.PropertyChanged -= OnEntryChanged;
             entries.Clear();
             sourcePaths.Clear();
+            procreate.Clear();
             selectedSource = null;
             warnings.Clear();
             chosenScope = null;
@@ -572,7 +586,10 @@ namespace BrushViewer
             warningButton.Visibility = warnings.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             warningButton.Content = AppText.Get("ViewImportNotes", warnings.Count);
             SetSourceMenu();
-            Get<FrameworkElement>("LibraryWorkspace").Visibility = libraryOpen ? Visibility.Visible : Visibility.Collapsed;
+            Get<FrameworkElement>("ProcreateHost").Visibility = procreate.Active ? Visibility.Visible : Visibility.Collapsed;
+            Get<Button>("ProcreateViewButton").Visibility = procreate.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            Get<TextBlock>("PositionText").Visibility = procreate.Active ? Visibility.Collapsed : Visibility.Visible;
+            Get<FrameworkElement>("LibraryWorkspace").Visibility = libraryOpen && !procreate.Active ? Visibility.Visible : Visibility.Collapsed;
             dropHighlight.Visibility = Visibility.Collapsed;
             dropZone.Visibility = libraryOpen ? Visibility.Collapsed : Visibility.Visible;
             ApplyFilter();
@@ -800,6 +817,8 @@ namespace BrushViewer
         private void SetBusy(bool value)
         {
             busy = value;
+            Get<FrameworkElement>("ProcreateHost").IsEnabled = !value;
+            Get<Button>("ProcreateViewButton").IsEnabled = !value;
             Get<Button>("OpenButton").IsEnabled = !value;
             Get<Button>("DropOpenButton").IsEnabled = !value;
             Get<Button>("LanguageButton").IsEnabled = !value;
@@ -1108,11 +1127,12 @@ namespace BrushViewer
             await OpenFilesAsync(files);
         }
 
-        private void OnKeyDown(object sender, KeyEventArgs e)
+        private async void OnKeyDown(object sender, KeyEventArgs e)
         {
             if (Keyboard.Modifiers == ModifierKeys.Control)
             {
                 if (e.Key == Key.O) OpenDialog();
+                else if (e.Key == Key.S && procreate.Active) { e.Handled = true; await procreate.Export(); }
                 else if (e.Key == Key.S) SaveDialog();
                 else if (e.Key == Key.F && search.IsVisible) { search.Focus(); search.SelectAll(); }
                 else if (e.Key == Key.A && gallery.IsKeyboardFocusWithin) SetMarks(visible, true);

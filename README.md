@@ -47,7 +47,14 @@ The screenshots show the same ABR collection in the light and dark themes, with 
 
 **PNG import.** Keep the image’s color and transparency, use its alpha channel as an opacity mask, or create a mask from the darker areas. The preview shows the selected mode. You can also trim empty borders.
 
-**Procreate import.** Embedded **Shape**, **Grain** and **Second tip** images appear separately under the brush name. Choose **PNG** and **Original size** to export an individual resource. If a brush refers to Procreate’s built-in library, open **View import notes** for the resource name. Selecting the note shows the brush preview when available. The viewer imports the images. Stroke dynamics and other Procreate engine settings stay in the original brush.
+### Select Procreate brushes and save a new set
+
+1. Open one or more `.brush` or `.brushset` files. **Procreate brushes** shows a card for each brush with its name, source file and embedded stroke preview when available. **Find brushes** searches brush names and source filenames.
+2. Select a card to inspect its **Shape**, **Grain** and the **Second tip** of a dual brush. Click a resource image to zoom or **PNG** to export it at its original size. For built-in resources, FX shows the Procreate library reference. Brushes without an embedded shape can also be marked.
+3. Check the brushes you want. Open additional files to extend your selection. Enter a **New set name**. Select a row in the export order and use **↑** or **↓** to move it.
+4. Click **Export set**. FX checks the selected original archives before opening the save dialog. If a brush cannot be copied, FX identifies the brush, source and reason. The resulting `.brushset` contains the original settings, library references, previews and dual-brush data. Brushes with the same name keep separate entries.
+
+Use **Tip gallery** for individual resource images, stroke comparison, batch export, FX packs and OpenRaster. Click **Procreate brushes** to return to your set selection. The Windows round trip covers three original sources. Import and drawing on an iPad are pending. [Format check and acceptance results](docs/procreate-format-check.md)
 
 You can sort the gallery by name or image size. Marks persist when you search, filter or sort. **Clear library** returns to the drop zone and keeps the tips already in **My Pack**. The theme and language controls at the top let you switch between light and dark and between English and German. The app remembers both settings.
 

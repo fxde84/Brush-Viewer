@@ -23,3 +23,11 @@ Die Testdateien stammen von [vtf6259](https://github.com/vtf6259/procreate-brush
 Der Viewer öffnete alle drei Dateien. Der anschließende PNG-Export in Originalgröße ergab bei allen acht Formen und drei Körnungen dieselben dekodierten RGBA-Pixel wie bei den eingebetteten Bildern. Bei `Canvas.brush` blieben die Bibliotheksbilder als Verweise mit Ressourcennamen und QuickLook-Vorschau in den Importhinweisen sichtbar.
 
 PhotoCraft 0.24.4 öffnete den OpenRaster-Export dieser elf Ressourcen mit elf benannten Pixelebenen auf einer Arbeitsfläche von 2048 × 2048 Pixeln. Über die PhotoCraft-CLI wurde die oberste Ebene um fünf Pixel nach rechts und sieben nach unten verschoben. Nach dem Speichern und erneuten Öffnen der Arbeitsdatei stimmten Namen, Reihenfolge und die Positionen aller zehn weiteren Ebenen mit dem Import überein.
+
+## Abnahme des nativen Set-Exports
+
+Der Windows-Test stellt das Set **FX Atelier** aus drei Quellen zusammen und öffnet es erneut in FX. Die Reihenfolge ist **Graphite ink** (Doppelpinsel aus Cat’s Basics), **Canvas** (Form und Körnung aus der Procreate-Bibliothek), **Monopixel** (eingebettete Form). Setname, Pinselnamen, Reihenfolge, Vorschaubilder und Ressourcen wurden geprüft. Für alle 24 kopierten Dateien stimmte der SHA-256-Wert mit dem jeweiligen Original überein. Dazu gehören die Einstellungen und Ressourcen beider Spitzen sowie die mitgelieferten Reset-Daten.
+
+Die automatisierten Tests decken zusätzlich gleichnamige Pinsel mit derselben Ordnerkennung aus verschiedenen Sets, geänderte Quellen und beschädigte Archiveinträge ab. Der Oberflächentest prüft das Öffnen mehrerer Dateien, die Suche, die Exportreihenfolge und den Wechsel in die Spitzengalerie.
+
+**iPad-Abnahme offen.** Importiere `FX Atelier.brushset` in Procreate über die Pinselbibliothek und **Importieren**. Prüfe Setname und Reihenfolge wie oben und zeichne mit jedem der drei Pinsel. Vergleiche den Strich des Doppelpinsels mit dem Original. [Procreate-Handbuch zum Import](https://help.procreate.com/procreate/handbook/5.4/brushes/brushes-share)

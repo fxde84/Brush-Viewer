@@ -26,9 +26,7 @@ namespace BrushViewer
             byte[] name = Encoding.UTF8.GetBytes(path);
             ushort nameLength = checked((ushort)name.Length);
             uint offset = checked((uint)output.BaseStream.Position);
-            uint crc = UInt32.MaxValue;
-            for (int i = 0; i < length; i++) crc = (crc >> 8) ^ crcTable[(crc ^ bytes[i]) & 255];
-            crc = ~crc;
+            uint crc = ~UpdateCrc(UInt32.MaxValue, bytes, length);
 
             output.Write(0x04034b50);
             WriteEntryFields(output, crc, length, nameLength);
@@ -74,6 +72,12 @@ namespace BrushViewer
             output.Write(checked((uint)directory.Length));
             output.Write(offset);
             output.Write((ushort)0);
+        }
+
+        internal static uint UpdateCrc(uint crc, byte[] bytes, int length)
+        {
+            for (int i = 0; i < length; i++) crc = (crc >> 8) ^ crcTable[(crc ^ bytes[i]) & 255];
+            return crc;
         }
 
         private static uint[] CreateCrcTable()

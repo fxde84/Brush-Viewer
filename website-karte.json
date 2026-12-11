@@ -5,6 +5,8 @@
   "text": "Mit FX Brush Viewer sichtest du deine Pinseldateien unter Windows und probierst Spitzen in einer Strichvorschau aus. Wenn du mit mehreren Zeichenprogrammen arbeitest, kannst du Spitzen aus verschiedenen Sammlungen in einem eigenen Pinselset bündeln oder als Bilder exportieren.",
   "funktionen": [
     "Öffne mehrere Pinseldateien aus Photoshop, GIMP und Procreate in einer Galerie.",
+    "Markiere Procreate-Pinsel aus mehreren Dateien und stelle sie in deiner Reihenfolge zu einem neuen .brushset mit ihren Originaldaten zusammen.",
+    "Sieh dir Form, Körnung und Doppelpinsel-Ressourcen an und speichere eingebettete Bilder in Originalgröße.",
     "Zieh PNG-Bilder ins Fenster und verwende sie als Pinselspitzen.",
     "Vergleiche zwei Pinselspitzen mit demselben Strich und stelle Größe, Abstand und Deckkraft für beide ein.",
     "Exportiere ausgewählte Spitzen in deiner Wunschgröße, etwa als PNG, WebP oder GIMP-Pinsel.",
