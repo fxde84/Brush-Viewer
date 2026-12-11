@@ -17,6 +17,28 @@ namespace BrushViewer
         internal string Key { get; private set; }
         internal BrushTip Tip { get; private set; }
         internal long ByteCount { get { return (Tip.Bgra ?? Tip.Alpha).LongLength; } }
+        internal LinkedListNode<PackItem> PixelNode { get; set; }
+        internal string PixelKey { get; set; }
+        internal PackItem PixelPeer
+        {
+            get
+            {
+                if (PixelNode == null || PixelNode.List.Count < 2) return null;
+                return (PixelNode.Next ?? PixelNode.List.First).Value;
+            }
+        }
+
+        public string PixelMatchHint
+        {
+            get { return PixelPeer == null ? "" : AppText.Get("PixelMatchHint", PixelPeer.Name); }
+        }
+
+        internal void NotifyPixelPeer()
+        {
+            var changed = PropertyChanged;
+            if (changed != null) changed(this, new PropertyChangedEventArgs("PixelMatchHint"));
+        }
+
         public string Name { get { return Tip.Name; } }
         public string Size { get { return entry.Size; } }
         public string Source { get; private set; }
@@ -64,6 +86,7 @@ namespace BrushViewer
         internal const int MaxTips = 20000;
         internal const long MaxBytes = 512L * 1024 * 1024;
         private readonly HashSet<string> keys = new HashSet<string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, LinkedList<PackItem>> pixelGroups = new Dictionary<string, LinkedList<PackItem>>();
         private long bytes;
         private string name, resolution = "";
         private int formatIndex;
@@ -86,6 +109,47 @@ namespace BrushViewer
             set { if (formatIndex != value) { formatIndex = value; IsDirty = true; } }
         }
 
+        private static string PixelKey(BrushTip tip)
+        {
+            // A mask exports as black BGRA with the mask values in the alpha channel.
+            // Hash the same pixels in chunks to avoid allocating a full expanded image.
+            using (var hash = SHA256.Create())
+            {
+                if (tip.Bgra != null) hash.ComputeHash(tip.Bgra);
+                else
+                {
+                    byte[] alpha = tip.Alpha;
+                    byte[] block = new byte[Math.Min(alpha.Length, 4096) * 4];
+                    for (int start = 0; start < alpha.Length; )
+                    {
+                        int count = Math.Min(block.Length / 4, alpha.Length - start);
+                        for (int i = 0; i < count; i++) block[4 * i + 3] = alpha[start + i];
+                        hash.TransformBlock(block, 0, count * 4, null, 0);
+                        start += count;
+                    }
+                    hash.TransformFinalBlock(new byte[0], 0, 0);
+                }
+                return tip.Width + "x" + tip.Height + "/" + Convert.ToBase64String(hash.Hash);
+            }
+        }
+
+        private void AddItem(PackItem item)
+        {
+            item.PixelKey = PixelKey(item.Tip);
+            LinkedList<PackItem> group;
+            if (!pixelGroups.TryGetValue(item.PixelKey, out group))
+            {
+                group = new LinkedList<PackItem>();
+                pixelGroups.Add(item.PixelKey, group);
+            }
+            var previous = group.Last;
+            item.PixelNode = group.AddLast(item);
+            if (previous != null) previous.Value.NotifyPixelPeer();
+            keys.Add(item.Key);
+            bytes += item.ByteCount;
+            Items.Add(item);
+        }
+
         internal int Add(IEnumerable<BrushEntry> entries)
         {
             var pending = new HashSet<string>(StringComparer.Ordinal);
@@ -94,12 +158,7 @@ namespace BrushViewer
             long addedBytes = additions.Sum(item => item.ByteCount);
             if (Items.Count + additions.Length > MaxTips || bytes + addedBytes > MaxBytes)
                 throw new InvalidOperationException(AppText.Get("PackCapacity"));
-            foreach (var item in additions)
-            {
-                keys.Add(item.Key);
-                Items.Add(item);
-            }
-            bytes += addedBytes;
+            foreach (var item in additions) AddItem(item);
             IsDirty |= additions.Length > 0;
             return additions.Length;
         }
@@ -107,6 +166,13 @@ namespace BrushViewer
         internal void Remove(PackItem item)
         {
             if (!Items.Remove(item)) return;
+            var node = item.PixelNode;
+            var group = node.List;
+            var previous = node.Previous ?? group.Last;
+            group.Remove(node);
+            item.PixelNode = null;
+            if (group.Count == 0) pixelGroups.Remove(item.PixelKey);
+            else previous.Value.NotifyPixelPeer();
             keys.Remove(item.Key);
             bytes -= item.ByteCount;
             IsDirty = true;
@@ -124,6 +190,8 @@ namespace BrushViewer
         {
             if (item.Name == title || String.IsNullOrWhiteSpace(title)) return;
             item.Rename(title);
+            if (item.PixelPeer != null)
+                (item.PixelNode.Previous ?? item.PixelNode.List.Last).Value.NotifyPixelPeer();
             IsDirty = true;
         }
 
@@ -131,16 +199,12 @@ namespace BrushViewer
         {
             Items.Clear();
             keys.Clear();
+            pixelGroups.Clear();
             bytes = 0;
             name = project.Name;
             resolution = project.Resolution;
             formatIndex = project.FormatIndex;
-            foreach (var item in project.Items)
-            {
-                keys.Add(item.Key);
-                bytes += item.ByteCount;
-                Items.Add(item);
-            }
+            foreach (var item in project.Items) AddItem(item);
             MarkSaved(path);
         }
 

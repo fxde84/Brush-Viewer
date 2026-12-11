@@ -52,7 +52,7 @@ Die Galerie lässt sich nach Namen oder Bildgröße sortieren. Markierungen blei
 
 ## Eigenes Brush Pack zusammenstellen
 
-Über **Zum Pack hinzufügen** sammelst du die aktuelle Spitze. Mit **Markierte zum Pack** übernimmst du mehrere auf einmal. Öffne weitere Dateien und ergänze deine Auswahl. Im Fenster **Eigenes Pack** kannst du Spitzen umbenennen, verschieben und entfernen.
+Über **Zum Pack hinzufügen** sammelst du die aktuelle Spitze. Mit **Markierte zum Pack** übernimmst du mehrere auf einmal. Öffne weitere Dateien und ergänze deine Auswahl. Im Fenster **Eigenes Pack** kannst du Spitzen umbenennen, verschieben und entfernen. Haben mehrere Einträge dieselben Maße und Pixel, nennt jede Zeile eine andere passende Spitze. Du kannst jedes Preset einzeln auswählen und exportieren.
 
 - **Projekt speichern** legt eine bearbeitbare `.fxbrushpack`-Datei mit den eingebetteten Spitzen in ihrer jeweiligen Größe, ihrer Reihenfolge und den Exportvorgaben an. Über **Projekt öffnen** kannst du sie auch ohne die Quelldateien weiterbearbeiten.
 - **Vorschaubogen exportieren** erstellt eine nummerierte PNG-Übersicht mit Namen und Originalgrößen. Für mehr als 60 Spitzen enthält ein ZIP mehrere PNG-Seiten.

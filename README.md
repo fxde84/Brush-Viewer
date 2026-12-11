@@ -62,7 +62,7 @@ You can sort the gallery by name or image size. Marks persist when you search, f
 
 ## Build your own brush pack
 
-Use **Add to pack** for the current tip or **Add marked to pack** for several tips at once. Open more files to add to your selection. In **My Pack**, you can rename, reorder and remove tips.
+Use **Add to pack** for the current tip or **Add marked to pack** for several tips at once. Open more files to add to your selection. In **My Pack**, you can rename, reorder and remove tips. When two or more entries have identical dimensions and pixels, each row names another matching tip. You can select and export each preset separately.
 
 - **Save project** stores an editable `.fxbrushpack` with the tips at their original sizes, their order and the export settings. **Open project** restores the pack even if the source files are unavailable.
 - **Export preview sheet** creates a numbered PNG overview with names and original dimensions. Packs with more than 60 tips produce a ZIP containing several PNG pages.

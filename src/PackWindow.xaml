@@ -46,6 +46,16 @@
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
                   <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
                   <TextBlock Text="{Binding Source}" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{DynamicResource Muted}"/>
+                  <TextBlock x:Name="PixelMatchHint" Text="{Binding PixelMatchHint}" FontSize="12" Foreground="{DynamicResource Ink}" TextTrimming="CharacterEllipsis"
+                             ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding PixelMatchHint}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
                 </StackPanel>
                 <TextBlock Grid.Column="2" Text="{Binding Size}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
               </Grid>
