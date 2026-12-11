@@ -6,7 +6,7 @@
   "funktionen": [
     "Öffne mehrere Pinseldateien aus Photoshop, GIMP und Procreate in einer Galerie.",
     "Zieh PNG-Bilder ins Fenster und verwende sie als Pinselspitzen.",
-    "Sieh dir einzelne Spitzen oder einen Beispielstrich an.",
+    "Vergleiche zwei Pinselspitzen mit demselben Strich und stelle Größe, Abstand und Deckkraft für beide ein.",
     "Exportiere ausgewählte Spitzen in deiner Wunschgröße, etwa als PNG, WebP oder GIMP-Pinsel.",
     "Sammle Spitzen aus verschiedenen Dateien und speichere dein eigenes Pinselset.",
     "Exportiere dein Set als ZIP, Pinseldatei oder OpenRaster-Bild mit einzelnen Ebenen."
@@ -14,7 +14,7 @@
   "schritte": [
     "Lade die Windows-EXE herunter und starte sie per Doppelklick.",
     "Zieh eine oder mehrere Pinseldateien ins Fenster.",
-    "Wähle Spitzen aus und prüfe sie in der Vorschau.",
+    "Markiere zwei Spitzen und öffne den Strichvergleich. Zeichne in eines der Felder, um deinen Strich mit beiden Spitzen zu sehen.",
     "Speichere die Auswahl in deiner Wunschgröße oder füge sie deinem eigenen Pinselset hinzu."
   ],
   "voraussetzungen": [

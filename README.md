@@ -43,7 +43,7 @@ The screenshots show the same ABR collection in the light and dark themes, with 
 3. Under **Export**, choose a format and what to save. You can export the current tip, marked tips, search results or the entire collection.
 4. Under **Resolution**, choose a preset or enter the longest edge in pixels. The viewer preserves proportions and accounts for transparency at the edges when resizing. Leave the field empty to export at the original size.
 
-**Compare two strokes (development build).** Mark two tips, including tips from different files, and click **Compare strokes** next to **Add to pack**. The two previews share the same tip size (longest edge in pixels), spacing (percentage of that size) and stroke opacity. Drag in either preview and release to try your own path, or click **Sample stroke** to restore the example. **Original size** and **Target size** open the corresponding tip in the zoomable detail view. The comparison settings apply only to the previews.
+**Compare two strokes (new in v0.6.0).** Mark two tips, including tips from different files, and click **Compare strokes** next to **Add to pack**. The two previews share the same tip size (longest edge in pixels), spacing (percentage of that size) and stroke opacity. Drag in either preview and release to try your own path, or click **Sample stroke** to restore the example. **Original size** and **Target size** open the corresponding tip in the zoomable detail view. The comparison settings apply only to the previews.
 
 **PNG import.** Keep the image’s color and transparency, use its alpha channel as an opacity mask, or create a mask from the darker areas. The preview shows the selected mode. You can also trim empty borders.
 
