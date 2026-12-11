@@ -235,6 +235,7 @@
       <Grid Margin="22,23,10,0">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <DockPanel Margin="0,0,12,16">
+          <Button x:Name="ProcreateViewButton" DockPanel.Dock="Right" Visibility="Collapsed" Content="{DynamicResource PcBrushes}" Style="{StaticResource BaseButton}" Margin="5,0" VerticalAlignment="Center"/>
           <Button x:Name="ClearLibraryButton" DockPanel.Dock="Right" Content="{DynamicResource ClearLibrary}" Style="{StaticResource BaseButton}"
                   Margin="10,0,0,0" VerticalAlignment="Center"/>
           <StackPanel>
@@ -371,6 +372,7 @@
         </ScrollViewer>
       </Border>
     </Grid>
+    <ContentControl Grid.Row="2" x:Name="ProcreateHost" Visibility="Collapsed" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
     <Grid Grid.Row="2" x:Name="DropZone" Margin="22,22,22,22">
       <Rectangle RadiusX="12" RadiusY="12" Fill="{DynamicResource Card}" Stroke="{DynamicResource MarkLine}" StrokeThickness="1" StrokeDashArray="5,5"/>
       <Rectangle x:Name="DropHighlight" RadiusX="12" RadiusY="12" Fill="{DynamicResource Selected}" Stroke="{DynamicResource Accent}" StrokeThickness="2"

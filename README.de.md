@@ -39,7 +39,14 @@ Beide Ansichten zeigen die Galerie mit einer geöffneten ABR-Datei.
 
 Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als Deckkraftmaske verwenden oder eine Helligkeitsmaske aus den dunklen Bildbereichen erstellen. Die Vorschau zeigt die gewählte Variante. Leere Ränder lassen sich zuschneiden.
 
-Bei Procreate erscheinen eingebettete **Form**, **Körnung** und Bilder einer **zweiten Spitze** einzeln mit dem Pinselnamen in der Galerie. Wähle **PNG** und **Originalgröße**, um das jeweilige Ressourcenbild zu exportieren. Bei einem Verweis auf die interne Procreate-Bibliothek findest du den Ressourcennamen unter **Importhinweise ansehen**. Dort erscheint beim Auswählen des Hinweises die verfügbare Pinselvorschau. Der Import übernimmt die Bildressourcen. Strichdynamik und weitere Einstellungen der Procreate-Pinsel-Engine sind vom Import ausgenommen.
+### Procreate-Pinsel auswählen und als Set speichern
+
+1. Öffne eine oder mehrere `.brush`- oder `.brushset`-Dateien. **Procreate-Pinsel** zeigt pro Pinsel eine Karte mit Name, Quelldatei und eingebetteter Strichvorschau, sofern vorhanden. **Pinsel suchen** durchsucht Namen und Quelldateien.
+2. Wähle eine Karte, um **Form**, **Körnung** und bei Doppelpinseln die Ressourcen der **zweiten Spitze** zu sehen. Klicke auf ein Ressourcenbild für die Zoomansicht oder auf **PNG** für den Export in Originalgröße. Bei einer Bibliotheksreferenz zeigt FX den Procreate-Ressourcennamen. Auch einen Pinsel ohne eingebettete Form kannst du markieren.
+3. Setze Häkchen bei den gewünschten Pinseln. Weitere Dateiimporte ergänzen die Auswahl. Gib unter **Name des neuen Sets** einen Namen ein. Wähle einen Eintrag in der Exportreihenfolge und verschiebe ihn mit **↑** oder **↓**.
+4. Klicke auf **Set exportieren**. FX prüft die ausgewählten Originalarchive vor dem Speicherdialog. Bei einem Fehler nennt FX den betroffenen Pinsel, seine Quelle und den Grund. Die `.brushset`-Datei enthält die Originaldaten einschließlich Einstellungen, Bibliotheksverweisen, Vorschauen und Doppelpinsel-Daten. Gleichnamige Pinsel erhalten eigene Einträge.
+
+Über **Spitzengalerie** erreichst du die eingebetteten Einzelbilder für Strichvergleich, Stapelexport, eigene FX-Packs und OpenRaster. Mit **Procreate-Pinsel** kehrst du zu deiner Set-Auswahl zurück. Die Windows-Prüfung mit drei Originalquellen ist dokumentiert. Die Import- und Zeichenprüfung auf einem iPad steht noch aus. [Formatprüfung und Abnahme](docs/procreate-formatpruefung.md)
 
 Die Galerie lässt sich nach Namen oder Bildgröße sortieren. Markierungen bleiben beim Suchen, Filtern und Sortieren erhalten. **Bibliothek leeren** führt zurück zur Dropzone und behält die Spitzen in **Eigenes Pack**. Oben wechselst du zwischen hellem und dunklem Atelier sowie über **DE / EN** zwischen Deutsch und Englisch. Die App merkt sich beide Einstellungen.
 

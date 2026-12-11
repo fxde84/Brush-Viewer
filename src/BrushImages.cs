@@ -198,7 +198,7 @@ namespace BrushViewer
             encoder.Save(output);
         }
 
-        private static string WriteTemporary(string directory, Action<Stream> write)
+        internal static string WriteTemporary(string directory, Action<Stream> write)
         {
             string path = Path.Combine(directory, ".brush-" + Guid.NewGuid().ToString("N") + ".tmp");
             FileStream stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);

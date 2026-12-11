@@ -24,6 +24,7 @@ try {
         '/win32manifest:src\app.manifest', '/win32icon:assets\BrushViewer.ico',
         '/resource:assets\BrushViewer.ico,BrushViewer.Icon',
         '/resource:src\MainWindow.xaml,BrushViewer.MainWindow.xaml',
+        '/resource:src\ProcreateView.xaml,BrushViewer.ProcreateView.xaml',
         '/resource:src\PackWindow.xaml,BrushViewer.PackWindow.xaml',
         '/resource:src\PngImportWindow.xaml,BrushViewer.PngImportWindow.xaml',
         '/resource:src\StrokeComparison.xaml,BrushViewer.StrokeComparison.xaml',
