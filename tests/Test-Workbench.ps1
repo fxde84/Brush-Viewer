@@ -186,6 +186,26 @@ function Test-MultiDropAndPng {
             Send-Click $packWindow.FindName('PackMoveUp')
             Assert-Test ($items.Items[2].Name -eq 'Eigene Lasur' -and $imported.Name -eq 'Eigene-Pinselspitze' -and
                 $packWindow.FindName('PackProjectSave').IsEnabled -and $packWindow.FindName('PackSheetButton').IsEnabled) 'pack UI renames and reorders independently of source and exposes project and preview actions'
+            $packWindow.Show()
+            $packWindow.UpdateLayout()
+            Update-Ui
+            $row = $items.ItemContainerGenerator.ContainerFromIndex(2)
+            $presenter = Find-TileControl $row $items.Items[2] ([Windows.Controls.ContentPresenter])
+            $hint = $items.ItemTemplate.FindName('PixelMatchHint', $presenter)
+            Assert-Test ($hint.Visibility -eq 'Collapsed') 'a unique tip has no hint line'
+            $entryCtor = [BrushViewer.BrushEntry].GetConstructor($flags, $null,
+                [type[]]@([BrushViewer.BrushTip], [int], [int], [string], [bool], [string]), $null)
+            $copy = $entryCtor.Invoke(@($imported.Tip, 0, 0, 'copy.png', $true, $null))
+            $copyEntries = [BrushViewer.BrushEntry[]]@($copy)
+            $null = $pack.GetType().GetMethod('Add', $flags).Invoke($pack, (,$copyEntries))
+            Update-Ui
+            Assert-Test ($hint.IsVisible -and $hint.Text -ceq "Pixelgleich mit $($copy.Name)") "row displays the matching name (visibility=$($hint.Visibility), text='$($hint.Text)', expected='Pixelgleich mit $($copy.Name)')"
+            $items.SelectedIndex = $items.Items.Count - 1
+            $packWindow.FindName('PackItemName').Text = 'Zweite Lasur'
+            Send-Click $packWindow.FindName('PackRenameButton')
+            Assert-Test ($hint.Text -ceq 'Pixelgleich mit Zweite Lasur') 'row follows the renamed peer'
+            Send-Click $packWindow.FindName('PackRemoveButton')
+            Assert-Test ($hint.Visibility -eq 'Collapsed') 'removing the peer hides the hint line'
             $choices = $packWindow.FindName('PackFormatButton').ContextMenu.Items
             $previousFormat = $choices | Where-Object IsChecked
             $ora = $choices[8]

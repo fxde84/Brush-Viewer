@@ -202,6 +202,52 @@ try {
     Assert-Test ($add.Invoke($freshPack, (,$entries)) -eq 0 -and $color.Name -eq 'Tinte') 'reloaded tips deduplicate and rename leaves source alone'
     Write-Output 'OK: portable pack project restores embedded pixels, order, custom names and export settings.'
 
+    # Reimport the same original pixels through two independent file readers.
+    $originalAbr = Join-Path $directory 'Original.abr'
+    $originalPng = Join-Path $directory 'Raster.png'
+    Save-Pack @($mask) $originalAbr 'Abr' 'Png' 0
+    [BrushViewer.BrushImages]::Save($mask, $originalPng, 'Png', $false)
+    $maskTip = [BrushViewer.BrushFiles]::Read($originalAbr).Brushes[0]
+    $pngTip = [BrushViewer.BrushFiles]::Read($originalPng).Brushes[0]
+    $pixelPack = [Activator]::CreateInstance($packType, $true)
+    $pixelEntries = [BrushViewer.BrushEntry[]]@(
+        $entryConstructor.Invoke(@($maskTip, 0, 0, $originalAbr.PSObject.BaseObject, $true, $null))
+        $entryConstructor.Invoke(@($pngTip, 0, 0, $originalPng.PSObject.BaseObject, $true, $null))
+    )
+    Assert-Test ($add.Invoke($pixelPack, (,$pixelEntries)) -eq 2 -and $add.Invoke($pixelPack, (,$pixelEntries)) -eq 0) 'unique sources retained exactly once'
+    $rows = $packType.GetField('Items', $instance).GetValue($pixelPack)
+    Assert-Test ($rows[0].PixelMatchHint -ceq "Pixelgleich mit $($pngTip.Name)" -and $rows[1].PixelMatchHint -ceq "Pixelgleich mit $($maskTip.Name)") 'ABR mask matches its full-color PNG export in both rows'
+    $packType.GetMethod('Rename', $instance).Invoke($pixelPack, @($rows[1], 'Raster B'))
+    Assert-Test ($rows[0].PixelMatchHint -ceq 'Pixelgleich mit Raster B') 'peer follows pack name'
+    $pixelProject = $projectType.GetConstructor($instance, $null, [type[]]@($packType), $null).Invoke(@($pixelPack))
+    $pixelPath = (Join-Path $directory 'Pixels.fxbrushpack').PSObject.BaseObject
+    $projectType.GetMethod('Save', $instance).Invoke($pixelProject, @($pixelPath, $false, [Threading.CancellationToken]::None, $null))
+    $reopened = $projectType.GetMethod('Read', $static).Invoke($null, @($pixelPath, [Threading.CancellationToken]::None))
+    $packType.GetMethod('Load', $instance).Invoke($pixelPack, @($reopened, $pixelPath))
+    Assert-Test ($rows.Count -eq 2 -and $rows[0].PixelMatchHint -ceq "Pixelgleich mit $($rows[1].Name)" -and $rows[1].PixelMatchHint -ceq "Pixelgleich mit $($rows[0].Name)") 'project rebuilds mutual matches'
+    $exportTips = [BrushViewer.BrushTip[]]@($rows | ForEach-Object { $tipProperty.GetValue($_) })
+    $exportPath = Join-Path $directory 'Pixelpaare.gih'
+    Save-Pack $exportTips $exportPath 'Gih' 'Gbr' 0
+    $exported = [BrushViewer.BrushFiles]::Read($exportPath).Brushes
+    Assert-Test ($exported.Count -eq 2 -and $exported[0].Name -ceq $maskTip.Name -and $exported[1].Name -ceq 'Raster B') 'matching presets exported independently'
+    $third = New-Tip 'Preset C' 4 1 $mask.Alpha $null
+    $third.Spacing = 81
+    $near = New-Tip 'One pixel' 4 1 @(0,100,201,255) $null
+    $reshaped = New-Tip 'Two rows' 2 2 $mask.Alpha $null
+    $hiddenColor = New-Tip 'Hidden RGB' 4 1 $null $pngTip.Bgra.Clone()
+    $hiddenColor.Bgra[0] = 1
+    $extras = [BrushViewer.BrushEntry[]]@(foreach ($tip in $third,$near,$reshaped,$hiddenColor) {
+        $entryConstructor.Invoke(@($tip, 0, 0, $tip.Name, $true, $null))
+    })
+    Assert-Test ($add.Invoke($pixelPack, (,$extras)) -eq 4) 'all variations independently selectable'
+    Assert-Test ($rows[2].PixelMatchHint -and !$rows[3].PixelMatchHint -and !$rows[4].PixelMatchHint -and !$rows[5].PixelMatchHint) 'spacing ignored while one pixel, dimensions and hidden color distinguish tips'
+    $remove = $packType.GetMethod('Remove', $instance)
+    $remove.Invoke($pixelPack, @($rows[0]))
+    Assert-Test ($rows[0].PixelMatchHint -ceq "Pixelgleich mit $($rows[1].Name)" -and $rows[1].PixelMatchHint -ceq "Pixelgleich mit $($rows[0].Name)") 'removing one of three keeps both remaining matches'
+    $remove.Invoke($pixelPack, @($rows[1]))
+    Assert-Test (!$rows[0].PixelMatchHint) 'last surviving row loses its hint'
+    Write-Output 'OK: cross-format pixel matches, single-pixel differences, names, project reload, independent export and removal.'
+
     $sheet = $assembly.GetType('BrushViewer.PackPreviewSheet').GetMethod('Save', $static)
     $sheetPath = Join-Path $directory 'Vorschau.png'
     $sheet.Invoke($null, @($loadedTips, 'Atelier-Test', $sheetPath.PSObject.BaseObject, $false, [Threading.CancellationToken]::None, $null))

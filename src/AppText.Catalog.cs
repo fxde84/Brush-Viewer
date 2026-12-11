@@ -159,6 +159,7 @@ namespace BrushViewer
             { "AbrPackNote", new[] { "ABR v2 für Rastermasken", "ABR v2 for raster masks" } },
             { "GihPackLabel", new[] { "GIH · GIMP-Pinselgruppe", "GIH · GIMP brush pipe" } },
             { "GihPackNote", new[] { "Spitzen werden beim Zeichnen nacheinander verwendet", "Tips cycle in sequence as you paint" } },
+            { "PixelMatchHint", new[] { "Pixelgleich mit {0}", "Same pixels as {0}" } },
             { "PackChanged", new[] { "geändert", "modified" } },
             { "AbrPackInvalid", new[] { "ABR v2 benötigt Maskenpinsel mit gültigem Spitzenabstand. Farbspitzen lassen sich als GIH oder ZIP speichern.", "ABR v2 requires mask tips with valid spacing. Save color tips as GIH or ZIP." } },
             { "ExportPackDialog", new[] { "Brush Pack exportieren", "Export brush pack" } },
