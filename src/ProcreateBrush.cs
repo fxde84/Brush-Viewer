@@ -1,10 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.IO;
 using System.Linq;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
 
 namespace BrushViewer
 {
@@ -16,11 +13,10 @@ namespace BrushViewer
         internal long PreviewBytes;
     }
 
-    internal sealed class ProcreateResource
+    internal sealed class ProcreateResource : PresetResource
     {
         internal string Role, Reference, Error;
         internal bool Second;
-        public BrushTip Tip { get; internal set; }
         public string Label
         {
             get { return (Second ? AppText.Get("ProcreateSecond") + " · " : "") + AppText.Get("Procreate" + Role); }
@@ -34,19 +30,17 @@ namespace BrushViewer
                 return Error ?? AppText.Get("PcMissing");
             }
         }
-        public bool Embedded { get { return Tip != null; } }
-        public BitmapSource Thumbnail { get { return Tip == null ? null : BrushImages.Render(Tip, 80, Colors.Black); } }
     }
 
-    internal sealed class ProcreateBrush : INotifyPropertyChanged
+    internal sealed class ProcreateBrush : PresetCard, INotifyPropertyChanged
     {
         internal ProcreateLibrary Library;
         internal string Prefix, ExportError;
         internal bool HasStoredName;
-        public string Name { get; internal set; }
-        public string Source { get { return Path.GetFileName(Library.Path); } }
-        public string SourcePath { get { return Library.Path; } }
-        public BitmapSource Preview { get; internal set; }
+        public override string SourcePath { get { return Library.Path; } }
+        internal override string Fingerprint { get { return Library.Fingerprint; } }
+        internal override string Identity { get { return CatalogSource.PresetIdentity(this); } }
+        public override bool CanJoinSet { get { return true; } }
         public List<ProcreateResource> Resources { get; private set; }
         public string Notes
         {

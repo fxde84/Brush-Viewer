@@ -26,7 +26,7 @@ try {
         '/resource:src\MainWindow.xaml,BrushViewer.MainWindow.xaml',
         '/resource:src\AboutWindow.xaml,BrushViewer.AboutWindow.xaml',
         '/resource:LICENSE,BrushViewer.License',
-        '/resource:src\ProcreateView.xaml,BrushViewer.ProcreateView.xaml',
+        '/resource:src\PresetView.xaml,BrushViewer.PresetView.xaml',
         '/resource:src\CatalogWindow.xaml,BrushViewer.CatalogWindow.xaml',
         '/resource:src\PackWindow.xaml,BrushViewer.PackWindow.xaml',
         '/resource:src\PngImportWindow.xaml,BrushViewer.PngImportWindow.xaml',

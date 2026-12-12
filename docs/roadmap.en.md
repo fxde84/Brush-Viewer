@@ -4,7 +4,7 @@
 
 First we close gaps in opening, managing and transferring brushes. Then we improve selection and comparison across large collections. The portable Windows app remains usable on its own.
 
-**12 December 2026 · [v0.7.0](https://github.com/fxde84/Brush-Viewer/releases/tag/v0.7.0).** Next up is **3.1 · Clip Studio Paint**. The numbers identify development steps. Releases are planned separately.
+**12 December 2026 · [v0.7.0](https://github.com/fxde84/Brush-Viewer/releases/tag/v0.7.0).** **3.1 · Clip Studio Paint** is in development and awaits approval. **3.2 · Krita** follows. The numbers identify development steps. Releases are planned separately.
 
 ## Order and acceptance criteria
 
@@ -12,7 +12,7 @@ First we close gaps in opening, managing and transferring brushes. Then we impro
 | --- | --- | --- |
 | 1 · Procreate | [Implemented](https://github.com/fxde84/Brush-Viewer/pull/12), iPad test pending | Combine whole brushes from multiple sources into a native set. Windows tests confirmed order and original data. Complete the [iPad import and drawing check](procreate-format-check.md) separately. |
 | 2 · Persistent library | [Implemented](https://github.com/fxde84/Brush-Viewer/pull/13) | Scan folders recursively and save favorites and tags. After restarting, find a brush by tag and open it directly. |
-| 3.1 · Clip Studio Paint | Next | Open real `.sut` files, associate previews and resources with their brush and export embedded original images. See the acceptance criteria below. |
+| 3.1 · Clip Studio Paint | [SUT import verified locally](sut-format-check.md), real texture and acceptance pending | Open real `.sut` files, associate previews and resources with their brush and export embedded original images. See the acceptance criteria below. |
 | 3.2 · Krita | Planned | Read individual `.kpp` presets and brushes in `.bundle` archives. Distinguish previews, available tips, textures and missing references. Verify resource export as in 3.1. |
 | 3.2a · Shared brush model and Photoshop | Planned | Apply findings from both imports and extend the ABR reader. Two presets sharing a mask remain individually selectable and retain separate assignments. |
 | 3.3 · Native output formats | Planned | Define which settings survive each conversion. Show differences before saving and verify the result in the target application. |

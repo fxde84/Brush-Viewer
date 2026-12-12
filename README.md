@@ -48,7 +48,7 @@ The screenshots show the same ABR collection in the light and dark themes, with 
 
 ## Folders, favorites and tags
 
-1. Open **My library** from the start screen or the bottom right of the gallery. Choose **Add folder**. FX searches that folder and its subfolders for ABR, GBR, GIH, PNG, BRUSH and BRUSHSET files. Each Procreate brush has one entry.
+1. Open **My library** from the start screen or the bottom right of the gallery. Choose **Add folder**. FX searches that folder and its subfolders for ABR, GBR, GIH, PNG, SUT, BRUSH and BRUSHSET files. Each Procreate or Clip Studio Paint brush has one entry.
 2. Select a brush, check **Mark as favorite**, enter comma-separated tags such as `watercolor, wash` and click **Save changes**.
 3. After restarting FX, open **My library** and search for `wash`. Select **Favorites only** to narrow the results. Double-click a result or choose **Open brush** to select it in the gallery or Procreate view. The library opens PNGs in their original colors with all borders intact.
 
@@ -60,7 +60,7 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 
 ![Startup screen with a central drop zone and a button to choose brush files](docs/screenshots/dropzone.png)
 
-1. Drop one or more files into the window, or use Ctrl or Shift in **Open brushes** to select several. The viewer accepts `.abr`, `.gbr`, `.gih`, `.png`, `.brush` and `.brushset`. Each import adds to the gallery. Use **All sources** to filter by file.
+1. Drop one or more files into the window, or use Ctrl or Shift in **Open brushes** to select several. The viewer accepts `.abr`, `.gbr`, `.gih`, `.png`, `.sut`, `.brush` and `.brushset`. Each import adds to the gallery. Use **All sources** to filter by file.
 2. Select a tip to preview it. Choose **Stroke** to see a sequence of stamps, or double-click the tile to zoom in.
 3. Under **Export**, choose a format and what to save. You can export the current tip, marked tips, search results or the entire collection.
 4. Under **Resolution**, choose a preset or enter the longest edge in pixels. The viewer preserves proportions and accounts for transparency at the edges when resizing. Leave the field empty to export at the original size.
@@ -68,6 +68,14 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 **Compare two strokes (new in v0.6.0).** Mark two tips, including tips from different files, and click **Compare strokes** next to **Add to pack**. The two previews share the same tip size (longest edge in pixels), spacing (percentage of that size) and stroke opacity. Drag in either preview and release to try your own path, or click **Sample stroke** to restore the example. **Original size** and **Target size** open the corresponding tip in the zoomable detail view. The comparison settings apply only to the previews.
 
 **PNG import.** Keep the image’s color and transparency, use its alpha channel as an opacity mask, or create a mask from the darker areas. The preview shows the selected mode. You can also trim empty borders.
+
+### Open Clip Studio Paint brushes (development build after v0.7.0)
+
+1. Use **Open brushes** or drag one or more `.sut` files into the window. Under **Brush presets**, search by brush name or source file. Each card identifies the available tool icon or material thumbnail.
+2. Select a card to see its tips, textures and references. Click a resource image to zoom or use **PNG** to save it at original size. Previews are excluded from export. Brushes with missing or unreadable materials keep their cards.
+3. Use **Tip gallery** for batch export, stroke comparison, custom packs and OpenRaster. Favorites and tags in **My library** apply to the entire preset. In mixed imports only Procreate brushes can be selected for Procreate sets.
+
+FX reads individual SUT presets with the Windows library `winsqlite3.dll`. Verified material layers use 8-bit grayscale and alpha. Separate texture mapping has been tested with synthetic data so far. The stroke preview uses FX settings. [Samples, limitations and pixel comparison](docs/sut-format-check.md)
 
 ### Select Procreate brushes and save a new set
 
@@ -146,6 +154,7 @@ The tests cover import, image export, scaling, drag-and-drop, update checks and 
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Abr.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Gimp.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Procreate.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Sut.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImageExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Workbench.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Catalog.ps1

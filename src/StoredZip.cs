@@ -74,9 +74,9 @@ namespace BrushViewer
             output.Write((ushort)0);
         }
 
-        internal static uint UpdateCrc(uint crc, byte[] bytes, int length)
+        internal static uint UpdateCrc(uint crc, byte[] bytes, int length, int offset = 0)
         {
-            for (int i = 0; i < length; i++) crc = (crc >> 8) ^ crcTable[(crc ^ bytes[i]) & 255];
+            for (int i = offset; i < offset + length; i++) crc = (crc >> 8) ^ crcTable[(crc ^ bytes[i]) & 255];
             return crc;
         }
 

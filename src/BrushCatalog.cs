@@ -69,12 +69,15 @@ namespace BrushViewer
         {
             var library = BrushFiles.Read(path);
             var native = library as ProcreateLibrary;
+            var sut = library as SutLibrary;
             var source = new CatalogSource
             {
                 Path = path, Length = input.Length, Modified = File.GetLastWriteTimeUtc(path).Ticks,
-                Fingerprint = native == null ? ProcreateReader.Fingerprint(input) : native.Fingerprint
+                Fingerprint = sut != null ? sut.Preset.Fingerprint :
+                    native != null ? native.Fingerprint : BrushFiles.Fingerprint(input)
             };
-            if (native != null)
+            if (sut != null) source.Add(sut.Preset.Name, sut.Preset.Identity);
+            else if (native != null)
             {
                 foreach (var brush in native.Presets) source.Add(brush.Name, PresetIdentity(brush));
             }
@@ -252,7 +255,7 @@ namespace BrushViewer
         private static bool SameContent(string path, CatalogSource old)
         {
             using (var stream = File.OpenRead(path))
-                return ProcreateReader.Fingerprint(stream) == old.Fingerprint;
+                return BrushFiles.Fingerprint(stream) == old.Fingerprint;
         }
 
         internal void RemoveFolder(string folder)

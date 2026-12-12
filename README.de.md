@@ -40,7 +40,7 @@ Beide Ansichten zeigen die Galerie mit einer geöffneten ABR-Datei.
 
 ## Ordner, Favoriten und Schlagwörter
 
-1. Öffne **Meine Bibliothek** auf der Startseite oder unten rechts in der Galerie. Wähle **Ordner hinzufügen**. FX durchsucht den Ordner und seine Unterordner nach ABR, GBR, GIH, PNG, BRUSH und BRUSHSET. Procreate-Pinsel erscheinen als ganze Pinsel.
+1. Öffne **Meine Bibliothek** auf der Startseite oder unten rechts in der Galerie. Wähle **Ordner hinzufügen**. FX durchsucht den Ordner und seine Unterordner nach ABR, GBR, GIH, PNG, SUT, BRUSH und BRUSHSET. Procreate- und Clip-Studio-Pinsel erscheinen als ganze Pinsel.
 2. Wähle einen Pinsel, aktiviere **Als Favorit markieren** und trage Schlagwörter wie `Aquarell, Lasur` ein. Klicke auf **Zuordnung speichern**.
 3. Öffne nach dem nächsten Start **Meine Bibliothek** und suche nach `Lasur`. Mit **Nur Favoriten** grenzt du die Treffer ein. Ein Doppelklick oder **Pinsel öffnen** wählt den Pinsel direkt in der Galerie oder Procreate-Ansicht aus. PNG-Dateien öffnet die Bibliothek in Originalfarbe und mit vollständigem Rand.
 
@@ -52,7 +52,7 @@ Beim Öffnen prüft FX die Ordner auf neue, geänderte und fehlende Dateien. **A
 
 ![Startansicht von FX Brush Viewer mit einer Dropzone für ABR-, GBR- und GIH-Dateien](docs/screenshots/dropzone.png)
 
-1. Ziehe eine oder mehrere Dateien ins Fenster oder markiere sie im Dialog **Pinsel öffnen** mit Strg oder Umschalt. Unterstützt werden `.abr`, `.gbr`, `.gih`, `.png`, `.brush` und `.brushset`. Jeder weitere Import ergänzt die Bibliothek. Mit **Alle Quellen** lässt sich eine einzelne Datei in der gemeinsamen Galerie anzeigen.
+1. Ziehe eine oder mehrere Dateien ins Fenster oder markiere sie im Dialog **Pinsel öffnen** mit Strg oder Umschalt. Unterstützt werden `.abr`, `.gbr`, `.gih`, `.png`, `.sut`, `.brush` und `.brushset`. Jeder weitere Import ergänzt die Bibliothek. Mit **Alle Quellen** lässt sich eine einzelne Datei in der gemeinsamen Galerie anzeigen.
 2. Wähle eine Spitze in der Galerie. **Strich** zeigt eine Vorschau aus wiederholten Abdrücken. Per Doppelklick auf eine Kachel öffnest du die Detailansicht mit Zoom.
 3. Wähle im Bereich **Export** den Umfang und das Dateiformat. Du kannst die aktuelle Spitze, markierte Spitzen, Suchtreffer oder die gesamte Sammlung speichern.
 4. Wähle unter **Auflösung** eine Vorgabe oder gib die gewünschte Länge der längsten Kante in Pixeln ein. Die App berechnet die andere Seite proportional und berücksichtigt die Transparenz an den Kanten. Für die Originalgröße bleibt das Feld leer.
@@ -60,6 +60,14 @@ Beim Öffnen prüft FX die Ordner auf neue, geänderte und fehlende Dateien. **A
 **Zwei Striche vergleichen (neu in v0.6.0).** Markiere zwei Spitzen, auch aus unterschiedlichen Dateien, und klicke neben **Zum Pack hinzufügen** auf **Strichvergleich**. Beide Vorschauen verwenden dieselbe Spitzengröße (längste Kante in Pixeln), denselben Abstand (in Prozent dieser Größe) und dieselbe Strichdeckkraft. Ziehe in einem der Felder und lass los, um deinen eigenen Strich zu vergleichen. **Beispielstrich** stellt die Beispielkurve wieder her. **Originalgröße** und **Zielgröße** öffnen die jeweilige Spitze in der Detailansicht mit Zoom. Die Vergleichseinstellungen gelten nur für die Vorschau.
 
 Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als Deckkraftmaske verwenden oder eine Helligkeitsmaske aus den dunklen Bildbereichen erstellen. Die Vorschau zeigt die gewählte Variante. Leere Ränder lassen sich zuschneiden.
+
+### Clip Studio Paint öffnen (Entwicklungsstand nach v0.7.0)
+
+1. Öffne eine oder mehrere `.sut`-Dateien über **Pinsel öffnen** oder ziehe sie ins Fenster. Unter **Pinselvorgaben** findest du jeden Pinsel über seinen Namen oder seine Quelle. Die Karte kennzeichnet das verfügbare Werkzeugsymbol oder die Materialvorschau.
+2. Wähle eine Karte. Rechts siehst du die zugeordneten Spitzen, Texturen und Verweise. Klicke für den Zoom auf ein Ressourcenbild oder speichere es über **PNG** in Originalgröße. Vorschauen bleiben von der Ausgabe ausgeschlossen. Bei fehlenden oder nicht lesbaren Materialien bleibt die Karte erhalten.
+3. Über **Spitzengalerie** verwendest du die eingebetteten Bilder für Stapelexport, Strichvergleich, eigene Packs und OpenRaster. Favoriten und Schlagwörter in **Meine Bibliothek** gelten für die gesamte Vorgabe. Bei gemischtem Import lassen sich nur Procreate-Pinsel für ein Procreate-Set markieren.
+
+FX liest einzelne SUT-Vorgaben mit der Windows-Bibliothek `winsqlite3.dll`. Geprüft sind Materialebenen mit 8-Bit-Grauwert und Alpha. Die separate Texturzuordnung ist bisher mit Testdaten geprüft. Die Strichvorschau verwendet die FX-Einstellungen. [Beispiele, Grenzen und Pixelvergleich](docs/sut-formatpruefung.md)
 
 ### Procreate-Pinsel auswählen und als Set speichern
 
@@ -132,6 +140,7 @@ Die Tests decken Import, Bildexport, Skalierung, Dropzone, Update-Prüfung und P
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Abr.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Gimp.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Procreate.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Sut.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImageExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Workbench.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Catalog.ps1

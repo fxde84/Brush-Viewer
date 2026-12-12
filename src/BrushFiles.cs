@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
 
 namespace BrushViewer
 {
@@ -14,8 +15,15 @@ namespace BrushViewer
                 { ".gih", GimpBrushes.ReadGih },
                 { ".brush", ProcreateReader.Read },
                 { ".brushset", ProcreateReader.Read },
+                { ".sut", SutReader.Read },
                 { ".png", BrushPng.Read }
             };
+
+        internal static string Fingerprint(Stream stream)
+        {
+            stream.Position = 0;
+            using (var hash = SHA256.Create()) return Convert.ToBase64String(hash.ComputeHash(stream));
+        }
 
         public static bool IsSupported(string path)
         {

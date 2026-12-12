@@ -42,7 +42,7 @@ namespace BrushViewer
                         {
                             using (var file = File.OpenRead(source.Key.Path))
                             {
-                                if (ProcreateReader.Fingerprint(file) != source.Key.Fingerprint)
+                                if (BrushFiles.Fingerprint(file) != source.Key.Fingerprint)
                                     throw new IOException(AppText.Get("PcSourceChanged"));
                                 file.Position = 0;
                                 using (var original = new ZipArchive(file, ZipArchiveMode.Read))
