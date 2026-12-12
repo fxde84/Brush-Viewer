@@ -34,6 +34,16 @@ The screenshots show the same ABR collection in the light and dark themes, with 
 
 <a id="pinsel-öffnen-und-exportieren"></a>
 
+## Folders, favorites and tags
+
+1. Open **My library** from the start screen or the bottom right of the gallery. Choose **Add folder**. FX searches that folder and its subfolders for ABR, GBR, GIH, PNG, BRUSH and BRUSHSET files. Each Procreate brush has one entry.
+2. Select a brush, check **Mark as favorite**, enter comma-separated tags such as `watercolor, wash` and click **Save changes**.
+3. After restarting FX, open **My library** and search for `wash`. Select **Favorites only** to narrow the results. Double-click a result or choose **Open brush** to select it in the gallery or Procreate view. The library opens PNGs in their original colors with all borders intact.
+
+FX stores folders, the brush index, favorites and tags locally in `%LOCALAPPDATA%\FX Brush Viewer\library.json`. **Clear library** closes the files in the current session. Your saved favorites and tags remain available in **My library**.
+
+Opening the library checks for new, modified and missing files. **Refresh** also verifies file contents. If you move a file, add the new folder if needed. FX restores assignments when the file contents identify a unique move. Missing sources and brushes that cannot be matched reliably keep their previous assignments with a status message. Confirming **Remove folder** removes library entries that belong exclusively to that folder.
+
 ## Open and export brushes
 
 ![Startup screen with a central drop zone and a button to choose brush files](docs/screenshots/dropzone.png)
@@ -126,6 +136,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Gimp.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Procreate.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImageExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Workbench.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Catalog.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Update.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-BrushPack.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-WebP.ps1

@@ -25,6 +25,7 @@ try {
         '/resource:assets\BrushViewer.ico,BrushViewer.Icon',
         '/resource:src\MainWindow.xaml,BrushViewer.MainWindow.xaml',
         '/resource:src\ProcreateView.xaml,BrushViewer.ProcreateView.xaml',
+        '/resource:src\CatalogWindow.xaml,BrushViewer.CatalogWindow.xaml',
         '/resource:src\PackWindow.xaml,BrushViewer.PackWindow.xaml',
         '/resource:src\PngImportWindow.xaml,BrushViewer.PngImportWindow.xaml',
         '/resource:src\StrokeComparison.xaml,BrushViewer.StrokeComparison.xaml',

@@ -1,0 +1,104 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource MyCatalog}" Width="945" Height="665" MinWidth="720" MinHeight="480"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}"
+        FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <Style x:Key="Input" TargetType="TextBox">
+      <Setter Property="Background" Value="{DynamicResource Card}"/>
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+      <Setter Property="Padding" Value="8,6"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="22,18">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <DockPanel Margin="0,0,0,14">
+      <Button x:Name="Refresh" DockPanel.Dock="Right" Style="{DynamicResource BaseButton}" Content="{DynamicResource CatalogRefresh}" Margin="6,0,0,0"/>
+      <Button x:Name="AddFolder" DockPanel.Dock="Right" Style="{DynamicResource BaseButton}" Content="{DynamicResource CatalogAdd}"/>
+      <TextBlock Text="{DynamicResource MyCatalog}" FontFamily="Georgia" FontSize="27" VerticalAlignment="Center"/>
+    </DockPanel>
+    <DockPanel Grid.Row="1" Margin="0,0,0,12">
+      <Button x:Name="RemoveFolder" DockPanel.Dock="Right" Content="{DynamicResource CatalogRemove}" Style="{DynamicResource Ghost}" Margin="8,0,0,0"/>
+      <ComboBox x:Name="Folders" VerticalContentAlignment="Center" Padding="6,4" AutomationProperties.Name="{DynamicResource CatalogFolders}"/>
+    </DockPanel>
+    <DockPanel Grid.Row="2" Margin="0,0,0,10">
+      <CheckBox x:Name="Favorites" DockPanel.Dock="Right" Foreground="{DynamicResource Ink}" VerticalAlignment="Center" Margin="16,0,0,0"
+                Content="{DynamicResource CatalogFavorites}"/>
+      <Grid>
+        <TextBox x:Name="Search" Style="{StaticResource Input}" AutomationProperties.Name="{DynamicResource CatalogSearch}"/>
+        <TextBlock x:Name="SearchHint" Text="{DynamicResource CatalogSearch}" Foreground="{DynamicResource Muted}" Margin="10,0"
+                   VerticalAlignment="Center" IsHitTestVisible="False"/>
+      </Grid>
+    </DockPanel>
+    <Grid Grid.Row="3">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="265"/></Grid.ColumnDefinitions>
+      <Grid Margin="0,0,14,0">
+        <ListBox x:Name="Results" Background="{DynamicResource Card}" Foreground="{DynamicResource Ink}" BorderBrush="{DynamicResource Line}"
+                 HorizontalContentAlignment="Stretch" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 VirtualizingPanel.VirtualizationMode="Recycling" AutomationProperties.Name="{DynamicResource BrushLibrary}">
+          <ListBox.ItemContainerStyle>
+            <Style TargetType="ListBoxItem">
+              <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+              <Setter Property="Template">
+                <Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                  <Border x:Name="Row" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="5" Margin="2,1" Padding="6,5">
+                    <ContentPresenter HorizontalAlignment="Stretch"/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Selected}"/><Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate></Setter.Value>
+              </Setter>
+            </Style>
+          </ListBox.ItemContainerStyle>
+          <ListBox.ItemTemplate><DataTemplate>
+            <DockPanel ToolTip="{Binding PathLabel}">
+              <TextBlock Width="23" Text="{Binding Star}" FontSize="16" Foreground="{DynamicResource Accent}"/>
+              <StackPanel>
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource Ink}" TextTrimming="CharacterEllipsis"/>
+                <TextBlock TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}" FontSize="12">
+                  <Run Text="{Binding FileName, Mode=OneWay}"/><Run Text="   "/><Run Text="{Binding Tags, Mode=OneWay}"/>
+                </TextBlock>
+                <TextBlock Text="{Binding Status}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Accent}" FontSize="12">
+                  <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+                    <DataTrigger Binding="{Binding Status}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                  </Style.Triggers></Style></TextBlock.Style>
+                </TextBlock>
+              </StackPanel>
+            </DockPanel>
+          </DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{DynamicResource Muted}"
+                   Margin="18" TextAlignment="Center" TextWrapping="Wrap" IsHitTestVisible="False"/>
+      </Grid>
+      <Border Grid.Column="1" Background="{DynamicResource Panel}" CornerRadius="8" Padding="14">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel x:Name="Editor">
+            <Border Background="{DynamicResource Paper}" CornerRadius="5" Height="104" Padding="7">
+              <Image x:Name="Preview" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+            </Border>
+            <TextBlock Text="{Binding SelectedItem.Name, ElementName=Results}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,4"/>
+            <TextBlock Text="{Binding SelectedItem.PathLabel, ElementName=Results}" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12"/>
+            <TextBlock Text="{Binding SelectedItem.Status, ElementName=Results}" TextWrapping="Wrap" Foreground="{DynamicResource Accent}"/>
+            <CheckBox x:Name="Favorite" Content="{DynamicResource CatalogFavorite}" Foreground="{DynamicResource Ink}" Margin="0,14,0,12"/>
+            <Label Content="{DynamicResource CatalogTags}" Foreground="{DynamicResource Ink}" Target="{Binding ElementName=Tags}" Padding="0,0,0,5"/>
+            <TextBox x:Name="Tags" Style="{StaticResource Input}" TextWrapping="Wrap" MinHeight="40" MaxLength="1024"/>
+            <Button x:Name="Save" Content="{DynamicResource CatalogSave}" Style="{DynamicResource BaseButton}" Margin="0,8,0,8"/>
+            <Button x:Name="Open" Content="{DynamicResource CatalogOpen}" Style="{DynamicResource Primary}"/>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+    <DockPanel Grid.Row="4" Margin="0,12,0,0">
+      <Button x:Name="Close" DockPanel.Dock="Right" Style="{DynamicResource BaseButton}" Content="{DynamicResource Close}" Margin="8,0,0,0"/>
+      <Button x:Name="Errors" DockPanel.Dock="Right" Style="{DynamicResource Ghost}" Visibility="Collapsed"/>
+      <TextBlock x:Name="Status" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+    </DockPanel>
+  </Grid>
+</Window>

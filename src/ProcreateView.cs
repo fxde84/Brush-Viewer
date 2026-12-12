@@ -87,6 +87,17 @@ namespace BrushViewer
             UpdateButtons();
         }
 
+        internal bool SelectPreset(CatalogBrush brush)
+        {
+            var preset = presets.FirstOrDefault(p => String.Equals(p.SourcePath, brush.PathLabel, StringComparison.OrdinalIgnoreCase)
+                && p.Library.Fingerprint == brush.Source.Fingerprint && CatalogSource.PresetIdentity(p) == brush.Identity);
+            if (preset == null) return false;
+            search.Clear();
+            cards.SelectedItem = preset;
+            cards.ScrollIntoView(preset);
+            return true;
+        }
+
         internal void Clear()
         {
             foreach (var brush in presets) brush.PropertyChanged -= MarkChanged;

@@ -383,11 +383,16 @@
         </Border>
         <TextBlock x:Name="DropTitle" Text="{DynamicResource DropFiles}" FontSize="31" Style="{StaticResource SectionTitle}" TextAlignment="Center" TextWrapping="Wrap"/>
         <TextBlock Text="{DynamicResource DropFormats}" Foreground="{DynamicResource Muted}" FontSize="14" TextAlignment="Center" Margin="0,7,0,18"/>
-        <Button x:Name="DropOpenButton" Content="{DynamicResource SelectFiles}" Style="{StaticResource Primary}" HorizontalAlignment="Center" Padding="16,7"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+          <Button x:Name="DropOpenButton" Content="{DynamicResource SelectFiles}" Style="{StaticResource Primary}" Padding="16,7"/>
+          <Button x:Name="DropCatalogButton" Content="{DynamicResource MyCatalog}" Style="{StaticResource BaseButton}" Margin="8,0,0,0"/>
+        </StackPanel>
       </StackPanel>
     </Grid>
     <Border Grid.Row="3" Background="{DynamicResource WindowBar}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="20,0">
       <DockPanel>
+        <Button x:Name="CatalogButton" DockPanel.Dock="Right" Style="{StaticResource Ghost}" Foreground="{DynamicResource Accent}"
+                Content="{DynamicResource MyCatalog}" Margin="12,0,0,0" Visibility="Collapsed"/>
         <TextBlock x:Name="PositionText" DockPanel.Dock="Right" Style="{StaticResource Meta}" VerticalAlignment="Center" Margin="10,0,0,0"/>
         <Button x:Name="CancelButton" DockPanel.Dock="Right" Visibility="Collapsed" Style="{StaticResource Ghost}" Content="{DynamicResource Cancel}"/>
         <Ellipse DockPanel.Dock="Left" Width="6" Height="6" Fill="{DynamicResource Accent}" Margin="0,0,8,0"/>
