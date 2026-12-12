@@ -12,7 +12,7 @@ The portable app runs on Windows 10 and 11 with .NET Framework 4.8. Double-click
 
 To try it, drop a brush file into the window, select a tip and choose **PNG** under **Export**. To collect tips from several files, choose **Add to pack**.
 
-Version 0.5.0 introduced Procreate import and OpenRaster export. Starting with v0.5.1, the app checks GitHub for a newer stable release in the background at startup. **Open download** opens the release page, where you can download the new EXE yourself. **Later** hides the notice until the next start.
+In v0.5.1 and v0.6.0, **Open download** in the startup notice opens the page for that release. **Later** hides the notice until the next start.
 
 ### Version and updates from v0.7.0
 
@@ -26,11 +26,13 @@ The **About** button at the bottom right shows the running version. Click it to 
 
 The folder must be writable. If there is no verifiable EXE or replacement fails, use **All releases** to download manually.
 
+![About in FX Brush Viewer v0.7.0 showing the installed and latest stable versions, the update check and version history](docs/screenshots/ueber.png)
+
 <a id="atelier-oberfläche"></a>
 
 ## Atelier interface
 
-The screenshots show the same ABR collection in the light and dark themes, with the interface set to German.
+The screenshots in this guide show FX Brush Viewer v0.7.0 with the interface set to German. Both gallery views use the same ABR collection.
 
 <a id="hell"></a>
 
@@ -44,11 +46,11 @@ The screenshots show the same ABR collection in the light and dark themes, with 
 
 ![Dark theme showing the same gallery, tip preview and export options](docs/screenshots/atelier-dunkel.png)
 
-<a id="pinsel-öffnen-und-exportieren"></a>
-
 ## Folders, favorites and tags
 
-1. Open **My library** from the start screen or the bottom right of the gallery. Choose **Add folder**. FX searches that folder and its subfolders for ABR, GBR, GIH, PNG, SUT, KPP, BUNDLE, BRUSH and BRUSHSET files. Each Procreate, Clip Studio Paint or Krita brush has one entry.
+![My library filtered by the Atelier tag, with a brush preview, favorites and saved tags](docs/screenshots/bibliothek.png)
+
+1. Open **My library** from the start screen or the bottom right of the gallery. Choose **Add folder**. FX searches that folder and its subfolders for ABR, GBR, GIH, PNG, BRUSH and BRUSHSET files. Each Procreate brush has one entry. The development build also creates a separate entry for each Clip Studio Paint (SUT) and Krita (KPP and BUNDLE) preset.
 2. Select a brush, check **Mark as favorite**, enter comma-separated tags such as `watercolor, wash` and click **Save changes**.
 3. After restarting FX, open **My library** and search for `wash`. Select **Favorites only** to narrow the results. Double-click a result or choose **Open brush** to select it in the gallery or Procreate view. The library opens PNGs in their original colors with all borders intact.
 
@@ -56,16 +58,20 @@ FX stores folders, the brush index, favorites and tags locally in `%LOCALAPPDATA
 
 Opening the library checks for new, modified and missing files. **Refresh** also verifies file contents. If you move a file, add the new folder if needed. FX restores assignments when the file contents identify a unique move. Missing sources and brushes that cannot be matched reliably keep their previous assignments with a status message. Confirming **Remove folder** removes library entries that belong exclusively to that folder.
 
+<a id="pinsel-öffnen-und-exportieren"></a>
+
 ## Open and export brushes
 
-![Startup screen with a central drop zone and a button to choose brush files](docs/screenshots/dropzone.png)
+![Startup screen with a drop zone for ABR, GBR, GIH, PNG and Procreate files, plus a button for My library](docs/screenshots/dropzone.png)
 
-1. Drop one or more files into the window, or use Ctrl or Shift in **Open brushes** to select several. The viewer accepts `.abr`, `.gbr`, `.gih`, `.png`, `.sut`, `.kpp`, `.bundle`, `.brush` and `.brushset`. Each import adds to the gallery. Use **All sources** to filter by file.
+1. Drop one or more files into the window, or use Ctrl or Shift in **Open brushes** to select several. The viewer accepts `.abr`, `.gbr`, `.gih`, `.png`, `.brush` and `.brushset`. The development build also accepts `.sut`, `.kpp` and `.bundle`. Each import adds to the gallery. Use **All sources** to filter by file.
 2. Select a tip to preview it. Choose **Stroke** to see a sequence of stamps, or double-click the tile to zoom in.
 3. Under **Export**, choose a format and what to save. You can export the current tip, marked tips, search results or the entire collection.
 4. Under **Resolution**, choose a preset or enter the longest edge in pixels. The viewer preserves proportions and accounts for transparency at the edges when resizing. Leave the field empty to export at the original size.
 
-**Compare two strokes (new in v0.6.0).** Mark two tips, including tips from different files, and click **Compare strokes** next to **Add to pack**. The two previews share the same tip size (longest edge in pixels), spacing (percentage of that size) and stroke opacity. Drag in either preview and release to try your own path, or click **Sample stroke** to restore the example. **Original size** and **Target size** open the corresponding tip in the zoomable detail view. The comparison settings apply only to the previews.
+**Compare two brush tips.** Mark two tips, including tips from different files, and click **Compare strokes** next to **Add to pack**. The two previews share the same tip size (longest edge in pixels), spacing (percentage of that size) and stroke opacity. Drag in either preview and release to try your own path, or click **Sample stroke** to restore the example. **Original size** and **Target size** open the corresponding tip in the zoomable detail view. The comparison settings apply only to the previews.
+
+![Stroke comparison with two tips on the same curve and shared size, spacing and opacity controls](docs/screenshots/strichvergleich.png)
 
 **PNG import.** Keep the image’s color and transparency, use its alpha channel as an opacity mask, or create a mask from the darker areas. The preview shows the selected mode. You can also trim empty borders.
 
@@ -86,6 +92,8 @@ FX reads individual SUT presets with the Windows library `winsqlite3.dll`. Verif
 FX does not emulate Krita’s painting engine or write Krita presets. [Test files, limitations and pixel comparison](docs/krita-format-check.md)
 
 ### Select Procreate brushes and save a new set
+
+![Procreate brushes from two files, showing the selected brush’s shape and grain and the order for the new set](docs/screenshots/procreate-pinsel.png)
 
 1. Open one or more `.brush` or `.brushset` files. **Procreate brushes** shows a card for each brush with its name, source file and embedded stroke preview when available. **Find brushes** searches brush names and source filenames.
 2. Select a card to inspect its **Shape**, **Grain** and the **Second tip** of a dual brush. Click a resource image to zoom or **PNG** to export it at its original size. For built-in resources, FX shows the Procreate library reference. Brushes without an embedded shape can also be marked.
@@ -113,7 +121,7 @@ Use **Add to pack** for the current tip or **Add marked to pack** for several ti
 - **Export preview sheet** creates a numbered PNG overview with names and original dimensions. Packs with more than 60 tips produce a ZIP containing several PNG pages.
 - **Export pack** writes files for use in other programs. Choose the pack format and the resolution.
 
-![My Pack in the dark theme with three tips from two source files](docs/screenshots/eigenes-pack.png)
+![My Pack in the dark theme with labels for matching pixels and buttons to save or open the project](docs/screenshots/eigenes-pack.png)
 
 | Pack format | Output |
 | --- | --- |
