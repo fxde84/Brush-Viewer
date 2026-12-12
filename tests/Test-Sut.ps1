@@ -1,4 +1,4 @@
-param([string] $SampleArchive)
+param([string] $SampleArchive, [string] $MaterialFolder)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem, PresentationFramework
 $project = Split-Path -Parent $PSScriptRoot
@@ -36,6 +36,55 @@ function Invoke-SutButton($button) {
     $button.RaiseEvent([Windows.RoutedEventArgs]::new([Windows.Controls.Button]::ClickEvent,$button))
 }
 
+function Add-SutDigests($lib, $digests, $sha) {
+    $png = Join-Path $directory 'local.png'
+    foreach ($tip in $lib.Brushes) {
+        [BrushViewer.BrushImages]::Save($tip,$png,'Png',$true)
+        $decoded = [BrushViewer.BrushFiles]::Read($png).Brushes[0]
+        $pixels = [IO.MemoryStream]::new()
+        try {
+            $pixels.Write([BitConverter]::GetBytes([int]$decoded.Width),0,4)
+            $pixels.Write([BitConverter]::GetBytes([int]$decoded.Height),0,4)
+            $pixels.Write($decoded.Bgra,0,$decoded.Bgra.Length)
+            $pixels.Position = 0
+            $digests.Write($sha.ComputeHash($pixels),0,32)
+        } finally { $pixels.Dispose() }
+    }
+}
+
+function Test-SutSamples {
+    $expected = [ordered]@{
+        'Smear.sut' = '93a0887777c76eb0a6b4e5f55f90602e1c2268ede466950b50ddc1cafba3d92b'
+        'Sample.sut' = '23c2637dcb3e07c754e947a5ee0a8ae9f473317132f0c6654d41e1b720055814'
+        'Perlenkette.sut' = '3e310746d9d732f24d270f00e42d97c66c41a655931c1270097c4666b50fee95'
+    }
+    $sources = [string[]]@($expected.Keys | ForEach-Object { (Resolve-Path -LiteralPath (Join-Path $MaterialFolder $_)).ProviderPath })
+    Invoke-SutButton $window.FindName('ClearLibraryButton')
+    $task = $bench.OpenFilesAsync($sources)
+    Wait-Sut { $task.IsCompleted }
+    $task.GetAwaiter().GetResult() | Out-Null
+    Assert-Sut ($cards.Items.Count -eq 3 -and $entries.Count -eq 9) 'three SUT presets and nine resources'
+    $view.FindName('Search').Text = 'sample.sut'
+    Assert-Sut ($cards.Items.Count -eq 1 -and $cards.SelectedItem.Resources[3].Label -match 'Secondary brush.*Drawing paper') 'secondary texture'
+    $view.FindName('Search').Text = ''
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        foreach ($source in $sources) {
+            $name = [IO.Path]::GetFileName($source)
+            $lib = [BrushViewer.BrushFiles]::Read($source)
+            Assert-Sut ($lib.Preset.Preview -and !$lib.Warnings.Count) $name
+            $digests = [IO.MemoryStream]::new()
+            try {
+                Add-SutDigests $lib $digests $sha
+                $digests.Position = 0
+                $digest = [BitConverter]::ToString($sha.ComputeHash($digests)).Replace('-','')
+                Assert-Sut ($digest -eq $expected[$name]) "$name dimensions and BGRA ($digest)"
+            } finally { $digests.Dispose() }
+        }
+    } finally { $sha.Dispose() }
+    Write-Output 'OK: real SUT materials, three cards and nine original PNGs including color and dual brush textures.'
+}
+
 # Optional local check. The public collection is never bundled or fetched by CI.
 function Test-SutArchive {
     Assert-Sut ((Get-FileHash -LiteralPath $SampleArchive -Algorithm SHA256).Hash -eq '780f55737750c57cedddfe7c133ea68928ed0b1530655cd2a20fd7b65a695bf5') 'unexpected source archive'
@@ -43,7 +92,6 @@ function Test-SutArchive {
     $digests = [IO.MemoryStream]::new()
     $sha = [Security.Cryptography.SHA256]::Create()
     $source = Join-Path $directory 'local.sut'
-    $png = Join-Path $directory 'local.png'
     $files = 0
     try {
         foreach ($member in $archive.Entries) {
@@ -52,24 +100,38 @@ function Test-SutArchive {
             $lib = [BrushViewer.BrushFiles]::Read($source)
             Assert-Sut ($lib.Preset.Preview -and $lib.Brushes.Count -and !$lib.Warnings.Count) $member.Name
             $files++
-            foreach ($tip in $lib.Brushes) {
-                [BrushViewer.BrushImages]::Save($tip,$png,'Png',$true)
-                $decoded = [BrushViewer.BrushFiles]::Read($png).Brushes[0]
-                $pixels = [IO.MemoryStream]::new()
-                try {
-                    $pixels.Write([BitConverter]::GetBytes([int]$decoded.Width),0,4)
-                    $pixels.Write([BitConverter]::GetBytes([int]$decoded.Height),0,4)
-                    $pixels.Write($decoded.Bgra,0,$decoded.Bgra.Length)
-                    $pixels.Position = 0
-                    $digests.Write($sha.ComputeHash($pixels),0,32)
-                } finally { $pixels.Dispose() }
-            }
+            Add-SutDigests $lib $digests $sha
         }
         $digests.Position = 0
         $digest = [BitConverter]::ToString($sha.ComputeHash($digests)).Replace('-','')
         Assert-Sut ($files -eq 123 -and $digests.Length -eq 204 * 32 -and $digest -eq '7b1db7f9ae3687168f70b968b9aaf1eb4687e5c76ccd4d01e64421ef3c7f2381') "source dimensions and pixels ($files files, $digest)"
         Write-Output 'OK: 123 SUT files, 204 PNGs in reference order, dimensions and decoded pixels match independent baseline.'
     } finally { $archive.Dispose(); $sha.Dispose(); $digests.Dispose() }
+}
+
+function Test-SutMaterials {
+    foreach ($case in 'conflict','duplicate','dual') {
+        $path = Join-Path $directory "$case.sut"
+        Expand-Sut $case $path
+        $result = [BrushViewer.BrushFiles]::Read($path)
+        $refs = $result.Preset.Resources
+        Assert-Sut ($refs.Count -eq 4) 'two active tips and two independent textures'
+        if ($case -ne 'dual') {
+            Assert-Sut (!$result.Brushes.Count -and !$result.Preset.Preview -and $result.Warnings.Count) "ambiguous $case"
+            continue
+        }
+        Assert-Sut ($result.Brushes.Count -eq 4 -and $result.Preset.Preview -and !$result.Warnings.Count) 'complete match by type and layer'
+        Assert-Sut ($refs[2].Label -match 'second' -and $refs[3].Label -match 'grain' -and $refs[0].Detail -match 'Dateiname|filename') 'dual labels and inferred match'
+        for ($i = 0; $i -lt 4; $i++) {
+            $png = Join-Path $directory "dual$i.png"
+            [BrushViewer.BrushImages]::Save($result.Brushes[$i],$png,'Png',$false)
+            $decoded = [BrushViewer.BrushFiles]::Read($png).Brushes[0]
+            $expected = [byte[]]@(0,0,0,(40+$i),0,0,0,127,0,0,0,255,0,0,0,3,0,0,0,0,0,0,0,9)
+            if ($i -eq 0) { $expected = [byte[]]@(7,42,171,40,81,49,255,127,200,202,205,255,0,0,0,3,30,60,90,0,0,0,0,9) }
+            if ($i -eq 2) { $expected = [byte[]]@(100,100,100,42,160,160,160,127,200,200,200,255,0,0,0,3,0,0,0,0,0,0,0,9) }
+            Assert-Sut ($decoded.Width -eq 3 -and $decoded.Height -eq 2 -and [Convert]::ToBase64String($decoded.Bgra) -ceq [Convert]::ToBase64String($expected)) "dual BGRA pixels $i"
+        }
+    }
 }
 
 function Test-SutCatalog {
@@ -104,6 +166,7 @@ function Test-SutCatalog {
 }
 
 try {
+    Test-SutMaterials
     $multi = Join-Path $folder 'sample.SUT'
     $icon = Join-Path $folder 'solo.sut'
     Expand-Sut multi $multi
@@ -193,6 +256,7 @@ try {
     Assert-Sut (!$cards.Items[0].CanJoinSet -and !$cards.Items[1].CanJoinSet -and $cards.Items[2].CanJoinSet) 'Procreate set membership restricted to Procreate'
     $cards.Items[2].Marked = $true
     Assert-Sut ($view.FindName('Order').Items.Count -eq 1) 'only Procreate brush added'
+    if ($MaterialFolder) { Test-SutSamples }
     $window.Close()
     $window = $null
     if ($SampleArchive) { Test-SutArchive }

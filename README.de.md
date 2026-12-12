@@ -67,7 +67,7 @@ Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als De
 2. Wähle eine Karte. Rechts siehst du die zugeordneten Spitzen, Texturen und Verweise. Klicke für den Zoom auf ein Ressourcenbild oder speichere es über **PNG** in Originalgröße. Vorschauen bleiben von der Ausgabe ausgeschlossen. Bei fehlenden oder nicht lesbaren Materialien bleibt die Karte erhalten.
 3. Über **Spitzengalerie** verwendest du die eingebetteten Bilder für Stapelexport, Strichvergleich, eigene Packs und OpenRaster. Favoriten und Schlagwörter in **Meine Bibliothek** gelten für die gesamte Vorgabe. Bei gemischtem Import lassen sich nur Procreate-Pinsel für ein Procreate-Set markieren.
 
-FX liest einzelne SUT-Vorgaben mit der Windows-Bibliothek `winsqlite3.dll`. Geprüft sind Materialebenen mit 8-Bit-Grauwert und Alpha. Die separate Texturzuordnung ist bisher mit Testdaten geprüft. Die Strichvorschau verwendet die FX-Einstellungen. [Beispiele, Grenzen und Pixelvergleich](docs/sut-formatpruefung.md)
+FX liest einzelne SUT-Vorgaben mit der Windows-Bibliothek `winsqlite3.dll`. Geprüft sind Alphamasken sowie Grau- und Farbbilder mit Transparenz. Bei aktiven Doppelpinseln zeigt FX die Spitzen und Texturen des zweiten Pinsels getrennt an. Fehlen die Materialpfade, kennzeichnet FX eindeutige Zuordnungen nach Materialtyp und Dateiname. Die Strichvorschau verwendet die FX-Einstellungen. [Beispiele, Grenzen und Pixelvergleich](docs/sut-formatpruefung.md)
 
 ### Procreate-Pinsel auswählen und als Set speichern
 

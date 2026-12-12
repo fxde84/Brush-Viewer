@@ -29,7 +29,7 @@
   "faq": [
     {
       "frage": "Kann ich Clip-Studio-Paint-Pinsel öffnen?",
-      "antwort": "Die veröffentlichte Version v0.7.0 unterstützt noch keine SUT-Dateien. Im Entwicklungsstand kannst du einzelne SUT-Pinsel ansehen und unterstützte eingebettete Graustufenbilder in Originalgröße exportieren."
+      "antwort": "Die veröffentlichte Version v0.7.0 unterstützt noch keine SUT-Dateien. Im Entwicklungsstand kannst du einzelne SUT-Pinsel ansehen und unterstützte eingebettete Spitzen und Texturen in Originalgröße exportieren."
     },
     {
       "frage": "Kann ich das Tool kostenlos nutzen?",
