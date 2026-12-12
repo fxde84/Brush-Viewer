@@ -18,6 +18,8 @@ Six real ABR 6.2 files yielded 217 presets and 105 masks. In file A, three prese
 
 A separate Python reader parsed descriptors and sample blocks. Names, order, spacing and mappings for primary and active secondary tips matched. Active pattern references were compared by ID. Pillow decoded the PackBits data and the original-size PNGs exported by FX. For all 105 images the dimensions and SHA-256 digest of the decoded 8-bit alpha channel matched the reference. Three masks were uncompressed. The repository excludes the six original files.
 
+With v0.8.0, all 105 masks were exported to a fresh folder and overwritten three times in place. File hashes matched across all four runs. A previously observed write error did not recur. Its cause remains unknown.
+
 ## Available information
 
 - ABR 6, 7, 9 and 10 with subversion 1 or 2 can store presets in `desc`. FX links `Brsh/sampledData` to a unique ID in `samp`. Missing or ambiguous references stay visible. The tip gallery includes readable masks without a preset.

@@ -18,6 +18,8 @@ Sechs echte ABR-6.2-Dateien lieferten 217 Vorgaben und 105 Masken. In Datei A ve
 
 Ein separater Python-Leser wertete die Deskriptoren und die Maskenblöcke aus. Namen, Reihenfolge, Abstände und Zuordnung der Haupt- und aktiven Zweitspitzen stimmten überein. Aktive Musterverweise wurden anhand ihrer Kennungen verglichen. Pillow dekodierte die PackBits-Daten und die von FX in Originalgröße exportierten PNGs. Bei allen 105 Bildern stimmten die Maße und der SHA-256-Wert der dekodierten 8-Bit-Deckkraft mit der Referenz überein. Drei Masken waren unkomprimiert. Die sechs Originaldateien sind nicht Bestandteil des Repositorys.
 
+Mit v0.8.0 wurden alle 105 Masken in einem neuen Ordner exportiert und anschließend dreimal am selben Ort überschrieben. In allen vier Durchläufen stimmten die Dateiprüfsummen überein. Ein zuvor einmal beobachteter Schreibfehler trat dabei nicht erneut auf. Seine Ursache ist ungeklärt.
+
 ## Was FX anzeigt
 
 - ABR 6, 7, 9 und 10 mit Unterversion 1 oder 2 können Vorgaben im Abschnitt `desc` enthalten. FX verbindet `Brsh/sampledData` mit einer eindeutigen Kennung in `samp`. Fehlende oder doppelte Kennungen bleiben sichtbar. Die Spitzengalerie enthält auch lesbare Masken ohne zugehörige Vorgabe.

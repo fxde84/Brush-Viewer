@@ -2,7 +2,7 @@
 
 **English** · [Deutsch](krita-formatpruefung.md) · [User guide](../README.md)
 
-**12 December 2026 · Step 3.2** – Local Windows tests produced 261 presets with previews and 370 original-size PNG exports. All dimensions and decoded pixels matched the independent reference. A comparison inside Krita is still pending.
+**12 December 2026 · Step 3.2** – Local Windows tests produced 261 presets with previews and 370 original-size PNG exports. All dimensions and decoded pixels matched the independent reference. Ten previews were also compared with Krita 5.3.5.
 
 ## Files tested
 
@@ -35,7 +35,15 @@ Counts reflect each use of an image. GIH frames count individually. A shared tip
 - The 2.2 sample stores a double Base64-encoded texture. For the bad MD5 sample FX skips the obsolete CDATA value of `PatternMD5`. Resource and manifest checks remain active.
 - Tests compare 8-bit color values including transparency. FX excludes PNG originals above eight bits per channel from export. FX does not copy ICC profiles. Color-managed applications may display the result differently.
 
-## Data for 3.2a
+## Comparison with Krita 5.3.5 on Windows
+
+The three standalone presets Basic-5 Size, WaterC Basic Lines-Dry and WaterC Basic Lines-Wet-Pattern and the Krita 4 and RGBA bundles came from the portable build. Each of these five files matched the corresponding test input above by SHA-256.
+
+Krita’s `kritarunner` (build `1706bc8`) provided the names through `Krita.instance().resources("preset")` and the previews through `image()`. The three standalone presets, Stamp Sparkles and all six RGBA presets matched FX in dimensions (200 × 200 pixels) and SHA-256 of decoded BGRA pixels. Krita displays spaces in place of underscores for these names. FX shows the stored name.
+
+Krita’s brush list includes `fairy-dust.gih` with a 128 × 128 preview as well as `rake_sparse.png` and `rock_pitted.gih`. Krita can access the latter two outside the RGBA bundle. When reading just that bundle, FX therefore flags the external masking tips for Rake and Impasto. This comparison covers resources and previews. Drawing and stroke equivalence remain untested.
+
+## Resource mapping
 
 FX reads the name from `Preset/@name` with a filename fallback, the engine from `paintopid` and the preview from the KPP image. Source and internal KPP path distinguish bundle presets. Individual KPP files use the file’s SHA-256 digest for identification. A shared tip alone cannot identify a preset.
 

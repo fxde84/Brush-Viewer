@@ -79,6 +79,11 @@ try {
     [BrushViewer.BrushImages]::Save($wet.Resources[0].Tip,$png,'Png',$false)
     $saved = [BrushViewer.BrushFiles]::Read($png).Brushes[0]
     Assert-Abr ($saved.Width -eq 2 -and $saved.Height -eq 2 -and ($saved.Bgra[3,7,11,15] -join ',') -ceq '0,1,150,255') 'PNG alpha at original size'
+    $pngHash = (Get-FileHash -LiteralPath $png).Hash
+    foreach ($pass in 1..3) {
+        [BrushViewer.BrushImages]::Save($wet.Resources[0].Tip,$png,'Png',$true)
+        Assert-Abr ((Get-FileHash -LiteralPath $png).Hash -eq $pngHash) "repeat export $pass"
+    }
     $other = Read-AbrExample procedural
     Assert-Abr ($other.Presets.Count -eq 2 -and $other.Brushes.Count -eq 0 -and $other.Presets[0].Preview -and
         !$other.Presets[1].Preview -and !$other.Presets[0].Resources[0].Embedded) 'computed simulation and missing reference'
@@ -93,8 +98,29 @@ try {
     Assert-Abr ($rows.Count -eq 1 -and $rows[0].Favorite -and $rows[0].Tags -eq 'Ink' -and $rows[0].Available) 'unique migration'
     Assert-Abr ([IO.File]::ReadAllText("$file.pre-abr.bak") -ceq $before) 'exact catalog backup'
     New-OldCatalog damaged
+    $damagedCatalog = [IO.File]::ReadAllText($file)
     $rows = @(Read-AbrCatalog)
+    $backups = @(Get-ChildItem -LiteralPath $directory -Filter 'library.json.pre-abr-*.bak')
+    Assert-Abr ($backups.Count -eq 1 -and [IO.File]::ReadAllText($backups[0].FullName) -ceq $damagedCatalog -and
+        [IO.File]::ReadAllText("$file.pre-abr.bak") -ceq $before) 'backup collision preserves both originals'
+    $null = Read-AbrCatalog
+    Assert-Abr (@(Get-ChildItem -LiteralPath $directory -Filter 'library.json.pre-abr-*.bak').Count -eq 1) 'backup only once'
     Assert-Abr ($rows.Count -eq 2 -and !$rows[0].Favorite -and !$rows[1].Available -and $rows[1].Favorite) 'partial list cannot imply a unique match'
+    # The source can be offline during the very first refresh after an update.
+    New-OldCatalog unique
+    $offline = "$path.offline"
+    [IO.File]::Move($path,$offline)
+    $rows = @(Read-AbrCatalog)
+    Assert-Abr ($rows.Count -eq 1 -and !$rows[0].Available -and $rows[0].Favorite -and
+        $rows[0].Tags -eq 'Ink') 'offline legacy source retains annotations'
+    $savedBackups = @(Get-ChildItem -LiteralPath $directory -Filter 'library.json.pre-abr*.bak')
+    [IO.File]::Move($offline,$path)
+    $rows = @(Read-AbrCatalog)
+    Assert-Abr ($rows.Count -eq 1 -and $rows[0].Available -and $rows[0].Favorite -and
+        $rows[0].Tags -eq 'Ink' -and $rows[0].Name -ceq 'Sprenkel fein') 'migrate when source returns'
+    Assert-Abr ($savedBackups.Count -eq 3 -and
+        @(Get-ChildItem -LiteralPath $directory -Filter 'library.json.pre-abr*.bak').Count -eq $savedBackups.Count) 'one backup even when offline'
+
     New-OldCatalog shared
     $rows = @(Read-AbrCatalog)
     Assert-Abr ($rows.Count -eq 3 -and !$rows[0].Favorite -and !$rows[1].Favorite -and

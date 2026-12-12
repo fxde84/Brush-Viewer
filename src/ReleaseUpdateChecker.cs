@@ -72,7 +72,7 @@ namespace BrushViewer
 
         internal async Task<ReleaseUpdate> GetLatestAsync(CancellationToken cancellationToken)
         {
-            Version current;
+            string[] current;
             bool currentIsPrerelease;
             if (!TryReadVersion(runningVersion, out current, out currentIsPrerelease)) return null;
 
@@ -84,7 +84,7 @@ namespace BrushViewer
                     using (var body = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
                     {
                         var release = (GitHubRelease)new DataContractJsonSerializer(typeof(GitHubRelease)).ReadObject(body);
-                        Version latest;
+                        string[] latest;
                         bool latestIsPrerelease;
                         if (release == null || release.Draft || release.Prerelease ||
                             !TryReadVersion(release.Tag, out latest, out latestIsPrerelease) || latestIsPrerelease)
@@ -97,7 +97,8 @@ namespace BrushViewer
                             digest = asset.Digest;
                             break;
                         }
-                        int comparison = latest == current && currentIsPrerelease ? 1 : latest.CompareTo(current);
+                        int comparison = CompareCore(latest, current);
+                        if (comparison == 0 && currentIsPrerelease) comparison = 1;
                         return new ReleaseUpdate(release.Tag, comparison, digest);
                     }
                 }
@@ -106,14 +107,29 @@ namespace BrushViewer
             catch (OperationCanceledException) { return null; }
             catch (IOException) { return null; }
             catch (SerializationException) { return null; }
+            catch (UriFormatException) { return null; }
             catch (XmlException) { return null; }
         }
 
-        private static bool TryReadVersion(string label, out Version version, out bool prerelease)
+        private static bool TryReadVersion(string label, out string[] version, out bool prerelease)
         {
             var match = VersionTag.Match(label ?? String.Empty);
             prerelease = match.Groups["prerelease"].Success;
-            return Version.TryParse(match.Groups["core"].Value, out version);
+            version = match.Success ? match.Groups["core"].Value.Split('.') : null;
+            return match.Success;
+        }
+
+        // VersionTag excludes leading zeroes. Compare digit counts before digits so
+        // release numbers are independent of the integer limits of System.Version.
+        private static int CompareCore(string[] left, string[] right)
+        {
+            for (int i = 0; i < left.Length; i++)
+            {
+                int order = left[i].Length.CompareTo(right[i].Length);
+                if (order == 0) order = String.CompareOrdinal(left[i], right[i]);
+                if (order != 0) return order;
+            }
+            return 0;
         }
 
         [DataContract]

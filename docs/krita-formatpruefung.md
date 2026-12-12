@@ -2,7 +2,7 @@
 
 [English](krita-format-check.md) · **Deutsch** · [Anleitung](../README.de.md)
 
-**12. Dezember 2026 · Schritt 3.2** – Der lokale Windows-Test ergab 261 Vorgaben mit Vorschau und 370 PNG-Exporte in Originalgröße. Alle Maße und dekodierten Pixel stimmten mit der unabhängigen Auswertung überein. Ein Vergleich in Krita selbst steht aus.
+**12. Dezember 2026 · Schritt 3.2** – Der lokale Windows-Test ergab 261 Vorgaben mit Vorschau und 370 PNG-Exporte in Originalgröße. Alle Maße und dekodierten Pixel stimmten mit der unabhängigen Auswertung überein. Zusätzlich wurden zehn Vorschauen mit Krita 5.3.5 verglichen.
 
 ## Geprüfte Dateien
 
@@ -35,7 +35,15 @@ Die Zahlen zählen Bilder pro Verwendung. Mehrere GIH-Bilder derselben Vorgabe e
 - Die 2.2-Datei enthält eine doppelt Base64-kodierte Textur. Bei der Datei mit fehlerhaftem MD5-Feld überspringt FX den veralteten CDATA-Wert von `PatternMD5`. Die Prüfungen der Ressourcen und des Manifests bleiben aktiv.
 - Der Test vergleicht 8-Bit-Farbwerte einschließlich Transparenz. PNG-Originale mit mehr als acht Bit pro Kanal bleiben vom Export ausgeschlossen. FX übernimmt keine ICC-Profile. Programme mit Farbmanagement können das Ergebnis daher anders darstellen.
 
-## Daten für 3.2a
+## Vergleich mit Krita 5.3.5 unter Windows
+
+Für den Vergleich wurden die drei Einzelvorgaben Basic-5 Size, WaterC Basic Lines-Dry und WaterC Basic Lines-Wet-Pattern sowie das Krita-4- und das RGBA-Bundle aus der portablen Version verwendet. Der SHA-256-Wert jeder dieser fünf Dateien stimmte mit dem der oben genannten Testdatei überein.
+
+Kritas `kritarunner` (Build `1706bc8`) lieferte über `Krita.instance().resources("preset")` die Namen und über `image()` die Vorschaubilder. Bei den drei Einzelvorgaben, Stamp Sparkles und allen sechs RGBA-Vorgaben stimmten die Maße von 200 × 200 Pixeln und die SHA-256-Werte der dekodierten BGRA-Pixel mit FX überein. Krita ersetzt in diesen Anzeigenamen die gespeicherten Unterstriche durch Leerzeichen. FX zeigt den gespeicherten Namen.
+
+Kritas Ressourcenliste enthält `fairy-dust.gih` mit einer Vorschau von 128 × 128 Pixeln sowie `rake_sparse.png` und `rock_pitted.gih`. Die letzten beiden Dateien stehen Krita außerhalb des RGBA-Bundles zur Verfügung. Beim Öffnen des Bundles allein meldet FX deshalb die externen Maskenspitzen bei Rake und Impasto. Der Vergleich prüft Ressourcen und Vorschauen. Eine Zeichenprobe oder übereinstimmendes Malverhalten ist damit nicht belegt.
+
+## Zuordnung der Ressourcen
 
 FX liest den Namen aus `Preset/@name` mit dem Dateinamen als Ersatz, die Engine aus `paintopid` und die Vorschau aus dem KPP-Bild. Quelle und interner KPP-Pfad unterscheiden Bundle-Vorgaben. Bei einzelnen KPP-Dateien dient der SHA-256-Dateiwert zur Wiedererkennung. Die Spitze allein reicht dafür nicht aus.
 

@@ -45,13 +45,13 @@ function Assert-Update([bool] $ok, [string] $description) {
     if (-not $ok) { throw "Portable update failed: $description" }
 }
 
-function New-TestImage([string] $file, [string] $version, [string] $body) {
+function New-TestImage([string] $file, [string] $version, [string] $body, [string] $product = 'FX Brush Viewer') {
     $source = Join-Path $folder.FullName 'test.cs'
     [IO.File]::WriteAllText($source, @"
 using System;
 using System.IO;
 using System.Reflection;
-[assembly: AssemblyProduct("FX Brush Viewer")]
+[assembly: AssemblyProduct("$product")]
 [assembly: AssemblyInformationalVersion("$version")]
 class TestProgram { static void Main() { $body } }
 "@)
@@ -115,6 +115,10 @@ try {
     Assert-Rejected ([Activator]::CreateInstance($releaseType,@('v9.8.7',1,'sha256:invalid'))) $data
     Assert-Rejected ([Activator]::CreateInstance($releaseType,@('v9.8.8',1,"sha256:$expected"))) $data
     Assert-Rejected $release ([byte[]]@(1,2,3))
+    $wrongProduct = Join-Path $folder.FullName 'other.exe'
+    New-TestImage $wrongProduct '9.8.7' 'return;' 'Another application'
+    $wrongHash = (Get-FileHash -LiteralPath $wrongProduct).Hash
+    Assert-Rejected ([Activator]::CreateInstance($releaseType,@('v9.8.7',1,"sha256:$wrongHash"))) ([IO.File]::ReadAllBytes($wrongProduct))
     Assert-Rejected $release $data $true
     $launch = [Delegate]::CreateDelegate([Action[string]],$restart)
     $install.Invoke($null,@($release,$data,$path,$launch))
