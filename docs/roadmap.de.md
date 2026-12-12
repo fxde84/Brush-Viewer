@@ -1,6 +1,6 @@
 # Roadmap für FX Brush Viewer
 
-[English](roadmap.en.md) · **Deutsch** · [Projektregeln](../AGENTS.md) · [Handbuch](../README.de.md)
+[English](roadmap.en.md) · **Deutsch** · [Handbuch](../README.de.md)
 
 Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinseln. Danach erweitern wir die Auswahl und den Vergleich großer Sammlungen. Die portable Windows-App bleibt eigenständig nutzbar.
 
@@ -22,20 +22,21 @@ Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinsel
 | 7 · Dubletten und Ähnlichkeit | Geplant | In der gesamten Bibliothek identische Dateien, pixelgleiche Spitzen und ähnliche Wirkungen unterscheiden. Treffer begründen und Unterschiede zeigen. Keine automatische Löschung. |
 | 8 · Intelligente Auswahl | Geplant | Suche per Abdruck, Vergleich von Pack-Versionen und weitere Auswahlhilfen einzeln erproben. Mit bekannten Beispielpinseln prüfen, welche Vorschläge beim Wiederfinden oder Zusammenstellen tatsächlich helfen. |
 
-## Für 3.1 und 3.2
+## Import aus Clip Studio Paint und Krita
 
-1. Untersuche echte Beispieldateien und dokumentiere die zuverlässig lesbaren Felder. Halte private Originale aus dem öffentlichen Repository heraus. Nutze reproduzierbare Testdaten für die automatisierten Prüfungen.
-2. Zeige den Pinsel mit Name und Quelle auch bei fehlender Spitze. Unterscheide Originalvorschau, eingebettete Spitzen, Texturen, Mehrfachspitzen und externe Verweise. Eine Strichvorschau darf nie als Originalspitze ausgegeben werden.
-3. Prüfe Mehrfachimport, Drag-and-drop, Suche, Galerie und Bibliothek einschließlich Favoriten, Schlagwörtern und verschobenen Quellen. Teste Zoom, PNG in Originalgröße, Stapelexport, eigene Packs, Strichvergleich und OpenRaster mit geeigneten Ressourcen.
-4. Vergleiche Bildmaße und dekodierte Pixel der ausgegebenen Originalbilder mit der Quelle. Teste unvollständige und beschädigte Dateien, beide Sprachen, beide Designs und bisherige Formate. Halte offene Gerätetests getrennt fest.
-5. Nutze gemeinsame Strukturen, wo sie sich bereits bewähren. Dokumentiere Unterschiede für 3.2a. Ein vollständiger Umbau, neue native Zielformate und die Nachbildung des Malverhaltens gehören nicht zur Importabnahme.
+Für 3.1 und 3.2 gelten dieselben Abnahmekriterien.
 
-## Vor der nativen Konvertierung
+- **Darstellung.** Jeder Pinsel bleibt mit Name und Quelle sichtbar, auch wenn seine Spitze fehlt. Vorschau, eingebettete Spitzen, Texturen und externe Verweise sind unterscheidbar. Bei mehreren Spitzen ist die Zuordnung zum Pinsel erkennbar.
+- **Bibliothek.** Mehrfachimport, Drag-and-drop, Suche, Galerie, Favoriten und Schlagwörter funktionieren auch mit den neuen Formaten. Verschobene Quellen bleiben bei eindeutiger Zuordnung verknüpft.
+- **Export.** Ein PNG in Originalgröße stimmt in Maßen und dekodierten Pixeln mit der eingebetteten Ressource überein. Eine Strichvorschau ersetzt keine Originalspitze. Geeignete Ressourcen lassen sich vergrößern, im Stapel exportieren, vergleichen und in eigenen Packs oder OpenRaster verwenden.
+- **Prüfung.** Formatberichte zeigen anhand echter Dateien, welche Daten verfügbar sind. Die Tests berücksichtigen auch beschädigte Dateien, beide Sprachen, beide Designs und bisherige Formate. Ausstehende Gerätetests bleiben ausgewiesen.
 
-**3.2a** trennt Quelle, Pinselvorgabe, Vorschau, Bildressourcen, Verweise und Einstellungen. Gemeinsame Masken dürfen einmal gespeichert werden. Prüfe an einer ABR-Datei mit zwei Vorgaben und einer Maske, dass Namen, lesbare Einstellungen und Favoriten getrennt bleiben. Erhalte die bisherige Spitzenansicht. Übertrage alte Zuordnungen nur bei eindeutigen Treffern.
+## Von der Pinselvorgabe zur Konvertierung
 
-**3.3** weist für jedes angebotene Formatpaar aus, welche Werte wie Abstand, Druck und Körnung übernommen, angenähert, ausgelassen oder nicht erkannt wurden. Unterscheide Quelldaten, Ersatzwerte und simulierte Vorschauen. Prüfe Import und Strich in der Zielanwendung. Dokumentiere eine fehlende Prüfung ausdrücklich als offen.
+**3.2a** führt die Erfahrungen aus den Importen zusammen. Das gemeinsame Modell unterscheidet Quelle, Pinselvorgabe, Vorschau, Bildressourcen, Verweise und Einstellungen. Zwei ABR-Vorgaben mit derselben Maske behalten ihre eigenen Namen, lesbaren Einstellungen und Favoriten. Die bisherige Spitzenansicht bleibt erhalten. Bei mehrdeutigen Treffern bleibt die Zuordnung zur Auswahl offen.
+
+**3.3** erweitert den Export um native Zielformate. Vor dem Speichern zeigt FX je Formatpaar, welche Werte wie Abstand, Druck und Körnung übernommen, angenähert, ausgelassen oder nicht erkannt werden. Die Anzeige unterscheidet Quelldaten, Ersatzwerte und simulierte Vorschauen. Der Prüfbericht hält fest, ob Import und Zeichenprobe in der Zielanwendung gelungen sind oder noch ausstehen.
 
 ## Ideen für die spätere Auswahl
 
-Mögliche Versuche für Schritt 8 sind ein kleines, vielseitiges Set aus einer großen Sammlung, eine gezielt unterscheidende Testkurve, ein Vergleich in Ausgabegröße und die Wiederherstellung projektspezifischer Pinsel. Lege für jeden Versuch zuerst eine konkrete Aufgabe und einen Vergleich mit der bisherigen Bedienung fest.
+Mögliche Versuche für Schritt 8 sind ein kleines, vielseitiges Set aus einer großen Sammlung, eine gezielt unterscheidende Testkurve, ein Vergleich in Ausgabegröße und die Wiederherstellung projektspezifischer Pinsel. Entscheidend ist, ob sich die jeweilige Aufgabe damit leichter als bisher lösen lässt.
