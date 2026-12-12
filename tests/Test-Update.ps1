@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 public sealed class ReleaseTestHandler : HttpMessageHandler
 {
-    private readonly TaskCompletionSource<HttpResponseMessage> response = new TaskCompletionSource<HttpResponseMessage>();
+    private readonly TaskCompletionSource<Func<HttpResponseMessage>> response = new TaskCompletionSource<Func<HttpResponseMessage>>();
     private int calls;
     public int Calls { get { return Volatile.Read(ref calls); } }
     public Uri RequestUri { get; private set; }
@@ -26,12 +26,12 @@ public sealed class ReleaseTestHandler : HttpMessageHandler
         RequestMethod = request.Method.Method;
         Interlocked.Increment(ref calls);
         using (token.Register(() => response.TrySetCanceled()))
-            return await response.Task.ConfigureAwait(false);
+            return (await response.Task.ConfigureAwait(false))();
     }
 
     public void Reply(int status, string body)
     {
-        response.SetResult(new HttpResponseMessage((HttpStatusCode)status) { Content = new StringContent(body) });
+        response.SetResult(() => new HttpResponseMessage((HttpStatusCode)status) { Content = new StringContent(body) });
     }
 
     public void GoOffline()
@@ -99,6 +99,55 @@ function Invoke-Click($control, $clickEvent = [Windows.Controls.Primitives.Butto
     Update-Ui
 }
 
+function Test-About {
+    $about = $window.FindName('AboutButton')
+    $version = (Get-Item -LiteralPath $executable).VersionInfo.ProductVersion
+    Assert-Test ($about.IsVisible -and $window.FindName('RunningVersion').Text -eq "v$version") 'version in the status bar'
+    $timer = [Windows.Threading.DispatcherTimer]::new()
+    $timer.Interval = [TimeSpan]::FromMilliseconds(60)
+    $script:dialogError = $null
+    $timer.Add_Tick({
+        $timer.Stop()
+        $dialog = $window.OwnedWindows[0]
+        try {
+            $english = $language -eq 'en'
+            $title = if ($english) { 'About FX Brush Viewer' } else { "$([char]0xdc)ber FX Brush Viewer" }
+            Assert-Test ($dialog.Title -ceq $title) 'localized dialog title'
+            Assert-Test ($dialog.FindName('Current').Text -ceq $version) 'running version'
+            $history = $dialog.FindName('History').Children
+            Assert-Test ($history.Count -ge 14 -and $history[2].Text -ceq 'v0.6.0') 'offline release history'
+            $pattern = if ($english) { 'Compare two' } else { 'Vergleiche zwei' }
+            Assert-Test ($history[3].Text -match $pattern) 'localized notes'
+            $check = $dialog.FindName('Check')
+            Assert-Test ($check.IsEnabled -and $handler.Calls -eq 1) 'reuse startup result'
+            if ($name -eq 'same release') {
+                Assert-Test ($dialog.FindName('UpdateState').Text -match 'keine neuere stabile Version') 'up to date'
+            }
+            if ($name -eq 'older release') {
+                Assert-Test ($dialog.FindName('UpdateState').Text -match 'newer than') 'development version ahead'
+            }
+            Assert-Test ($dialog.FindName('Install').IsVisible -eq ($name -eq 'verified asset')) 'install only for verified new releases'
+            if ($name -eq 'offline') {
+                Assert-Test ($dialog.FindName('UpdateState').Text -match 'fehlgeschlagen') 'offline message'
+            } else {
+                Assert-Test ($dialog.FindName('Latest').Text -ceq '0.5.10') 'latest stable version'
+            }
+            Invoke-Click $check
+            Wait-Until { $check.IsEnabled -and $handler.Calls -eq 2 } 'manual version check'
+            Invoke-Click $dialog.FindName('Repository')
+            Assert-Test ($handler.OpenedPage.AbsoluteUri -ceq 'https://github.com/fxde84/Brush-Viewer') 'repository link'
+            Invoke-Click $dialog.FindName('Releases')
+            Assert-Test ($handler.OpenedPage.AbsoluteUri -ceq 'https://github.com/fxde84/Brush-Viewer/releases') 'history link'
+        }
+        catch { $script:dialogError = $_ }
+        finally { $dialog.Close() }
+    })
+    $timer.Start()
+    if ($name -eq 'verified asset') { Invoke-Click $window.FindName('ViewUpdateButton') }
+    else { Invoke-Click $about }
+    if ($script:dialogError) { throw $script:dialogError }
+}
+
 function Test-Startup([string] $name, [string] $runningVersion, [string] $language, [scriptblock] $reply, [string] $expectedVersion) {
     [IO.File]::WriteAllText($languagePath, $language)
     $handler = [ReleaseTestHandler]::new()
@@ -141,6 +190,9 @@ function Test-Startup([string] $name, [string] $runningVersion, [string] $langua
             }
         }
         else { Assert-StartupUsable }
+        if ($name -in @('same release','older release','offline','verified asset','stable release after the running development build, English and Download')) {
+            Test-About
+        }
 
         Write-Output "OK $name"
     }
@@ -158,6 +210,10 @@ try {
     Test-Startup 'newer stable release, German and Later' '0.5.9' 'de' $stableRelease '0.5.10'
     Test-Startup 'stable release after the running development build, English and Download' '0.5.10-dev' 'en' $stableRelease '0.5.10'
     Test-Startup 'same release' '0.5.10' 'de' $stableRelease
+    Test-Startup 'verified asset' '0.5.9' 'en' {
+        param($handler)
+        $handler.Reply(200, '{"tag_name":"v0.5.10","draft":false,"prerelease":false,"assets":[{"name":"FX-Brush-Viewer.exe","digest":"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}]}')
+    } '0.5.10'
     Test-Startup 'older release' '0.5.11' 'en' $stableRelease
     Test-Startup 'offline' '0.5.9' 'de' { param($handler) $handler.GoOffline() }
     Test-Startup 'request timeout' '0.5.9' 'en' {}

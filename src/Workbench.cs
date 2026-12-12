@@ -154,6 +154,7 @@ namespace BrushViewer
         private readonly Action<Uri> openRelease;
         private CancellationTokenSource updateCheckCancel;
         private ReleaseUpdate availableUpdate;
+        private Task<ReleaseUpdate> latestCheck;
         public Window Window { get; private set; }
 
         public Workbench() : this(AtelierTheme.PreferencePath, new ReleaseUpdateChecker(), OpenReleasePage) { }
@@ -278,6 +279,9 @@ namespace BrushViewer
                 if (batchCancel != null) batchCancel.Cancel();
                 if (updateCheckCancel != null) updateCheckCancel.Cancel();
             };
+            Get<TextBlock>("RunningVersion").Text = "v" + ReleaseUpdateChecker.AppVersion;
+            Get<Button>("AboutButton").Click += ShowAbout;
+            Get<Button>("ViewUpdateButton").Click += ShowAbout;
             Get<Button>("OpenUpdateButton").Click += delegate { OpenUpdateRelease(); };
             Get<Button>("LaterUpdateButton").Click += delegate
             {
@@ -298,18 +302,34 @@ namespace BrushViewer
             UpdateExportControls();
         }
 
+        private void ShowAbout(object sender, RoutedEventArgs e)
+        {
+            var about = new AboutWindow(Window, latestCheck, CheckLatestAsync,
+                openRelease ?? OpenReleasePage, pack.IsDirty && pack.Items.Count > 0);
+            if (about.ShowDialog()) Window.Close();
+        }
+
         private async void CheckForUpdateOnLoad(object sender, RoutedEventArgs e)
         {
             Window.Loaded -= CheckForUpdateOnLoad;
+            await CheckLatestAsync();
+        }
+
+        private async Task<ReleaseUpdate> CheckLatestAsync()
+        {
+            if (updateChecker == null) return null;
             using (var cancellation = new CancellationTokenSource())
             {
                 updateCheckCancel = cancellation;
                 try
                 {
-                    availableUpdate = await Task.Run(() => updateChecker.FindUpdateAsync(cancellation.Token));
-                    if (closed || availableUpdate == null) return;
+                    latestCheck = Task.Run(() => updateChecker.GetLatestAsync(cancellation.Token));
+                    var latest = await latestCheck;
+                    if (closed) return null;
+                    availableUpdate = latest != null && latest.IsNewer ? latest : null;
                     UpdateVersionLabel();
-                    Get<Border>("UpdateBanner").Visibility = Visibility.Visible;
+                    Get<Border>("UpdateBanner").Visibility = availableUpdate != null ? Visibility.Visible : Visibility.Collapsed;
+                    return latest;
                 }
                 finally
                 {
@@ -898,6 +918,8 @@ namespace BrushViewer
             Get<Button>("OpenButton").IsEnabled = !value;
             Get<Button>("DropOpenButton").IsEnabled = !value;
             Get<Button>("LanguageButton").IsEnabled = !value;
+            Get<Button>("AboutButton").IsEnabled = !value;
+            Get<Button>("ViewUpdateButton").IsEnabled = !value;
             Get<TextBlock>("DropTitle").Text = value ? AppText.Get("ReadingBrushes") : AppText.Get("DropFiles");
             UpdateExportControls();
         }

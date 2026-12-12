@@ -13,12 +13,26 @@ namespace BrushViewer
 {
     internal sealed class ReleaseUpdate
     {
-        public ReleaseUpdate(string tag)
+        internal const string Repository = "https://github.com/fxde84/Brush-Viewer";
+        internal const string FileName = "FX-Brush-Viewer.exe";
+
+        public ReleaseUpdate(string tag, int comparison, string digest)
         {
             VersionLabel = tag.TrimStart('v', 'V');
-            Page = new Uri("https://github.com/fxde84/Brush-Viewer/releases/tag/" + Uri.EscapeDataString(tag));
+            IsNewer = comparison > 0;
+            IsOlder = comparison < 0;
+            Page = new Uri(Repository + "/releases/tag/" + Uri.EscapeDataString(tag));
+            if (IsNewer && Regex.IsMatch(digest ?? "", @"\Asha256:[a-fA-F0-9]{64}\z"))
+            {
+                Sha256 = digest.Substring(7);
+                Download = new Uri(Repository + "/releases/download/" + Uri.EscapeDataString(tag) + "/" + FileName);
+            }
         }
 
+        public bool IsNewer { get; private set; }
+        public bool IsOlder { get; private set; }
+        public string Sha256 { get; private set; }
+        public Uri Download { get; private set; }
         public string VersionLabel { get; private set; }
         public Uri Page { get; private set; }
     }
@@ -33,8 +47,10 @@ namespace BrushViewer
         private readonly HttpClient client;
         private readonly string runningVersion;
 
-        internal ReleaseUpdateChecker() : this(null,
-            typeof(ReleaseUpdateChecker).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion) { }
+        internal static readonly string AppVersion =
+            typeof(ReleaseUpdateChecker).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion;
+
+        internal ReleaseUpdateChecker() : this(null, AppVersion) { }
 
         internal ReleaseUpdateChecker(HttpClient client, string runningVersion)
         {
@@ -54,7 +70,7 @@ namespace BrushViewer
             return client;
         }
 
-        internal async Task<ReleaseUpdate> FindUpdateAsync(CancellationToken cancellationToken)
+        internal async Task<ReleaseUpdate> GetLatestAsync(CancellationToken cancellationToken)
         {
             Version current;
             bool currentIsPrerelease;
@@ -74,8 +90,15 @@ namespace BrushViewer
                             !TryReadVersion(release.Tag, out latest, out latestIsPrerelease) || latestIsPrerelease)
                             return null;
 
-                        return latest > current || (latest == current && currentIsPrerelease)
-                            ? new ReleaseUpdate(release.Tag) : null;
+                        string digest = null;
+                        foreach (var asset in release.Assets ?? new GitHubAsset[0])
+                        {
+                            if (asset == null || asset.Name != ReleaseUpdate.FileName) continue;
+                            digest = asset.Digest;
+                            break;
+                        }
+                        int comparison = latest == current && currentIsPrerelease ? 1 : latest.CompareTo(current);
+                        return new ReleaseUpdate(release.Tag, comparison, digest);
                     }
                 }
             }
@@ -94,8 +117,19 @@ namespace BrushViewer
         }
 
         [DataContract]
+        private sealed class GitHubAsset
+        {
+            [DataMember(Name = "name")]
+            public string Name { get; set; }
+            [DataMember(Name = "digest")]
+            public string Digest { get; set; }
+        }
+
+        [DataContract]
         private sealed class GitHubRelease
         {
+            [DataMember(Name = "assets")]
+            public GitHubAsset[] Assets { get; set; }
             [DataMember(Name = "tag_name", IsRequired = true)]
             public string Tag { get; set; }
             [DataMember(Name = "draft", IsRequired = true)]

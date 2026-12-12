@@ -8,7 +8,7 @@ using System.Windows;
 [assembly: AssemblyDescription("View, resize and assemble brush tips into custom packs")]
 [assembly: AssemblyVersion("0.6.0.0")]
 [assembly: AssemblyFileVersion("0.6.0.0")]
-[assembly: AssemblyInformationalVersion("0.6.0")]
+[assembly: AssemblyInformationalVersion("0.6.0+dev")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace BrushViewer

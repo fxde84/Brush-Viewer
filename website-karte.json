@@ -13,7 +13,8 @@
     "Vergleiche zwei Pinselspitzen mit demselben Strich und stelle Größe, Abstand und Deckkraft für beide ein.",
     "Exportiere ausgewählte Spitzen in deiner Wunschgröße, etwa als PNG, WebP oder GIMP-Pinsel.",
     "Sammle Spitzen aus verschiedenen Dateien in deinem eigenen Pinselset und erkenne pixelgleiche Einträge.",
-    "Exportiere dein Set als ZIP, Pinseldatei oder OpenRaster-Bild mit einzelnen Ebenen."
+    "Exportiere dein Set als ZIP, Pinseldatei oder OpenRaster-Bild mit einzelnen Ebenen.",
+    "Sieh unter „Über“ deine Version und die Versionshistorie an, suche nach Updates und installiere neue Versionen mit Sicherung der bisherigen EXE."
   ],
   "schritte": [
     "Lade die Windows-EXE herunter und starte sie per Doppelklick.",
