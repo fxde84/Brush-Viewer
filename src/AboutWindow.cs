@@ -47,9 +47,7 @@ namespace BrushViewer
                     MessageBox.Show(window, reader.ReadToEnd(), AppText.Get("LicenseTitle"));
             };
 
-            string current = ReleaseUpdateChecker.AppVersion;
-            AddEntry(current.EndsWith("+dev", StringComparison.Ordinal) ? AppText.Get("HistoryDev") : "v" + current, "ChangesDev");
-            foreach (var version in new[] { "0.6.0", "0.5.1", "0.5.0", "0.4.1", "0.4.0", "0.3.0", "0.1.1" })
+            foreach (var version in new[] { "0.7.0", "0.6.0", "0.5.1", "0.5.0", "0.4.1", "0.4.0", "0.3.0", "0.1.1" })
                 AddEntry("v" + version, "Changes" + version.Replace(".", ""));
             window.Loaded += async delegate { await DisplayAsync(startup ?? refresh()); };
         }
