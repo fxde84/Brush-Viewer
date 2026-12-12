@@ -33,6 +33,12 @@ These rules apply to all project changes, including documentation and tests. Her
 - When a tested executable is requested, use the artifact from a successful run for the requested commit and platform. Before replacing a local installation or the EXE behind a shortcut, verify the target path and back up the previous version. Compare the installed file’s SHA-256 with that of the artifact’s executable.
 - Obtain Flo’s explicit approval before making a repository public or publishing a release with downloads.
 
+## FX Brush Viewer roadmap
+
+- At the start of each chat, read the [current roadmap](roadmap.en.md) alongside the handoff. Check progress against the current default branch and work in progress. Include the current step, outstanding checks and next step in technical handoffs.
+- Follow the roadmap’s order and acceptance criteria for development. The current roadmap takes precedence over older handoffs. Flo’s explicit changes take priority. Planning alone does not authorize further tasks, PRs, merges or releases.
+- Update both language versions of the roadmap together when the plan or a milestone’s status changes. Distinguish implementation, passed tests and outstanding acceptance checks. Keep the sequence in the roadmap as the single source of truth.
+
 ## FX Brush Viewer specifics
 
 - FX Brush Viewer is a portable Windows app built with WPF and .NET Framework 4.8. The repository is `fxde84/Brush-Viewer`, and its default branch is `main`. Flo has approved public visibility. The project uses the MIT license.

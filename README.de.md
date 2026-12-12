@@ -143,6 +143,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-WebP.ps1
 
 Die Procreate-Formatprüfung beschreibt die zwei Einzelpinsel und das Set, mit denen der Import erprobt wurde. [Ergebnisse der Formatprüfung](docs/procreate-formatpruefung.md)
 
+[Roadmap und Abnahmekriterien](docs/roadmap.de.md)
+
 ## Lizenz
 
 FX Brush Viewer steht unter der MIT-Lizenz. [Lizenztext](LICENSE)
