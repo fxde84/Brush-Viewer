@@ -25,18 +25,22 @@ def pixel_png():
     return image
 
 
-def layer(value):
+def layer(value, planes, parameter):
     # One partial 256x256 tile. The first six alpha samples span two rows.
-    tile = bytearray(131072)
+    tile = bytearray(65536 * planes)
     tile[:3] = bytes([value, 127, 255])
     tile[256:259] = bytes([3, 0, 9])
-    tile[65536:65539] = bytes([100, 160, 200])
+    if planes == 2:
+        tile[65536:65539] = bytes([100, 160, 200])
+    elif planes == 5:
+        tile[65536:65548] = bytes([7, 42, 171, 0, 81, 49, 255, 17, 200, 202, 205, 0])
+        tile[66564:66568] = bytes([30, 60, 90, 255])  # nonzero RGB under zero opacity
     payload = zlib.compress(tile)
     block = (be(112 + len(payload), 19) + "BlockDataBeginChunk".encode("utf-16be")
-             + be(0, 0x20000, 256, 256, 1, len(payload) + 4)
+             + be(0, planes << 16, 256, 256, 1, len(payload) + 4)
              + struct.pack("<I", len(payload)) + payload + be(17) + "BlockDataEndChunk".encode("utf-16be"))
-    attr = (be(16, 102, 42, 38, 9) + "Parameter".encode("utf-16be")
-            + be(3, 2, 1, 1, 17, 1, 1, 2) + bytes(124) + be(len(block)))
+    attr = (be(16, parameter, 42, 38, 9) + "Parameter".encode("utf-16be")
+            + be(3, 2, 1, 1, {1: 1, 2: 17, 5: 33}[planes], 1, planes - 1, planes) + bytes(parameter + 22) + be(len(block)))
     db = sqlite3.connect(":memory:")
     db.execute("PRAGMA page_size=1024")
     for n in range(4):
@@ -49,10 +53,14 @@ def layer(value):
             + chunk(b"dATA", b"\0\0" + pages) + chunk(b"TAIL"))
 
 
-def material(value):
+def material(value, planes=2, parameter=102, stem="material_0", role=None):
     buffer = io.BytesIO()
     with tarfile.open(fileobj=buffer, mode="w", format=tarfile.USTAR_FORMAT) as tar:
-        for name, data in [("thumbnail/thumbnail.png", pixel_png()), ("data/material_0.layer", layer(value))]:
+        entries = [("thumbnail/thumbnail.png", pixel_png()), ("data/" + stem + ".layer", layer(value, planes, parameter))]
+        if role:
+            xml = f'<infolist><info><datalist key="systemtag"><data>{role}</data></datalist></info></infolist>'
+            entries.append(("icedata/layerData.xml", xml.encode()))
+        for name, data in entries:
             if value == 0 and name.endswith(".layer"):
                 data = data[:-15]
             info = tarfile.TarInfo(name)
@@ -65,8 +73,8 @@ def reference(key):
     return ".:" + key + ":data:material_0.layer"
 
 
-def record(key):
-    path = reference(key).encode("utf-16le")
+def record(key, stem="material_0"):
+    path = reference(key).replace("material_0", stem).encode("utf-16le")
     name = key.encode("utf-16le")
     return be(len(path) + len(name) + 16, len(path)) + path + be(2, len(name)) + name
 
@@ -90,6 +98,34 @@ def fixture(complete):
     db.close()
 
 
+def dual_fixture(mode):
+    # The role and layer name must both match. Archive order differs from the preset.
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE Node(NodeName, NodeVariantID)")
+    db.execute("INSERT INTO Node VALUES ('Dual',1)")
+    db.execute("CREATE TABLE Variant(VariantID, BrushPatternImageArray, TextureImage, "
+               "UseDualBrush, DualPatternImageArray, DualTextureImage)")
+    db.execute("CREATE TABLE MaterialFile(OriginalPath, FileData)")
+    refs = []
+    for i, key in enumerate(("first", "paper", "second", "grain")):
+        name = "material" if i < 2 else "material_0"
+        if mode == "conflict" and i == 2:
+            name = "material"
+        refs.append(be(8, 1) + record("Install:Paint001:" + key, name))
+    db.execute("INSERT INTO Variant VALUES (1,?,?,1,?,?)", refs)
+    for i in [3, 0, 1, 2]:
+        name = "material" if i < 2 else "material_0"
+        role = "PaperTexture" if i % 2 else "BrushPattern"
+        if mode == "duplicate" and i == 2:
+            role = "PaperTexture"
+        archive = material(40 + i, [5, 1, 2, 1][i], [102, 94, 98, 102][i], name, role)
+        db.execute("INSERT INTO MaterialFile VALUES ('',?)", (archive,))
+    Path(__file__).with_name(mode + ".sut.gz").write_bytes(gzip.compress(db.serialize(), mtime=0))
+    db.close()
+
+
 if __name__ == "__main__":
     fixture(True)
     fixture(False)
+    for case in ("dual", "conflict", "duplicate"):
+        dual_fixture(case)

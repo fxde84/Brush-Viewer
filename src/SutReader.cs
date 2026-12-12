@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Xml;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
@@ -37,7 +38,7 @@ namespace BrushViewer
 
     internal sealed class SutResource : PresetResource
     {
-        internal bool Texture;
+        internal bool Texture, Second, Inferred;
         internal string Path, Title, Problem;
         internal int Index;
         public string Label
@@ -45,6 +46,7 @@ namespace BrushViewer
             get
             {
                 string role = AppText.Get(Texture ? "SutTexture" : "SutTip", Index);
+                if (Second) role = AppText.Get("SutSecond") + " · " + role;
                 return String.IsNullOrEmpty(Title) ? role : role + " · " + Title;
             }
         }
@@ -52,7 +54,7 @@ namespace BrushViewer
         {
             get
             {
-                if (Embedded) return Tip.Width + " × " + Tip.Height + " px";
+                if (Embedded) return Tip.Width + " × " + Tip.Height + " px" + (Inferred ? " · " + AppText.Get("SutInferred") : "");
                 return AppText.Get(Problem ?? "SutReference") + (String.IsNullOrEmpty(Path) ? "" : " · " + Path);
             }
         }
@@ -98,16 +100,8 @@ namespace BrushViewer
                         if (db.Text("VariantID") != active) continue;
                         if (found) throw SutDatabase.Invalid();
                         found = true;
-                        if (db.Text("BrushUsePatternImage") != "0")
-                            ReadReferences(preset, db.Blob("BrushPatternImageArray", 4 * MiB), false);
-                        byte[] texture = db.Blob("TextureImage", MiB);
-                        if (texture != null) ReadReferences(preset, texture, true);
-                        else
-                        {
-                            string reference = db.Text("TextureImage");
-                            if (!String.IsNullOrWhiteSpace(reference))
-                                preset.Resources.Add(new SutResource { Texture = true, Path = reference, Index = 1 });
-                        }
+                        ReadPart(db, preset, false);
+                        if (db.Text("UseDualBrush") == "1") ReadPart(db, preset, true);
                     }
                     if (!found) library.Warnings.Add(AppText.Get("SutVariant"));
                     if (tables.Contains("MaterialFile") && preset.Resources.Count != 0) ReadMaterials(db, library);
@@ -122,8 +116,24 @@ namespace BrushViewer
             return library;
         }
 
+        private static void ReadPart(SutDatabase db, SutBrush preset, bool second)
+        {
+            string prefix = second ? "Dual" : "Brush";
+            if (db.Text(prefix + "UsePatternImage") != "0")
+                ReadReferences(preset, db.Blob(prefix + "PatternImageArray", 4 * MiB), false, second);
+            string column = second ? "DualTextureImage" : "TextureImage";
+            byte[] texture = db.Blob(column, MiB);
+            if (texture != null) ReadReferences(preset, texture, true, second);
+            else
+            {
+                string reference = db.Text(column);
+                if (!String.IsNullOrWhiteSpace(reference))
+                    preset.Resources.Add(new SutResource { Texture = true, Second = second, Path = reference, Index = 1 });
+            }
+        }
+
         // Array and record lengths are big-endian byte counts, strings are UTF-16LE.
-        private static void ReadReferences(SutBrush brush, byte[] bytes, bool texture)
+        private static void ReadReferences(SutBrush brush, byte[] bytes, bool texture, bool second)
         {
             if (bytes == null) return;
             try
@@ -146,13 +156,13 @@ namespace BrushViewer
                         pos += 4;
                         name = ReadString(bytes, ref pos, end);
                     }
-                    brush.Resources.Add(new SutResource { Path = path, Title = name, Index = i + 1, Texture = texture });
+                    brush.Resources.Add(new SutResource { Path = path, Title = name, Index = i + 1, Texture = texture, Second = second });
                     pos = end;
                 }
             }
             catch (InvalidDataException)
             {
-                brush.Resources.Add(new SutResource { Problem = "SutInvalid", Texture = texture, Index = brush.Resources.Count + 1 });
+                brush.Resources.Add(new SutResource { Problem = "SutInvalid", Texture = texture, Second = second, Index = brush.Resources.Count + 1 });
             }
         }
 
@@ -170,17 +180,23 @@ namespace BrushViewer
         {
             var matches = library.Preset.Resources.Where(r => !String.IsNullOrEmpty(r.Path)).ToLookup(r => r.Path);
             var ids = new Dictionary<string, long>(StringComparer.Ordinal);
-            db.Query("SELECT rowid AS id, OriginalPath FROM MaterialFile LIMIT 2049");
+            var anonymous = new List<long>();
+            db.Query("SELECT rowid AS FxRowId, * FROM MaterialFile LIMIT 2049");
             int rows = 0;
             while (db.Next())
             {
                 if (++rows > 2048) throw SutDatabase.Invalid();
                 string path = db.Text("OriginalPath");
-                if (String.IsNullOrEmpty(path) || !matches.Contains(path)) continue;
                 long id;
-                if (!Int64.TryParse(db.Text("id"), out id) || id <= 0 || ids.ContainsKey(path)) id = 0;
-                ids[path] = id;
+                if (!Int64.TryParse(db.Text("FxRowId"), out id) || id <= 0) id = 0;
+                if (String.IsNullOrEmpty(path))
+                {
+                    if (String.IsNullOrEmpty(db.Text("CatalogPath")) && String.IsNullOrEmpty(db.Text("MaterialUuid")))
+                        anonymous.Add(id);
+                }
+                else if (matches.Contains(path)) ids[path] = ids.ContainsKey(path) ? 0 : id;
             }
+            if (rows > 0 && rows == anonymous.Count) MatchAnonymous(db, library.Preset, anonymous, ids);
             long budget = BrushPack.MaxBytes;
             foreach (var group in matches)
             {
@@ -188,19 +204,14 @@ namespace BrushViewer
                 if (!ids.TryGetValue(group.Key, out id)) continue;
                 try
                 {
-                    if (id == 0) throw SutDatabase.Invalid();
-                    db.Query("SELECT FileData FROM MaterialFile WHERE rowid=" + id.ToString(System.Globalization.CultureInfo.InvariantCulture));
-                    if (!db.Next()) throw SutDatabase.Invalid();
-                    byte[] data = db.Blob("FileData", 128 * MiB);
-                    if (data == null) throw SutDatabase.Invalid();
-                    byte[] layer = Unpack(data, group.Key, library);
+                    byte[] layer = Unpack(MaterialData(db, id), group.Key, library);
                     var original = SutLayer.Read(layer, "", budget - library.PreviewBytes);
                     foreach (var resource in group)
                     {
-                        budget -= original.Bgra.LongLength;
+                        budget -= (original.Bgra ?? original.Alpha).LongLength;
                         if (budget < library.PreviewBytes) throw new IOException(AppText.Get("LibraryCapacity"));
                         resource.Tip = new BrushTip { Name = library.Preset.Name + " · " + resource.Label,
-                            Width = original.Width, Height = original.Height, Bgra = original.Bgra };
+                            Width = original.Width, Height = original.Height, Alpha = original.Alpha, Bgra = original.Bgra };
                     }
                 }
                 catch (InvalidDataException)
@@ -210,13 +221,78 @@ namespace BrushViewer
             }
         }
 
+        private static byte[] MaterialData(SutDatabase db, long id)
+        {
+            if (id <= 0) throw SutDatabase.Invalid();
+            db.Query("SELECT FileData FROM MaterialFile WHERE rowid=" + id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            if (!db.Next()) throw SutDatabase.Invalid();
+            byte[] data = db.Blob("FileData", 128 * MiB);
+            if (data == null) throw SutDatabase.Invalid();
+            return data;
+        }
+
+        // Some SUTs omit every material identifier. Only accept a complete bijection
+        // between active installed references and archive (role, layer name) pairs.
+        private static void MatchAnonymous(SutDatabase db, SutBrush preset, List<long> rows, Dictionary<string, long> ids)
+        {
+            var pending = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (var resource in preset.Resources)
+            {
+                if (String.IsNullOrEmpty(resource.Path)) return;
+                string[] parts = resource.Path.Split(':');
+                if (parts.Length != 6 || parts[0] != "." || parts[1] != "Install" ||
+                    parts[2].Length == 0 || parts[3].Length == 0 || parts[4] != "data" ||
+                    (parts[5] != "material.layer" && parts[5] != "material_0.layer")) return;
+                string key = (resource.Texture ? "PaperTexture" : "BrushPattern") + "/data/" + parts[5];
+                if (pending.ContainsKey(key)) return;
+                pending.Add(key, resource.Path);
+            }
+            if (pending.Count != rows.Count) return;
+            var resolved = new Dictionary<string, long>(StringComparer.Ordinal);
+            try
+            {
+                foreach (long id in rows)
+                {
+                    var entries = Entries(MaterialData(db, id));
+                    var layers = entries.Keys.Where(n => n.EndsWith(".layer", StringComparison.Ordinal)).ToArray();
+                    ArraySegment<byte> xml;
+                    if (layers.Length != 1 || !entries.TryGetValue("icedata/layerData.xml", out xml) || xml.Count > 256 * 1024) return;
+                    var doc = new XmlDocument { XmlResolver = null };
+                    using (var stream = new MemoryStream(xml.Array, xml.Offset, xml.Count))
+                    using (var reader = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null }))
+                        doc.Load(reader);
+                    var roles = doc.SelectNodes("/infolist/info/datalist[@key='systemtag']/data[.='BrushPattern' or .='PaperTexture']");
+                    if (roles.Count != 1) return;
+                    string key = roles[0].InnerText + "/" + layers[0];
+                    string path;
+                    if (!pending.TryGetValue(key, out path)) return;
+                    pending.Remove(key);
+                    resolved.Add(path, id);
+                }
+            }
+            catch (XmlException) { return; }
+            catch (InvalidDataException) { return; }
+            foreach (var pair in resolved) ids.Add(pair.Key, pair.Value);
+            foreach (var resource in preset.Resources) resource.Inferred = true;
+        }
+
         // Read regular files in memory only. Neither external references nor tar paths
         // are used as file system paths, even when a material is missing.
         private static byte[] Unpack(byte[] tar, string reference, SutLibrary library)
         {
             int split = reference.LastIndexOf(":data:", StringComparison.Ordinal);
             string expected = split < 0 ? null : "data/" + reference.Substring(split + 6);
-            byte[] layer = null;
+            var entries = Entries(tar);
+            ArraySegment<byte> entry;
+            if (library.Preset.Preview == null && entries.TryGetValue("thumbnail/thumbnail.png", out entry) && entry.Count <= 16 * MiB)
+                Preview(library, entry.ToArray(), "SutThumbnail");
+            if (expected == null || !entries.TryGetValue(expected, out entry)) throw SutDatabase.Invalid();
+            return entry.ToArray();
+        }
+
+        private static Dictionary<string, ArraySegment<byte>> Entries(byte[] tar)
+        {
+            var entries = new Dictionary<string, ArraySegment<byte>>(StringComparer.Ordinal);
             for (int pos = 0; pos <= tar.Length - 512 && tar[pos] != 0; )
             {
                 string name = Encoding.UTF8.GetString(tar, pos, 100).TrimEnd('\0');
@@ -231,20 +307,12 @@ namespace BrushViewer
                 if (size > tar.Length - pos - 512) throw SutDatabase.Invalid();
                 if (tar[pos + 156] == 48 || tar[pos + 156] == 0)
                 {
-                    bool preview = name == "thumbnail/thumbnail.png" && library.Preset.Preview == null && size <= 16 * MiB;
-                    if (preview || name == expected)
-                    {
-                        byte[] entry = new byte[size];
-                        Buffer.BlockCopy(tar, pos + 512, entry, 0, size);
-                        if (preview) Preview(library, entry, "SutThumbnail");
-                        else if (layer == null) layer = entry;
-                        else throw SutDatabase.Invalid();
-                    }
+                    if (entries.Count >= 1024 || entries.ContainsKey(name)) throw SutDatabase.Invalid();
+                    entries.Add(name, new ArraySegment<byte>(tar, pos + 512, size));
                 }
                 pos += 512 + ((size + 511) / 512) * 512;
             }
-            if (layer == null) throw SutDatabase.Invalid();
-            return layer;
+            return entries;
         }
 
         private static void Preview(SutLibrary library, byte[] data, string kind)
