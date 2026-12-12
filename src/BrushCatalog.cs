@@ -96,6 +96,7 @@ namespace BrushViewer
             if (previous == null) return;
             Changed = previous.Changed || previous.Fingerprint != Fingerprint;
             PreviousPath = String.Equals(previous.Path, Path, StringComparison.OrdinalIgnoreCase) ? previous.PreviousPath : previous.Path;
+            var originals = previous.Brushes.ToLookup(b => b.Identity);
             var matches = Brushes.ToLookup(b => b.Identity);
             var assigned = new HashSet<CatalogBrush>();
             foreach (var old in previous.Brushes.Where(b => b.Favorite || b.Tags.Length > 0))
@@ -106,10 +107,16 @@ namespace BrushViewer
                     current = Brushes[old.Index];
                 else
                 {
+                    var prior = originals[old.Identity];
                     var candidates = matches[old.Identity];
-                    var named = candidates.Where(b => b.Name == old.Name).Take(2).ToArray();
-                    if (named.Length == 1) current = named[0];
-                    else if (candidates.Count() == 1) current = candidates.First();
+                    // Infer a rename only when this identity was unique on both sides.
+                    if (old.Index >= 0 && prior.Count() == 1 && candidates.Count() == 1)
+                        current = candidates.First();
+                    else if (prior.Count(b => b.Name == old.Name) == 1)
+                    {
+                        var named = candidates.Where(b => b.Name == old.Name).Take(2).ToArray();
+                        if (named.Length == 1) current = named[0];
+                    }
                 }
                 if (current == null || !assigned.Add(current))
                 {

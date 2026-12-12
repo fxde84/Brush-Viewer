@@ -48,6 +48,51 @@ $main = $bench.Window
 $main.Show()
 $expected = [BrushViewer.BrushFiles]::Read($sample).Brushes[4].Name
 
+function Read-CatalogSource([string] $filePath) {
+    $stream = [IO.File]::OpenRead($filePath)
+    try { return $sourceType.GetMethod('Read',[Reflection.BindingFlags]'Static,NonPublic').Invoke($null,@($filePath.PSObject.BaseObject,$stream)) }
+    finally { $stream.Dispose() }
+}
+
+function Write-CatalogSample([string] $filePath, [string[]] $names) {
+    $tip = [BrushViewer.BrushTip]::new()
+    $tip.Width = $tip.Height = 1
+    $tip.Alpha = [byte[]]@(123)
+    $stream = [IO.File]::Create($filePath)
+    try {
+        $header = [Text.Encoding]::ASCII.GetBytes("Test`n$($names.Count) ncells:$($names.Count)`n")
+        $stream.Write($header,0,$header.Length)
+        foreach ($name in $names) {
+            $tip.Name = $name
+            [BrushViewer.GimpBrushes]::WriteGbr($stream,$tip)
+        }
+    } finally { $stream.Dispose() }
+}
+
+function Test-CatalogTwins {
+    $sourceType = $assembly.GetType('BrushViewer.CatalogSource')
+    $rows = $sourceType.GetField('Brushes',$flags)
+    $pipe = Join-Path $Folder 'Twins.gih'
+    Write-CatalogSample $pipe @('A','B')
+    $oldSource = Read-CatalogSource $pipe
+    $rows.GetValue($oldSource)[0].Tags = 'Only A'
+    $rows.GetValue($oldSource)[1].Favorite = $true
+    Write-CatalogSample $pipe @('B')
+    $newSource = Read-CatalogSource $pipe
+    $sourceType.GetMethod('Restore',$flags).Invoke($newSource,@($oldSource))
+    $restored = $rows.GetValue($newSource)
+    Assert-Catalog ($restored.Count -eq 2 -and $restored[0].Name -ceq 'B' -and $restored[0].Available -and
+        $restored[0].Favorite -and !$restored[0].Tags) 'surviving identical tip keeps only its own assignments'
+    Assert-Catalog ($restored[1].Name -ceq 'A' -and !$restored[1].Available -and
+        $restored[1].Tags -ceq 'Only A') 'removed identical tip retains its unavailable tag entry'
+    Write-CatalogSample $pipe @('B','A')
+    $returned = Read-CatalogSource $pipe
+    $sourceType.GetMethod('Restore',$flags).Invoke($returned,@($newSource))
+    $items = $rows.GetValue($returned)
+    Assert-Catalog ($items.Count -eq 2 -and $items[0].Favorite -and $items[1].Tags -ceq 'Only A' -and
+        $items[1].Available) 'returning tip recovers assignments after reordering'
+}
+
 function Wait-Catalog([scriptblock] $condition) {
     $clock = [Diagnostics.Stopwatch]::StartNew()
     do {
@@ -64,6 +109,7 @@ function Invoke-CatalogClick($button) {
 
 try {
     if ($Session -eq 'Save') {
+        Test-CatalogTwins
         $type = $assembly.GetType('BrushViewer.CatalogWindow')
         $dialog = $type.GetConstructors($flags)[0].Invoke(@($main,$catalogFile))
         $window = $type.GetField('window',$flags).GetValue($dialog)
