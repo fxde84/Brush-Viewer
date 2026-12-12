@@ -26,6 +26,16 @@ Beide Ansichten zeigen die Galerie mit einer geöffneten ABR-Datei.
 
 ![FX Brush Viewer im dunklen Atelier mit Pinselgalerie, Detailvorschau und Exportbereich](docs/screenshots/atelier-dunkel.png)
 
+## Ordner, Favoriten und Schlagwörter
+
+1. Öffne **Meine Bibliothek** auf der Startseite oder unten rechts in der Galerie. Wähle **Ordner hinzufügen**. FX durchsucht den Ordner und seine Unterordner nach ABR, GBR, GIH, PNG, BRUSH und BRUSHSET. Procreate-Pinsel erscheinen als ganze Pinsel.
+2. Wähle einen Pinsel, aktiviere **Als Favorit markieren** und trage Schlagwörter wie `Aquarell, Lasur` ein. Klicke auf **Zuordnung speichern**.
+3. Öffne nach dem nächsten Start **Meine Bibliothek** und suche nach `Lasur`. Mit **Nur Favoriten** grenzt du die Treffer ein. Ein Doppelklick oder **Pinsel öffnen** wählt den Pinsel direkt in der Galerie oder Procreate-Ansicht aus. PNG-Dateien öffnet die Bibliothek in Originalfarbe und mit vollständigem Rand.
+
+FX speichert Ordner, Pinselindex und Zuordnungen lokal in `%LOCALAPPDATA%\FX Brush Viewer\library.json`. **Bibliothek leeren** schließt die Dateien der laufenden Sitzung. Gespeicherte Favoriten und Schlagwörter findest du weiterhin unter **Meine Bibliothek**.
+
+Beim Öffnen prüft FX die Ordner auf neue, geänderte und fehlende Dateien. **Aktualisieren** prüft zusätzlich den Dateiinhalt. Verschiebst du eine Datei, füge bei Bedarf den neuen Ordner hinzu. FX übernimmt die Zuordnungen, wenn sich die verschobene Datei anhand ihres Inhalts eindeutig zuordnen lässt. Bei fehlenden Quellen oder uneindeutigen Pinseln bleiben die bisherigen Zuordnungen mit einem Hinweis sichtbar. **Ordner entfernen** entfernt nach Bestätigung die Bibliothekseinträge dieses Ordners, soweit sie keinem weiteren gespeicherten Ordner angehören.
+
 ## Pinsel öffnen und exportieren
 
 ![Startansicht von FX Brush Viewer mit einer Dropzone für ABR-, GBR- und GIH-Dateien](docs/screenshots/dropzone.png)
@@ -112,6 +122,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Gimp.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Procreate.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImageExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Workbench.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Catalog.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Update.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-BrushPack.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-WebP.ps1

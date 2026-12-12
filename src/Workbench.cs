@@ -137,7 +137,7 @@ namespace BrushViewer
         private readonly MenuItem[] sortItems;
         private static readonly string[] sortKeys = { "FileOrder", "SortByName", "SortLargest" };
         private readonly MenuItem germanItem, englishItem;
-        private readonly string languagePath;
+        private readonly string languagePath, catalogPath;
         private ResourceDictionary languageResources;
         private readonly SemaphoreSlim previewWorker = new SemaphoreSlim(1);
         private int previewRevision;
@@ -164,6 +164,7 @@ namespace BrushViewer
         {
             this.updateChecker = updateChecker;
             this.openRelease = openRelease;
+            catalogPath = Path.Combine(Path.GetDirectoryName(appearancePath), "library.json");
             languagePath = Path.Combine(Path.GetDirectoryName(appearancePath), "language.txt");
             string language = AppPreferences.Read(languagePath);
             AppText.English = language == "en" || (language != "de" && CultureInfo.CurrentUICulture.TwoLetterISOLanguageName != "de");
@@ -231,6 +232,8 @@ namespace BrushViewer
             procreate = new ProcreateView(Window, delegate { procreate.Active = false; UpdateLibrary(); }, ClearLibrary,
                 BeginExport, FinishExport, () => closeAfterExport || closed, Status);
             Get<Button>("ProcreateViewButton").Click += delegate { procreate.Active = true; UpdateLibrary(); };
+            Get<Button>("CatalogButton").Click += async delegate { await BrowseCatalog(); };
+            Get<Button>("DropCatalogButton").Click += async delegate { await BrowseCatalog(); };
             Get<Button>("OpenButton").Click += delegate { OpenDialog(); };
             Get<Button>("DropOpenButton").Click += delegate { OpenDialog(); };
             Get<Button>("ClearLibraryButton").Click += delegate { ClearLibrary(); };
@@ -587,6 +590,7 @@ namespace BrushViewer
             warningButton.Content = AppText.Get("ViewImportNotes", warnings.Count);
             SetSourceMenu();
             Get<FrameworkElement>("ProcreateHost").Visibility = procreate.Active ? Visibility.Visible : Visibility.Collapsed;
+            Get<Button>("CatalogButton").Visibility = libraryOpen ? Visibility.Visible : Visibility.Collapsed;
             Get<Button>("ProcreateViewButton").Visibility = procreate.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             Get<TextBlock>("PositionText").Visibility = procreate.Active ? Visibility.Collapsed : Visibility.Visible;
             Get<FrameworkElement>("LibraryWorkspace").Visibility = libraryOpen && !procreate.Active ? Visibility.Visible : Visibility.Collapsed;
@@ -771,6 +775,77 @@ namespace BrushViewer
             if (selected != null) DetailWindow.Show(Window, selected.Tip);
         }
 
+        private async Task BrowseCatalog()
+        {
+            if (busy) return;
+            try
+            {
+                var brush = CatalogWindow.Choose(Window, catalogPath);
+                if (brush != null) await OpenCatalogBrush(brush);
+            }
+            catch (Exception ex)
+            {
+                if (closed) return;
+                Status(ex.Message);
+                MessageBox.Show(Window, ex.Message, AppText.Get("LibraryOpenFailed"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        private async Task OpenCatalogBrush(CatalogBrush brush)
+        {
+            if (busy || !brush.Available) return;
+            SetBusy(true);
+            Status(AppText.Get("ReadingBrushes"));
+            try
+            {
+                string path = brush.PathLabel;
+                var paths = new HashSet<string>(sourcePaths, StringComparer.OrdinalIgnoreCase);
+                bool png = IsPngPath(path);
+                bool loaded = png ? entries.Any(e => String.Equals(e.SourcePath, path, StringComparison.OrdinalIgnoreCase)
+                    && e.SourceVariant == "Color") : paths.Contains(path);
+                int count = entries.Count + procreate.Count;
+                long bytes = procreate.PreviewBytes + entries.Sum(e => (e.Tip.Bgra ?? e.Tip.Alpha).LongLength);
+                var batch = await Task.Run(() =>
+                {
+                    using (var input = File.OpenRead(path))
+                    {
+                        if (ProcreateReader.Fingerprint(input) != brush.Source.Fingerprint)
+                            throw new IOException(AppText.Get("CatalogStale"));
+                        if (loaded) return null;
+                        return ReadFiles(new[] { path }, paths, count, bytes);
+                    }
+                });
+                if (closed) return;
+                if (batch != null)
+                {
+                    if (batch.Libraries.Count == 0) throw new InvalidDataException(batch.Warnings.First().Message);
+                    if (png) batch.Libraries[0].SourceVariant = "Color";
+                    AppendLibraries(batch, paths);
+                }
+
+                if (brush.Identity.StartsWith("pc/", StringComparison.Ordinal))
+                {
+                    if (!procreate.SelectPreset(brush)) throw new InvalidDataException(AppText.Get("CatalogReload"));
+                    procreate.Active = true;
+                    UpdateLibrary();
+                }
+                else
+                {
+                    var entry = entries.FirstOrDefault(e => String.Equals(e.SourcePath, path, StringComparison.OrdinalIgnoreCase) &&
+                        e.Index == brush.Index && (!png || e.SourceVariant == "Color"));
+                    if (entry == null || (loaded && (entry.Name != brush.Name || CatalogSource.TipIdentity(entry.Tip) != brush.Identity)))
+                        throw new InvalidDataException(AppText.Get("CatalogReload"));
+                    procreate.Active = false;
+                    selectedSource = null;
+                    search.Clear();
+                    UpdateLibrary();
+                    Select(entry, true);
+                }
+                Status(brush.Name + " · " + brush.FileName);
+            }
+            finally { if (!closed) SetBusy(false); }
+        }
+
         private async void OpenDialog()
         {
             if (busy) return;
@@ -819,6 +894,7 @@ namespace BrushViewer
             busy = value;
             Get<FrameworkElement>("ProcreateHost").IsEnabled = !value;
             Get<Button>("ProcreateViewButton").IsEnabled = !value;
+            Get<Button>("CatalogButton").IsEnabled = Get<Button>("DropCatalogButton").IsEnabled = !value;
             Get<Button>("OpenButton").IsEnabled = !value;
             Get<Button>("DropOpenButton").IsEnabled = !value;
             Get<Button>("LanguageButton").IsEnabled = !value;

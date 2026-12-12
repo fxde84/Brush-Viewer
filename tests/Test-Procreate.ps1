@@ -200,6 +200,24 @@ try {
     Assert-Test ($first.Presets.Count -eq 2 -and $first.Presets[0].Resources.Count -eq 4) 'one card per brush with both tips'
     Assert-Test ($result.Presets.Count -eq 1 -and $result.Presets[0].Notes -like '*Library-Grain.png*') 'reference-only card'
     Test-NativeView $firstPath $brush
+    # Each complete Procreate preset is one searchable result, even without an embedded tip.
+    $instance = [Reflection.BindingFlags]'Instance,NonPublic'
+    $sourceType = $app.GetType('BrushViewer.CatalogSource')
+    foreach ($filePath in $firstPath,$brush,$pngPath) {
+        $inputStream = [IO.File]::OpenRead($filePath)
+        try {
+            $source = $sourceType.GetMethod('Read',[Reflection.BindingFlags]'Static,NonPublic').Invoke(
+                $null,@($filePath.PSObject.BaseObject,$inputStream))
+        } finally { $inputStream.Dispose() }
+        $indexed = $sourceType.GetField('Brushes',$instance).GetValue($source)
+        if ($filePath -eq $firstPath) {
+            Assert-Test ($indexed.Count -eq 2 -and $indexed[0].Name -eq 'Welle') 'catalog groups dual brush resources'
+        } elseif ($filePath -eq $brush) {
+            Assert-Test ($indexed.Count -eq 1 -and $indexed[0].Name -eq 'Welle') 'catalog lists reference-only brush'
+        } else {
+            Assert-Test ($indexed.Count -eq 1 -and $indexed[0].Name -eq 'pixels') 'catalog lists PNG by filename'
+        }
+    }
     $chosen = @($second.Presets[0], $result.Presets[0], $first.Presets[0])
     Test-RoundTrip $chosen 'FX <A & B>' (Join-Path $directory 'Roundtrip.brushset')
 
