@@ -116,9 +116,9 @@ namespace BrushViewer
 
         internal bool SelectPreset(CatalogBrush brush)
         {
-            var preset = presets.FirstOrDefault(p => String.Equals(p.SourcePath, brush.PathLabel, StringComparison.OrdinalIgnoreCase)
-                && p.Fingerprint == brush.Source.Fingerprint && p.Identity == brush.Identity);
-            if (preset == null) return false;
+            var preset = presets.Where(p => String.Equals(p.SourcePath, brush.PathLabel, StringComparison.OrdinalIgnoreCase)
+                && p.Fingerprint == brush.Source.Fingerprint).ElementAtOrDefault(brush.Index);
+            if (preset == null || preset.Identity != brush.Identity) return false;
             search.Clear();
             cards.SelectedItem = preset;
             cards.ScrollIntoView(preset);
@@ -141,6 +141,7 @@ namespace BrushViewer
         {
             cards.Items.Refresh();
             Get<ItemsControl>("ResourcesList").Items.Refresh();
+            Get<ItemsControl>("Settings").Items.Refresh();
         }
 
         private void Move(int delta)
@@ -180,7 +181,10 @@ namespace BrushViewer
             var resource = button == null ? null : button.DataContext as PresetResource;
             if (resource == null || !resource.Embedded) return;
             if ((string)button.Tag == "InspectResource") { DetailWindow.Show(owner, resource.Tip); return; }
-            var dialog = Destination(AppText.Get("PcSavePng"), resource.Tip.Name, ".png");
+            var card = cards.SelectedItem as AbrBrush;
+            string name = card == null ? resource.Tip.Name : card.Name;
+            if (card != null && resource.ResourceRole == "dual/tip") name += " - " + AppText.Get("SutTip", 2);
+            var dialog = Destination(AppText.Get("PcSavePng"), name, ".png");
             if (dialog.ShowDialog(owner) != true) return;
             bool overwrite = File.Exists(dialog.FileName);
             begin();

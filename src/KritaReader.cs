@@ -8,15 +8,15 @@ using System.Xml;
 
 namespace BrushViewer
 {
-    internal sealed class KritaLibrary : BrushLibrary
+    internal sealed class KritaLibrary : PresetLibrary
     {
         public List<KritaBrush> Presets { get; private set; }
         internal string Hash;
-        internal long PreviewBytes;
+        internal override IEnumerable<PresetCard> Cards { get { return Presets; } }
         internal KritaLibrary() { Presets = new List<KritaBrush>(); }
     }
 
-    internal sealed class KritaBrush : PresetCard
+    internal sealed class KritaBrush : PresetCard<KritaResource>
     {
         internal string File, Hash, Member, Engine, Problem;
         public override string SourcePath { get { return File; } }
@@ -26,8 +26,6 @@ namespace BrushViewer
         public override bool CanJoinSet { get { return false; } }
         public string Format { get { return "KPP"; } }
         public string Application { get { return "Krita"; } }
-        public List<KritaResource> Resources { get; private set; }
-        internal KritaBrush() { Resources = new List<KritaResource>(); }
         public string Notes
         {
             get
@@ -47,6 +45,8 @@ namespace BrushViewer
         internal bool Texture, Mask, Generated;
         internal string File, Problem;
         internal int Index;
+        internal override string ResourceRole { get { return (Mask ? "mask/" : "") + (Texture ? "texture" : "tip"); } }
+        internal override string ReferenceId { get { return File; } }
         public string Label
         {
             get

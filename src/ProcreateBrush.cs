@@ -5,18 +5,20 @@ using System.Linq;
 
 namespace BrushViewer
 {
-    internal sealed class ProcreateLibrary : BrushLibrary
+    internal sealed class ProcreateLibrary : PresetLibrary
     {
         public readonly List<ProcreateBrush> Presets = new List<ProcreateBrush>();
         internal string Path, Fingerprint;
         public string SetName { get; internal set; }
-        internal long PreviewBytes;
+        internal override IEnumerable<PresetCard> Cards { get { return Presets; } }
     }
 
     internal sealed class ProcreateResource : PresetResource
     {
         internal string Role, Reference, Error;
         internal bool Second;
+        internal override string ResourceRole { get { return (Second ? "dual/" : "") + Role; } }
+        internal override string ReferenceId { get { return Reference; } }
         public string Label
         {
             get { return (Second ? AppText.Get("ProcreateSecond") + " · " : "") + AppText.Get("Procreate" + Role); }
@@ -32,7 +34,7 @@ namespace BrushViewer
         }
     }
 
-    internal sealed class ProcreateBrush : PresetCard, INotifyPropertyChanged
+    internal sealed class ProcreateBrush : PresetCard<ProcreateResource>, INotifyPropertyChanged
     {
         internal ProcreateLibrary Library;
         internal string Prefix, ExportError;
@@ -41,7 +43,6 @@ namespace BrushViewer
         internal override string Fingerprint { get { return Library.Fingerprint; } }
         internal override string Identity { get { return CatalogSource.PresetIdentity(this); } }
         public override bool CanJoinSet { get { return true; } }
-        public List<ProcreateResource> Resources { get; private set; }
         public string Notes
         {
             get
@@ -66,6 +67,5 @@ namespace BrushViewer
         }
         public event PropertyChangedEventHandler PropertyChanged;
 
-        internal ProcreateBrush() { Resources = new List<ProcreateResource>(); }
     }
 }

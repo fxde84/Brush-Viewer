@@ -9,13 +9,13 @@ using System.Windows.Media.Imaging;
 
 namespace BrushViewer
 {
-    internal sealed class SutLibrary : BrushLibrary
+    internal sealed class SutLibrary : PresetLibrary
     {
         public SutBrush Preset { get; internal set; }
-        internal long PreviewBytes;
+        internal override IEnumerable<PresetCard> Cards { get { return new[] { Preset }; } }
     }
 
-    internal sealed class SutBrush : PresetCard
+    internal sealed class SutBrush : PresetCard<SutResource>
     {
         internal string Path, Hash, Key, PreviewKind;
         public override string SourcePath { get { return Path; } }
@@ -24,7 +24,6 @@ namespace BrushViewer
         public override bool CanJoinSet { get { return false; } }
         public string Format { get { return "SUT"; } }
         public string Application { get { return "Clip Studio Paint"; } }
-        public List<SutResource> Resources { get; private set; }
         public string Notes
         {
             get
@@ -35,7 +34,6 @@ namespace BrushViewer
             }
         }
 
-        internal SutBrush() { Resources = new List<SutResource>(); }
     }
 
     internal sealed class SutResource : PresetResource
@@ -43,6 +41,8 @@ namespace BrushViewer
         internal bool Texture, Second, Inferred;
         internal string Path, Title, Problem;
         internal int Index;
+        internal override string ResourceRole { get { return (Second ? "dual/" : "") + (Texture ? "texture" : "tip"); } }
+        internal override string ReferenceId { get { return Path; } }
         public string Label
         {
             get

@@ -44,7 +44,7 @@ Die Screenshots zeigen FX Brush Viewer v0.7.0. In beiden Galerieansichten ist di
 
 ![Meine Bibliothek mit der Suche nach Atelier, einer Pinselvorschau, Favoriten und gespeicherten Schlagwörtern](docs/screenshots/bibliothek.png)
 
-1. Öffne **Meine Bibliothek** auf der Startseite oder unten rechts in der Galerie. Wähle **Ordner hinzufügen**. FX durchsucht den Ordner und seine Unterordner nach ABR, GBR, GIH, PNG, BRUSH und BRUSHSET. Procreate-Pinsel erscheinen als ganze Pinsel. Der Entwicklungsstand zeigt zusätzlich jede Pinselvorgabe aus Clip Studio Paint (SUT) und Krita (KPP und BUNDLE) als eigenen Eintrag.
+1. Öffne **Meine Bibliothek** auf der Startseite oder unten rechts in der Galerie. Wähle **Ordner hinzufügen**. FX durchsucht den Ordner und seine Unterordner nach ABR, GBR, GIH, PNG, BRUSH und BRUSHSET. Procreate-Pinsel erscheinen als ganze Pinsel. Der Entwicklungsstand zeigt zusätzlich jede lesbare Vorgabe aus modernen Photoshop-Dateien (ABR), Clip Studio Paint (SUT) und Krita (KPP und BUNDLE) als eigenen Eintrag.
 2. Wähle einen Pinsel, aktiviere **Als Favorit markieren** und trage Schlagwörter wie `Aquarell, Lasur` ein. Klicke auf **Zuordnung speichern**.
 3. Öffne nach dem nächsten Start **Meine Bibliothek** und suche nach `Lasur`. Mit **Nur Favoriten** grenzt du die Treffer ein. Ein Doppelklick oder **Pinsel öffnen** wählt den Pinsel direkt in der Galerie oder Procreate-Ansicht aus. PNG-Dateien öffnet die Bibliothek in Originalfarbe und mit vollständigem Rand.
 
@@ -66,6 +66,14 @@ Beim Öffnen prüft FX die Ordner auf neue, geänderte und fehlende Dateien. **A
 ![Strichvergleich zweier Spitzen mit derselben Kurve und gemeinsamen Reglern für Größe, Abstand und Deckkraft](docs/screenshots/strichvergleich.png)
 
 Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als Deckkraftmaske verwenden oder eine Helligkeitsmaske aus den dunklen Bildbereichen erstellen. Die Vorschau zeigt die gewählte Variante. Leere Ränder lassen sich zuschneiden.
+
+### Photoshop-Vorgaben öffnen (Entwicklungsstand nach v0.7.0)
+
+1. Öffne eine moderne ABR-Datei. Unter **Pinselvorgaben** siehst du die gespeicherte Reihenfolge. Wähle eine Karte aus, um Spitzen, Musterverweise und lesbare Einstellungen wie Abstand und Winkel zu prüfen. Zeige mit der Maus auf einen Wert, um das Quellfeld zu sehen.
+2. **Spitzengalerie** zeigt jede gespeicherte Maske einmal. Du kannst sie in Originalgröße als PNG exportieren. Berechnete Rundformen mit ausreichenden Angaben erscheinen nur als gekennzeichnete FX-Simulation auf der Karte.
+3. In **Meine Bibliothek** kannst du jede Vorgabe einzeln markieren und verschlagworten. Beim Umstieg sichert FX die bisherige Bibliothek neben `library.json` als `library.json.pre-abr.bak`. Bei mehrdeutigen Treffern wähle den Eintrag **Bisherige Zuordnung offen**, prüfe unter **Zielvorgabe auswählen** die Vorschau und klicke auf **Zuordnungen übernehmen**. Bestehende Schlagwörter und Favoriten am Ziel bleiben erhalten.
+
+Die FX-Strichvorschau verwendet weiterhin ihre eigenen Einstellungen. [Geprüfte ABR-Dateien, Grenzen und Migration](docs/abr-formatpruefung.md)
 
 ### Clip Studio Paint öffnen (Entwicklungsstand nach v0.7.0)
 
@@ -135,7 +143,7 @@ Für eine Ebenendatei wähle in **Eigenes Pack** unter **Pack-Format** den Eintr
 <details>
 <summary>Formatdetails und Größenlimits</summary>
 
-- **ABR-Import.** Liest eingebettete Rasterspitzen aus ABR 1 und 2 sowie ABR 6, 7, 9 und 10 mit den Unterversionen 1 und 2. Unterstützt werden rohe und PackBits-komprimierte Masken mit 1, 8 oder 16 Bit. Für den Bildexport werden 16-Bit-Masken in 8-Bit-Deckkraft umgerechnet. Gemeinsam genutzte Masken erscheinen einmal in der Galerie. Bei rein parametrischen Pinseln und übersprungenen Einträgen zeigt die App Importhinweise.
+- **ABR-Import.** Liest eingebettete Rasterspitzen aus ABR 1 und 2 sowie ABR 6, 7, 9 und 10 mit den Unterversionen 1 und 2. Unterstützt werden rohe und PackBits-komprimierte Masken mit 1, 8 oder 16 Bit. Für den Bildexport werden 16-Bit-Masken in 8-Bit-Deckkraft umgerechnet. Gemeinsam genutzte Masken erscheinen einmal in der Galerie. ABR 1 und 2 sowie Dateien ohne lesbare Vorgaben öffnen sich weiterhin in der Spitzengalerie. Bei übersprungenen Einträgen zeigt die App Importhinweise.
 - **GBR und GIH.** GBR 1 und 2 unterstützen Masken und RGBA-Spitzen. GBR 3 aus CinePaint wird mit Formatkennung 18 in 8-Bit-Deckkraft umgerechnet. GIH-Spitzen werden in der gespeicherten Reihenfolge angezeigt. Beim Einzelexport aus einer GIH bleibt die Position im Dateinamen erkennbar, etwa `002 - Blatt.webp`. Die App schreibt GBR 2 mit bis zu 255 UTF-8-Bytes für den Pinselnamen. Fehlt der Spitzenabstand, verwendet sie 25 Prozent. [GBR-Spezifikation](https://developer.gimp.org/core/standards/gbr/) · [GIH-Spezifikation](https://developer.gimp.org/core/standards/gih/)
 - **Auflösung.** Es gelten bis zu 16.384 Pixel pro Kante und 64 MiPixel pro Spitze. Für GBR und GIH sind es höchstens 10.000 Pixel pro Kante. Beim Vergrößern werden Zwischenpixel aus den vorhandenen Daten berechnet. Beim Import gelten bis zu 512 MiB dekodierte Bilddaten pro Sammlung.
 - **Dateinamen.** Bereits belegte Dateinamen erhalten beim Stapelexport einen nummerierten Zusatz. ZIP-Packs nummerieren die Einträge in der Reihenfolge des Packs.
@@ -154,6 +162,7 @@ Die Tests decken Import, Bildexport, Skalierung, Dropzone, Update-Prüfung und P
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Abr.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-AbrPresets.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Gimp.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Procreate.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Sut.ps1

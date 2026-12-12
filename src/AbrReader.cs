@@ -1,38 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace BrushViewer
 {
-    public sealed class BrushTip
-    {
-        public string Name { get; set; }
-        public int Width { get; set; }
-        public int Height { get; set; }
-        // A mask uses Alpha. A color stamp stores four straight (unpremultiplied)
-        // bytes per pixel in Bgra, including its original alpha channel.
-        public byte[] Alpha { get; set; }
-        public byte[] Bgra { get; set; }
-        public int Spacing { get; set; }
-
-        public BrushTip() { Spacing = 25; }
-    }
-
-    public class BrushLibrary
-    {
-        public List<BrushTip> Brushes { get; private set; }
-        public List<string> Warnings { get; private set; }
-        // Optional QuickLook image in the source archive, indexed by import note.
-        internal readonly Dictionary<int, string> PreviewPaths = new Dictionary<int, string>();
-
-        public BrushLibrary()
-        {
-            Brushes = new List<BrushTip>();
-            Warnings = new List<string>();
-        }
-    }
-
     public static class AbrReader
     {
         private const long MaxLibraryPixels = 512L * 1024 * 1024;
@@ -42,7 +15,15 @@ namespace BrushViewer
         public static BrushLibrary Read(string path)
         {
             using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
-                return Read(stream);
+            {
+                var library = (AbrLibrary)Read(stream);
+                if (library.Presets.Count != 0)
+                {
+                    library.Path = path;
+                    library.Hash = BrushFiles.Fingerprint(stream);
+                }
+                return library;
+            }
         }
 
         public static BrushLibrary Read(Stream stream)
@@ -54,6 +35,7 @@ namespace BrushViewer
             var state = new ImportState();
             int major = input.UInt16();
             int second = input.UInt16();
+            state.Library.Version = major < 6 ? major.ToString() : major + "." + second;
             if (major == 5 && second == 0x1607)
                 throw new InvalidDataException(AppText.Get("AbrMacMetadata"));
             if (major == 1 || major == 2)
@@ -71,11 +53,12 @@ namespace BrushViewer
 
         private sealed class ImportState
         {
-            public readonly BrushLibrary Library = new BrushLibrary();
+            public readonly AbrLibrary Library = new AbrLibrary();
             public readonly List<string> Ids = new List<string>();
             public readonly Dictionary<string, string> Names = new Dictionary<string, string>(StringComparer.Ordinal);
-            public readonly Dictionary<string, string> PresetNames = new Dictionary<string, string>(StringComparer.Ordinal);
+
             public long PixelCount;
+            public int MetadataValues;
             public int Entries;
             public int Procedural;
             private int warningCount;
@@ -91,12 +74,13 @@ namespace BrushViewer
                 {
                     string id = Ids[i];
                     string name;
-                    if (!String.IsNullOrEmpty(id) && (PresetNames.TryGetValue(id, out name) || Names.TryGetValue(id, out name)))
+                    if (!String.IsNullOrEmpty(id) && Names.TryGetValue(id, out name))
                         Library.Brushes[i].Name = name;
                 }
+                Library.Resolve(Ids, Warn, MaxLibraryPixels - PixelCount);
                 if (warningCount > 40) Library.Warnings.Add(AppText.Get("AbrMoreWarnings", warningCount - 40));
                 if (Procedural > 0) Library.Warnings.Add(AppText.Get("AbrProcedural", Procedural));
-                if (Library.Brushes.Count == 0 && Library.Warnings.Count == 0)
+                if (Library.Presets.Count == 0 && Library.Brushes.Count == 0 && Library.Warnings.Count == 0)
                     Library.Warnings.Add(AppText.Get("AbrNoEmbeddedTips"));
                 return Library;
             }
@@ -161,7 +145,7 @@ namespace BrushViewer
                     if (key == "samp")
                         ReadSamples(section, minor, state);
                     else if (key == "desc")
-                        new DescriptorNames(section, state).Read();
+                        new Descriptors(section, state).Read();
                 }
                 catch (InvalidDataException ex)
                 {
@@ -361,6 +345,35 @@ namespace BrushViewer
                 Read(bytes, 0, size);
                 return Encoding.ASCII.GetString(bytes);
             }
+            public long Position { get { return stream.Position; } }
+            public double Number(bool single)
+            {
+                var bytes = new byte[single ? 4 : 8];
+                Read(bytes, 0, bytes.Length);
+                if (BitConverter.IsLittleEndian) Array.Reverse(bytes);
+                return single ? BitConverter.ToSingle(bytes, 0) : BitConverter.ToDouble(bytes, 0);
+            }
+
+            // Include even unrecognized settings in the identity. No dependency on list position.
+            public string Digest(long start)
+            {
+                long length = Position - start;
+                stream.Position = start;
+                using (var hash = SHA256.Create())
+                {
+                    var block = new byte[Math.Min(length, 8192)];
+                    while (length > 0)
+                    {
+                        int n = (int)Math.Min(length, block.Length);
+                        Read(block, 0, n);
+                        hash.TransformBlock(block, 0, n, block, 0);
+                        length -= n;
+                    }
+                    hash.TransformFinalBlock(block, 0, 0);
+                    return Convert.ToBase64String(hash.Hash);
+                }
+            }
+
             public string Key()
             {
                 uint size = UInt32();
@@ -379,71 +392,73 @@ namespace BrushViewer
             }
         }
 
-        // Only associate names with matching sample IDs. Preset order and sample order
-        // differ in real files, and several presets can share a single bitmap.
-        private sealed class DescriptorNames
+        // A descriptor is committed only after all of its properties have been read.
+        // Never use the relative positions of the desc and samp arrays as a join key.
+        private sealed class Descriptors
         {
             private readonly Input input;
             private readonly ImportState state;
-            private int values;
 
-            internal DescriptorNames(Input input, ImportState state) { this.input = input; this.state = state; }
+            internal Descriptors(Input input, ImportState state) { this.input = input; this.state = state; }
             internal void Read()
             {
                 if (input.UInt32() != 16) throw new InvalidDataException(AppText.Get("AbrMetadataVersion"));
                 Object(0, false);
             }
+
             private void Count(int depth)
             {
-                if (depth > 48 || ++values > 1000000) throw new InvalidDataException(AppText.Get("AbrMetadataDepth"));
+                if (depth > 48 || ++state.MetadataValues > 1000000) throw new InvalidDataException(AppText.Get("AbrMetadataDepth"));
             }
-            private string Object(int depth, bool isPrimaryShape)
+
+            private AbrFields Object(int depth, bool entry)
             {
                 Count(depth);
+                long start = input.Position;
                 input.Unicode();
-                string kind = input.Key();
-                string name = null, id = null, primaryShape = null;
+                var fields = new AbrFields(input.Key());
                 uint count = input.UInt32();
                 for (uint i = 0; i < count; i++)
                 {
                     string key = input.Key(), type = input.Ascii(4);
-                    string value = Value(type, depth + 1, kind == "brushPreset" && key == "Brsh");
-                    if (type == "TEXT")
-                    {
-                        if (key == "Nm  ") name = value;
-                        else if (key == "sampledData") id = value;
-                    }
-                    else if (key == "Brsh" && type == "Objc") primaryShape = value;
+                    bool presets = depth == 0 && key == "Brsh" && type == "VlLs";
+                    object value = Value(type, depth + 1, presets);
+                    if (value != null) fields.Keep(key, value);
                 }
-                if (kind == "sampledBrush")
+                if (fields.Kind == "sampledBrush")
                 {
-                    Remember(state.Names, id, name);
-                    return id;
+                    string id = fields.Text("sampledData"), name = fields.Text("Nm  ");
+                    if (id != null && name != null && state.Names.Count < MaxEntries && !state.Names.ContainsKey(id))
+                        state.Names.Add(id, name);
                 }
-                if (kind == "brushPreset") Remember(state.PresetNames, primaryShape, name);
-                if (isPrimaryShape && (kind == "computedBrush" || kind == "dBrush" || kind == "dTips")) state.Procedural++;
-                return null;
+                if (entry && fields.Kind == "brushPreset")
+                {
+                    var library = state.Library;
+                    if (library.Presets.Count >= MaxEntries) throw new InvalidDataException(AppText.Get("AbrEntryLimit"));
+                    var brush = new AbrBrush(library, fields, input.Digest(start));
+                    library.Presets.Add(brush);
+                }
+                return fields;
             }
-            private static void Remember(Dictionary<string, string> names, string id, string name)
-            {
-                if (!String.IsNullOrWhiteSpace(id) && !String.IsNullOrWhiteSpace(name) &&
-                    names.Count < MaxEntries && !names.ContainsKey(id)) names.Add(id, name);
-            }
-            private string Value(string type, int depth, bool isPrimaryShape)
+
+            private object Value(string type, int depth, bool presetList)
             {
                 Count(depth);
                 switch (type)
                 {
-                    case "Objc": case "GlbO": return Object(depth, isPrimaryShape);
+                    case "Objc": case "GlbO": return Object(depth, presetList);
                     case "TEXT": return input.Unicode();
                     case "VlLs":
                         uint count = input.UInt32();
-                        for (uint i = 0; i < count; i++) Value(input.Ascii(4), depth + 1, false);
+                        for (uint i = 0; i < count; i++) Value(input.Ascii(4), depth + 1, presetList && depth == 1);
                         break;
-                    case "bool": input.Skip(1); break;
-                    case "long": input.Skip(4); break;
-                    case "comp": case "doub": case "UnFl": input.Skip(8); break;
-                    case "UntF": input.Skip(12); break;
+                    case "bool": return input.Byte() != 0;
+                    case "long": return input.Int32();
+                    case "comp": input.Skip(8); break;
+                    case "doub": return input.Number(false);
+                    case "UnFl": case "UntF":
+                        string unit = input.Ascii(4);
+                        return new AbrMeasure(unit, input.Number(type == "UnFl"));
                     case "enum": input.Key(); input.Key(); break;
                     case "type": case "GlbC": input.Unicode(); input.Key(); break;
                     case "tdta": case "alis": case "Pth ": input.Skip(input.UInt32()); break;

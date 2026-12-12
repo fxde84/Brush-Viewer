@@ -80,22 +80,44 @@
         <TextBlock Text="{Binding SelectedItem.Name, ElementName=Cards}" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
       </StackPanel>
       <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-        <ItemsControl x:Name="ResourcesList" ItemsSource="{Binding SelectedItem.Resources, ElementName=Cards}">
-          <ItemsControl.ItemTemplate><DataTemplate>
-            <DockPanel Margin="0,0,3,5">
-              <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="PNG" Style="{DynamicResource BaseButton}" Tag="SaveResource" IsEnabled="{Binding Embedded}"
-                      ToolTip="{DynamicResource PcSavePng}" AutomationProperties.Name="{DynamicResource PcSavePng}"/>
-              <Button DockPanel.Dock="Left" Tag="InspectResource" IsEnabled="{Binding Embedded}" ToolTip="{DynamicResource OriginalSize}"
-                      AutomationProperties.Name="{Binding Label}" Style="{DynamicResource BaseButton}" Padding="2" Margin="0,0,7,0">
-                <Border CornerRadius="4" Background="{DynamicResource Checker}" Padding="4">
-                  <Image Width="52" Height="52" Source="{Binding Thumbnail}" Stretch="Uniform"/>
+        <StackPanel>
+          <ItemsControl x:Name="ResourcesList" ItemsSource="{Binding SelectedItem.Resources, ElementName=Cards}">
+            <ItemsControl.ItemTemplate><DataTemplate>
+              <DockPanel Margin="0,0,3,5">
+                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="PNG" Style="{DynamicResource BaseButton}" Tag="SaveResource" IsEnabled="{Binding Embedded}"
+                        ToolTip="{DynamicResource PcSavePng}" AutomationProperties.Name="{DynamicResource PcSavePng}"/>
+                <Button DockPanel.Dock="Left" Tag="InspectResource" IsEnabled="{Binding Embedded}" ToolTip="{DynamicResource OriginalSize}"
+                        AutomationProperties.Name="{Binding Label}" Style="{DynamicResource BaseButton}" Padding="2" Margin="0,0,7,0">
+                  <Border CornerRadius="4" Background="{DynamicResource Checker}" Padding="4">
+                    <Image Width="52" Height="52" Source="{Binding Thumbnail}" Stretch="Uniform"/>
+                  </Border>
+                </Button>
+                <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Label}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                  <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12"/></StackPanel>
+              </DockPanel>
+            </DataTemplate></ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel DataContext="{Binding SelectedItem, ElementName=Cards}" Margin="0,10,8,4">
+            <StackPanel.Style><Style TargetType="StackPanel">
+              <Setter Property="Visibility" Value="Collapsed"/>
+              <Style.Triggers><DataTrigger Binding="{Binding HasSettings}" Value="True">
+                <Setter Property="Visibility" Value="Visible"/>
+              </DataTrigger></Style.Triggers>
+            </Style></StackPanel.Style>
+            <TextBlock Text="{DynamicResource PresetSettings}" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,5"/>
+            <ItemsControl ItemsSource="{Binding Settings}" x:Name="Settings">
+              <ItemsControl.ItemTemplate><DataTemplate>
+                <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Line}" Padding="0,5" ToolTip="{Binding Origin}">
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding Label}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Display}" TextAlignment="Right" TextWrapping="Wrap"/>
+                  </Grid>
                 </Border>
-              </Button>
-              <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Label}" TextWrapping="Wrap" FontWeight="SemiBold"/>
-                <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12"/></StackPanel>
-            </DockPanel>
-          </DataTemplate></ItemsControl.ItemTemplate>
-        </ItemsControl>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
       </ScrollViewer>
       <Grid Grid.Row="2" x:Name="SetControls">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
