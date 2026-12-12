@@ -1,0 +1,254 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+
+namespace BrushViewer
+{
+    internal sealed class AbrMeasure
+    {
+        internal readonly string Unit;
+        internal readonly double Number;
+        internal AbrMeasure(string unit, double number) { Unit = unit; Number = number; }
+    }
+
+    // Retain only the fields we can interpret, scoped to their containing object.
+    internal sealed class AbrFields
+    {
+        internal readonly string Kind;
+        private readonly Dictionary<string, object> values = new Dictionary<string, object>();
+        internal AbrFields(string kind) { Kind = kind; }
+
+        internal void Keep(string key, object value)
+        {
+            switch (key)
+            {
+                case "Brsh": case "Nm  ": case "sampledData": case "Txtr": case "Idnt":
+                case "dualBrush": case "useDualBrush": case "useTexture": case "useTipDynamics":
+                case "opVr": case "prVr": case "usePaintDynamics":
+                case "useScatter": case "bothAxes": case "szVr": case "angleDynamics":
+                case "scatterDynamics": case "jitter": case "bVTy": case "Intr":
+                case "Spcn": case "Dmtr": case "Angl": case "Rndn": case "Hrdn":
+                    values[key] = values.ContainsKey(key) ? null : value;
+                    break;
+            }
+        }
+
+        internal object Get(string key)
+        {
+            object value;
+            return values.TryGetValue(key, out value) ? value : null;
+        }
+        internal string Text(string key)
+        {
+            string value = Get(key) as string;
+            return String.IsNullOrWhiteSpace(value) ? null : value;
+        }
+        internal AbrFields Child(string key) { return Get(key) as AbrFields; }
+        internal bool Active(string key) { return Object.Equals(Get(key), true); }
+    }
+
+    internal sealed class AbrLibrary : PresetLibrary
+    {
+        internal string Path, Hash, Version;
+        public List<AbrBrush> Presets { get; private set; }
+        internal AbrLibrary() { Presets = new List<AbrBrush>(); }
+        internal override IEnumerable<PresetCard> Cards { get { return Presets; } }
+
+        internal void Resolve(List<string> ids, Action<string> warn, long available)
+        {
+            if (Presets.Count == 0) return;
+            var samples = new Dictionary<string, BrushTip>(StringComparer.Ordinal);
+            for (int i = 0; i < ids.Count; i++)
+            {
+                string id = ids[i];
+                if (!String.IsNullOrWhiteSpace(id)) samples[id] = samples.ContainsKey(id) ? null : Brushes[i];
+            }
+
+            var previews = new Dictionary<BrushTip, BitmapSource>();
+            var named = new HashSet<BrushTip>();
+            foreach (var brush in Presets)
+            {
+                foreach (var link in brush.Resources)
+                {
+                    if (link.Problem != null) continue;
+                    BrushTip tip;
+                    if (link.ReferenceId == null || !samples.TryGetValue(link.ReferenceId, out tip))
+                        link.Problem = "AbrUnresolved";
+                    else if (tip == null) link.Problem = "AbrAmbiguous";
+                    else link.Tip = tip;
+                    if (!link.Embedded) warn(brush.Name + " · " + link.Detail);
+                }
+                var primary = brush.Resources[0];
+                if (primary.Embedded)
+                {
+                    if (named.Add(primary.Tip)) primary.Tip.Name = brush.Name;
+                    BitmapSource preview;
+                    if (!previews.TryGetValue(primary.Tip, out preview))
+                    {
+                        if (PreviewBytes + Math.Min(96, primary.Tip.Width) * Math.Min(96, primary.Tip.Height) * 4 > available)
+                            throw new System.IO.InvalidDataException(AppText.Get("LibraryCapacity"));
+                        preview = BrushImages.Render(primary.Tip, 96, Colors.Black);
+                        previews.Add(primary.Tip, preview);
+                        PreviewBytes += preview.PixelWidth * preview.PixelHeight * 4L;
+                    }
+                    brush.Preview = preview;
+                }
+                else if (primary.Problem == "AbrComputed")
+                {
+                    if (PreviewBytes + 80 * 80 * 4 > available)
+                        throw new System.IO.InvalidDataException(AppText.Get("LibraryCapacity"));
+                    brush.Preview = brush.Simulate();
+                    if (brush.Preview != null) PreviewBytes += 80 * 80 * 4;
+                }
+            }
+        }
+    }
+
+    internal sealed class AbrResource : PresetResource
+    {
+        private readonly string role, reference, title;
+        internal string Problem;
+        internal AbrResource(string role, AbrFields shape)
+        {
+            this.role = role;
+            bool texture = role == "texture";
+            if (shape != null)
+            {
+                reference = shape.Text(texture ? "Idnt" : "sampledData");
+                title = shape.Text("Nm  ");
+                if (texture) Problem = "AbrPattern";
+                else if (shape.Kind == "computedBrush") Problem = "AbrComputed";
+                else if (shape.Kind != "sampledBrush") Problem = "AbrUnsupported";
+            }
+        }
+        internal override string ResourceRole { get { return role; } }
+        internal override string ReferenceId { get { return reference; } }
+        public string Label
+        {
+            get
+            {
+                string label = AppText.Get(role == "texture" ? "SutTexture" : "SutTip", role == "dual/tip" ? 2 : 1);
+                return title == null ? label : label + " · " + title;
+            }
+        }
+        public string Detail
+        {
+            get
+            {
+                return Embedded ? Tip.Width + " × " + Tip.Height + " px"
+                    : AppText.Get(Problem ?? "AbrUnresolved") + (reference == null ? "" : " · " + reference);
+            }
+        }
+    }
+
+    internal sealed class AbrBrush : PresetCard<AbrResource>
+    {
+        private readonly AbrLibrary library;
+        private readonly string identity;
+        public override string SourcePath { get { return library.Path; } }
+        internal override string Fingerprint { get { return library.Hash; } }
+        internal override string Identity { get { return identity; } }
+        public override bool CanJoinSet { get { return false; } }
+        public string Format { get { return "ABR"; } }
+        public string Application { get { return AppText.Get("AbrVersionLabel", library.Version); } }
+        public string Notes
+        {
+            get
+            {
+                var primary = Resources[0];
+                return primary.Embedded ? AppText.Get("AbrMaskPreview")
+                    : Preview != null ? AppText.Get("AbrSimulation") : AppText.Get(primary.Problem);
+            }
+        }
+
+        internal AbrBrush(AbrLibrary library, AbrFields fields, string hash)
+        {
+            this.library = library;
+            identity = "abr/" + hash;
+            var shape = fields.Child("Brsh");
+            Name = fields.Text("Nm  ") ?? (shape == null ? null : shape.Text("Nm  "))
+                ?? AppText.Get("AbrFallbackName", library.Presets.Count + 1);
+            Resources.Add(new AbrResource("tip", shape));
+            var dual = fields.Child("dualBrush");
+            if (dual != null && dual.Active("useDualBrush"))
+                Resources.Add(new AbrResource("dual/tip", dual.Child("Brsh")));
+            if (fields.Active("useTexture")) Resources.Add(new AbrResource("texture", fields.Child("Txtr")));
+
+            if (!Measure(shape, "Spcn", "#Prc", "CompareSpacing", 0, 1000))
+                Settings.Add(new BrushSetting("CompareSpacing", 25, " %", null));
+            Flag(shape, "Intr", "AbrSpacingActive");
+            Measure(shape, "Dmtr", "#Pxl", "AbrDiameter", 0, 100000);
+            Measure(shape, "Angl", "#Ang", "AbrAngle", -360, 360);
+            Measure(shape, "Rndn", "#Prc", "AbrRoundness", 0, 100);
+            Measure(shape, "Hrdn", "#Prc", "AbrHardness", 0, 100);
+            Flag(fields, "useScatter", "AbrScatter");
+            if (fields.Active("useScatter"))
+            {
+                Flag(fields, "bothAxes", "AbrAxes");
+                Measure(fields.Child("scatterDynamics"), "jitter", "#Prc", "AbrScatterJitter", 0, 1000);
+            }
+            Flag(fields, "useTipDynamics", "AbrDynamics");
+            if (fields.Active("useTipDynamics"))
+            {
+                var size = fields.Child("szVr");
+                Measure(size, "jitter", "#Prc", "AbrSizeJitter", 0, 100);
+                Measure(fields.Child("angleDynamics"), "jitter", "#Prc", "AbrAngleJitter", 0, 100);
+                if (size != null && size.Kind == "brVr" && Object.Equals(size.Get("bVTy"), 2))
+                    Settings.Add(new BrushSetting("AbrSizePressure", 1, null, "szVr/bVTy"));
+            }
+            Flag(fields, "usePaintDynamics", "AbrTransfer");
+            if (fields.Active("usePaintDynamics"))
+            {
+                var opacity = fields.Child("opVr");
+                Measure(opacity, "jitter", "#Prc", "AbrOpacityJitter", 0, 100);
+                Measure(fields.Child("prVr"), "jitter", "#Prc", "AbrFlowJitter", 0, 100);
+                if (opacity != null && opacity.Kind == "brVr" && Object.Equals(opacity.Get("bVTy"), 2))
+                    Settings.Add(new BrushSetting("AbrOpacityPressure", 1, null, "opVr/bVTy"));
+            }
+            if (dual != null && dual.Active("useDualBrush"))
+            {
+                Measure(dual.Child("Brsh"), "Spcn", "#Prc", "AbrSecondSpacing", 0, 1000);
+                Measure(dual.Child("Brsh"), "Dmtr", "#Pxl", "AbrSecondSize", 0, 100000);
+            }
+        }
+
+        private bool Measure(AbrFields obj, string field, string unit, string label, double low, double high)
+        {
+            if (obj == null || (field == "jitter" && obj.Kind != "brVr")) return false;
+            var value = obj.Get(field) as AbrMeasure;
+            if (value == null || value.Unit != unit || !(value.Number >= low && value.Number <= high)) return false;
+            Settings.Add(new BrushSetting(label, value.Number, unit == "#Prc" ? " %" : unit == "#Ang" ? "°" : " px",
+                (label.StartsWith("AbrSecond", StringComparison.Ordinal) ? "dualBrush/" : "") +
+                obj.Kind + "/" + field + " " + unit));
+            return true;
+        }
+
+        private void Flag(AbrFields obj, string field, string label)
+        {
+            if (obj != null && obj.Get(field) is bool)
+                Settings.Add(new BrushSetting(label, obj.Active(field) ? 1 : 0, null, obj.Kind + "/" + field));
+        }
+
+        // A bounded illustration only. This never becomes an exportable resource.
+        internal BitmapSource Simulate()
+        {
+            var values = Settings.ToDictionary(x => x.Key, x => x.Value);
+            double angle, roundness, hardness, diameter;
+            if (!values.TryGetValue("AbrAngle", out angle) || !values.TryGetValue("AbrRoundness", out roundness) ||
+                !values.TryGetValue("AbrHardness", out hardness) || !values.TryGetValue("AbrDiameter", out diameter) ||
+                diameter <= 0 || roundness <= 0) return null;
+            double radians = angle * Math.PI / 180, c = Math.Cos(radians), s = Math.Sin(radians);
+            var pixels = new byte[80 * 80];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                double x = (i % 80 - 39.5) / 38, y = (i / 80 - 39.5) / 38;
+                double u = c * x - s * y, v = (s * x + c * y) * 100 / roundness;
+                double r = Math.Sqrt(u * u + v * v);
+                if (r < 1) pixels[i] = (byte)(255 * Math.Min(1, (1 - r) / Math.Max(0.001, 1 - hardness / 100)));
+            }
+            return BrushImages.Render(new BrushTip { Width = 80, Height = 80, Alpha = pixels }, 80, Colors.Black);
+        }
+    }
+}

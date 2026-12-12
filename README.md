@@ -50,7 +50,7 @@ The screenshots in this guide show FX Brush Viewer v0.7.0 with the interface set
 
 ![My library filtered by the Atelier tag, with a brush preview, favorites and saved tags](docs/screenshots/bibliothek.png)
 
-1. Open **My library** from the start screen or the bottom right of the gallery. Choose **Add folder**. FX searches that folder and its subfolders for ABR, GBR, GIH, PNG, BRUSH and BRUSHSET files. Each Procreate brush has one entry. The development build also creates a separate entry for each Clip Studio Paint (SUT) and Krita (KPP and BUNDLE) preset.
+1. Open **My library** from the start screen or the bottom right of the gallery. Choose **Add folder**. FX searches that folder and its subfolders for ABR, GBR, GIH, PNG, BRUSH and BRUSHSET files. Each Procreate brush has one entry. The development build also creates a separate entry for each readable modern Photoshop (ABR), Clip Studio Paint (SUT) and Krita (KPP and BUNDLE) preset.
 2. Select a brush, check **Mark as favorite**, enter comma-separated tags such as `watercolor, wash` and click **Save changes**.
 3. After restarting FX, open **My library** and search for `wash`. Select **Favorites only** to narrow the results. Double-click a result or choose **Open brush** to select it in the gallery or Procreate view. The library opens PNGs in their original colors with all borders intact.
 
@@ -74,6 +74,14 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 ![Stroke comparison with two tips on the same curve and shared size, spacing and opacity controls](docs/screenshots/strichvergleich.png)
 
 **PNG import.** Keep the image’s color and transparency, use its alpha channel as an opacity mask, or create a mask from the darker areas. The preview shows the selected mode. You can also trim empty borders.
+
+### Open Photoshop presets (development build after v0.7.0)
+
+1. Open a modern ABR file. **Brush presets** lists presets in file order. Select a card to inspect tips, pattern references and available settings such as spacing and angle. Hover over a value to see its source field.
+2. **Tip gallery** shows each stored mask once. You can export the original dimensions as PNG. Computed round tips with sufficient data have a labeled FX simulation on the card only.
+3. Use **My library** to favorite and tag each preset independently. During migration FX saves a backup next to `library.json` as `library.json.pre-abr.bak`. For ambiguous matches select the **Previous assignment unresolved** row, check the preview under **Choose target preset** and click **Merge assignments**. Existing tags and favorites on the target are preserved.
+
+The FX stroke preview continues to use its own settings. [ABR tests, limitations and migration](docs/abr-format-check.md)
 
 ### Open Clip Studio Paint brushes (development build after v0.7.0)
 
@@ -147,7 +155,7 @@ For PhotoCraft, open **My Pack**, choose **OpenRaster (.ora)** under **Pack form
 <details>
 <summary>Format details and size limits</summary>
 
-- **ABR import.** Reads embedded raster tips from ABR 1 and 2, and from ABR 6, 7, 9 and 10 with subversions 1 and 2. Supports raw and PackBits-compressed 1-, 8- and 16-bit masks. Image export converts 16-bit masks to 8-bit opacity. Shared masks appear once in the gallery. Import notes identify purely parametric brushes and skipped entries.
+- **ABR import.** Reads embedded raster tips from ABR 1 and 2, and from ABR 6, 7, 9 and 10 with subversions 1 and 2. Supports raw and PackBits-compressed 1-, 8- and 16-bit masks. Image export converts 16-bit masks to 8-bit opacity. Shared masks appear once in the gallery. ABR 1 and 2 and files without readable presets still open in the tip gallery. Import notes identify skipped entries.
 - **GBR and GIH.** GBR 1 and 2 support masks and RGBA tips. The viewer converts CinePaint GBR 3 with format identifier 18 to 8-bit opacity. GIH tips appear in file order. Exporting one preserves its position in the filename, for example `002 - Blatt.webp`. The viewer writes GBR 2 with up to 255 UTF-8 bytes for the brush name. Spacing defaults to 25% when the source omits it. [GBR specification](https://developer.gimp.org/core/standards/gbr/) · [GIH specification](https://developer.gimp.org/core/standards/gih/)
 - **Resolution.** Each tip can have up to 16,384 pixels per side and 64 mebipixels in total. GBR and GIH allow up to 10,000 pixels per side. Upscaling interpolates pixels from the source image. Import accepts up to 512 MiB of decoded image data per collection.
 - **Filenames.** Batch export adds a numbered suffix when a filename is already in use. ZIP packs number entries in pack order.
@@ -168,6 +176,7 @@ The tests cover import, image export, scaling, drag-and-drop, update checks and 
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Abr.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-AbrPresets.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Gimp.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Procreate.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Sut.ps1

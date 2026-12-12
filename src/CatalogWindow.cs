@@ -83,6 +83,25 @@ namespace BrushViewer
                 MessageBox.Show(window, String.Join(Environment.NewLine, errors.Take(15)), AppText.Get("MyCatalog"));
             };
             Get<Button>("Save").Click += delegate { Filter(); };
+            var targets = Get<ComboBox>("Targets");
+            targets.SelectionChanged += delegate
+            {
+                Get<Button>("Assign").IsEnabled = targets.SelectedItem != null;
+                ShowPreview(targets.SelectedItem as CatalogBrush);
+            };
+            Get<Button>("Assign").Click += delegate
+            {
+                var target = targets.SelectedItem as CatalogBrush;
+                if (target == null || !Save()) return;
+                try
+                {
+                    catalog.Assign(editing, target, file);
+                    editing = null;
+                    Filter();
+                    if (results.Items.Contains(target)) results.SelectedItem = target;
+                }
+                catch (Exception ex) { Report(ex); }
+            };
             Get<Button>("Open").Click += delegate { Open(); };
             results.MouseDoubleClick += delegate(object sender, MouseButtonEventArgs e)
             {
@@ -229,13 +248,24 @@ namespace BrushViewer
                 catalog.Sources.Sum(s => s.Brushes.Count), catalog.Sources.Count);
         }
 
-        private async void Edit(CatalogBrush brush)
+        private void Edit(CatalogBrush brush)
         {
             editing = brush;
             tags.Text = brush == null ? "" : brush.Tags;
             favorite.IsChecked = brush != null && brush.Favorite;
             Get<FrameworkElement>("Editor").IsEnabled = brush != null;
             Get<Button>("Open").IsEnabled = brush != null && brush.Available;
+            var targets = Get<ComboBox>("Targets");
+            var choices = brush == null ? new CatalogBrush[0] : brush.Choices().ToArray();
+            targets.ItemsSource = choices;
+            targets.SelectedIndex = -1;
+            Get<Button>("Assign").IsEnabled = false;
+            Get<StackPanel>("Resolve").Visibility = choices.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            ShowPreview(brush);
+        }
+
+        private async void ShowPreview(CatalogBrush brush)
+        {
             var image = Get<Image>("Preview");
             image.Source = null;
             int request = ++previewRevision;
@@ -264,12 +294,13 @@ namespace BrushViewer
                 if (String.Equals(Path.GetExtension(brush.PathLabel), ".bundle", StringComparison.OrdinalIgnoreCase))
                     return KritaReader.BundlePreview(input, brush.Index);
                 var library = BrushFiles.Read(brush.PathLabel);
-                var native = library as ProcreateLibrary;
-                if (native != null) return native.Presets[brush.Index].Preview;
-                var sut = library as SutLibrary;
-                if (sut != null) return sut.Preset.Preview;
-                var krita = library as KritaLibrary;
-                if (krita != null) return krita.Presets[brush.Index].Preview;
+                var presets = library as PresetLibrary;
+                if (presets != null && presets.Cards.Any())
+                {
+                    var card = presets.Cards.ElementAt(brush.Index);
+                    if (card.Identity != brush.Identity) throw new IOException(AppText.Get("CatalogStale"));
+                    return card.Preview;
+                }
                 return BrushImages.Render(library.Brushes[brush.Index], 210, Colors.Black);
             }
         }

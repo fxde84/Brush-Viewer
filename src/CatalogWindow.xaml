@@ -90,6 +90,11 @@
             <Label Content="{DynamicResource CatalogTags}" Foreground="{DynamicResource Ink}" Target="{Binding ElementName=Tags}" Padding="0,0,0,5"/>
             <TextBox x:Name="Tags" Style="{StaticResource Input}" TextWrapping="Wrap" MinHeight="40" MaxLength="1024"/>
             <Button x:Name="Save" Content="{DynamicResource CatalogSave}" Style="{DynamicResource BaseButton}" Margin="0,8,0,8"/>
+            <StackPanel x:Name="Resolve" Visibility="Collapsed" Margin="0,6,0,10">
+              <Label Target="{Binding ElementName=Targets}" Content="{DynamicResource AbrChoose}" Foreground="{DynamicResource Ink}" Padding="0,0,0,4"/>
+              <ComboBox x:Name="Targets" DisplayMemberPath="Choice" MaxDropDownHeight="200"/>
+              <Button x:Name="Assign" Content="{DynamicResource AbrAssign}" Style="{DynamicResource BaseButton}" Margin="0,6,0,0"/>
+            </StackPanel>
             <Button x:Name="Open" Content="{DynamicResource CatalogOpen}" Style="{DynamicResource Primary}"/>
           </StackPanel>
         </ScrollViewer>

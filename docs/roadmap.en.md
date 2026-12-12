@@ -4,7 +4,7 @@
 
 First we close gaps in opening, managing and transferring brushes. Then we improve selection and comparison across large collections. The portable Windows app remains usable on its own.
 
-**12 December 2026 · [v0.7.0](https://github.com/fxde84/Brush-Viewer/releases/tag/v0.7.0).** **3.1 · Clip Studio Paint** is implemented. **3.2 · Krita** is implemented and has passed local tests. Comparison inside Krita is pending. **3.2a · Shared brush model and Photoshop** follows. The numbers identify development steps. Releases are planned separately.
+**12 December 2026 · [v0.7.0](https://github.com/fxde84/Brush-Viewer/releases/tag/v0.7.0).** **3.1 · Clip Studio Paint** is implemented. **3.2 · Krita** is implemented and has passed local tests. Comparison inside Krita is pending. **3.2a · Shared brush model and Photoshop** is implemented and has passed local tests. **3.3 · Native output formats** is next. The numbers identify development steps. Releases are planned separately.
 
 ## Order and acceptance criteria
 
@@ -14,7 +14,7 @@ First we close gaps in opening, managing and transferring brushes. Then we impro
 | 2 · Persistent library | [Implemented](https://github.com/fxde84/Brush-Viewer/pull/13) | Scan folders recursively and save favorites and tags. After restarting, find a brush by tag and open it directly. |
 | 3.1 · Clip Studio Paint | [Implemented](https://github.com/fxde84/Brush-Viewer/pull/19) and [checked with Clip Studio Paint](sut-format-check.md) | Open real `.sut` files, associate previews and resources with their brush and export embedded original images. See the acceptance criteria below. |
 | 3.2 · Krita | [Implemented](https://github.com/fxde84/Brush-Viewer/pull/21) and [tested locally](krita-format-check.md), comparison inside Krita pending | Read individual `.kpp` presets and brushes in `.bundle` archives. Distinguish previews, available tips, textures and missing references. Verify resource export as in 3.1. |
-| 3.2a · Shared brush model and Photoshop | Planned | Apply findings from both imports and extend the ABR reader. Two presets sharing a mask remain individually selectable and retain separate assignments. |
+| 3.2a · Shared brush model and Photoshop | [Implemented and tested locally](abr-format-check.md) | Six ABR files yielded 217 presets and 105 masks. Two presets sharing a mask remain individually selectable and retain separate assignments. |
 | 3.3 · Native output formats | Planned | Define which settings survive each conversion. Show differences before saving and verify the result in the target application. |
 | 4 · Windows Explorer | Planned | Provide a separate, optional preview extension for `.abr` and `.brushset`. The portable EXE continues to work without the extension. |
 | 5 · Visual library | Planned | Add a cached thumbnail grid, history, combined filters and saved searches. Select results across files to tag, compare and add to a pack together. |

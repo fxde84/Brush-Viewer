@@ -472,13 +472,9 @@ namespace BrushViewer
                 {
                     var library = BrushFiles.Read(path);
                     long bytes = library.Brushes.Sum(tip => (tip.Bgra ?? tip.Alpha).LongLength);
-                    var native = library as ProcreateLibrary;
-                    var sut = library as SutLibrary;
+                    var source = library as PresetLibrary;
                     int count = library.Brushes.Count;
-                    if (sut != null) { bytes += sut.PreviewBytes; count++; }
-                    var krita = library as KritaLibrary;
-                    if (krita != null) { bytes += krita.PreviewBytes; count += krita.Presets.Count; }
-                    if (native != null) { bytes += native.PreviewBytes; count += native.Presets.Count; }
+                    if (source != null) { bytes += source.PreviewBytes; count += source.Cards.Count(); }
                     if (totalBytes + bytes > BrushPack.MaxBytes || totalTips + count > BrushPack.MaxTips)
                         throw new InvalidDataException(AppText.Get("LibraryCapacity"));
                     var loaded = new LoadedLibrary(path, library);
@@ -566,10 +562,9 @@ namespace BrushViewer
             {
                 var native = loaded.Library as ProcreateLibrary;
                 if (native != null) presetView.Add(native);
-                var sut = loaded.Library as SutLibrary;
-                if (sut != null) presetView.Add(new[] { sut.Preset }, sut.PreviewBytes);
-                var krita = loaded.Library as KritaLibrary;
-                if (krita != null) presetView.Add(krita.Presets, krita.PreviewBytes);
+                var source = loaded.Library as PresetLibrary;
+                if (native == null && source != null && source.Cards.Any())
+                    presetView.Add(source.Cards, source.PreviewBytes);
                 bool isPipe = String.Equals(Path.GetExtension(loaded.Path), ".gih", StringComparison.OrdinalIgnoreCase);
                 int frameDigits = isPipe ? Math.Max(3, loaded.Library.Brushes.Count.ToString().Length) : 0;
                 for (int i = 0; i < loaded.Library.Brushes.Count; i++)
@@ -851,7 +846,7 @@ namespace BrushViewer
                     AppendLibraries(batch, paths);
                 }
 
-                if (brush.Identity.StartsWith("pc/", StringComparison.Ordinal) || brush.Identity.StartsWith("sut/", StringComparison.Ordinal) ||
+                if (brush.IsAbrPreset || brush.Identity.StartsWith("pc/", StringComparison.Ordinal) || brush.Identity.StartsWith("sut/", StringComparison.Ordinal) ||
                     brush.Identity.StartsWith("kpp/", StringComparison.Ordinal))
                 {
                     if (!presetView.SelectPreset(brush)) throw new InvalidDataException(AppText.Get("CatalogReload"));
