@@ -81,7 +81,7 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 2. Select a card to see its tips, textures and references. Click a resource image to zoom or use **PNG** to save it at original size. Previews are excluded from export. Brushes with missing or unreadable materials keep their cards.
 3. Use **Tip gallery** for batch export, stroke comparison, custom packs and OpenRaster. Favorites and tags in **My library** apply to the entire preset. In mixed imports only Procreate brushes can be selected for Procreate sets.
 
-FX reads individual SUT presets with the Windows library `winsqlite3.dll`. Verified material layers use 8-bit grayscale and alpha. Separate texture mapping has been tested with synthetic data so far. The stroke preview uses FX settings. [Samples, limitations and pixel comparison](docs/sut-format-check.md)
+FX reads individual SUT presets with the Windows library `winsqlite3.dll`. Verified materials include alpha masks, grayscale and color images with transparency. For active dual brushes, FX lists the secondary tips and textures separately. If material paths are missing, FX labels unique matches based on material type and filename. The stroke preview uses FX settings. [Samples, limitations and pixel comparison](docs/sut-format-check.md)
 
 ### Select Procreate brushes and save a new set
 
