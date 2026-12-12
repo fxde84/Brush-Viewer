@@ -2,9 +2,11 @@
 
 **English** · [Deutsch](README.de.md)
 
-Open Photoshop, GIMP and Procreate brushes on Windows, preview their tips and export the ones you want. You can also import your own PNGs and combine tips from different files into a brush pack.
+Open brushes from Photoshop, Clip Studio Paint, Krita, Procreate and GIMP on Windows. Inspect presets, find favorites by tag and export embedded tips and textures. You can also import PNGs and combine tips from several files into a brush pack.
 
 ## Download
+
+[What’s new in v0.8.0 and how to migrate your library](docs/v0.8.0.md#english)
 
 **[Download FX Brush Viewer for Windows](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [All releases](https://github.com/fxde84/Brush-Viewer/releases)
 
@@ -16,7 +18,7 @@ In v0.5.1 and v0.6.0, **Open download** in the startup notice opens the page for
 
 ### Version and updates from v0.7.0
 
-**Upgrading to v0.7.0.** Close the app, back up your old EXE and replace it with the [Windows download](https://github.com/fxde84/Brush-Viewer/releases/download/v0.7.0/FX-Brush-Viewer.exe). Starting with v0.7.0, you can install future updates directly in the app.
+**Upgrading to v0.8.0.** From v0.7.0 you can install the update in the app once it is available on GitHub. For earlier versions, close the app, back up your EXE and replace it with the [latest Windows download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Check the version on the [releases page](https://github.com/fxde84/Brush-Viewer/releases) before switching.
 
 The **About** button at the bottom right shows the running version. Click it to open **About FX Brush Viewer** and see the latest stable release, version history, GitHub links and MIT license. The history and license work offline. **Check for updates** repeats the GitHub request and reports connection failures.
 
@@ -26,13 +28,15 @@ The **About** button at the bottom right shows the running version. Click it to 
 
 The folder must be writable. If there is no verifiable EXE or replacement fails, use **All releases** to download manually.
 
-![About in FX Brush Viewer v0.7.0 showing the installed and latest stable versions, the update check and version history](docs/screenshots/ueber.png)
+![About FX Brush Viewer with the running version, update check and version history](docs/screenshots/ueber.png)
+
+*Example with a simulated update response for v0.8.0. The latest stable version depends on the most recent GitHub release.*
 
 <a id="atelier-oberfläche"></a>
 
 ## Atelier interface
 
-The screenshots in this guide show FX Brush Viewer v0.7.0 with the interface set to German. Both gallery views use the same ABR collection.
+The screenshots use the German interface. Both gallery views show the same ABR collection in FX Brush Viewer v0.8.0.
 
 <a id="hell"></a>
 
@@ -50,9 +54,9 @@ The screenshots in this guide show FX Brush Viewer v0.7.0 with the interface set
 
 ![My library filtered by the Atelier tag, with a brush preview, favorites and saved tags](docs/screenshots/bibliothek.png)
 
-1. Open **My library** from the start screen or the bottom right of the gallery. Choose **Add folder**. FX searches that folder and its subfolders for ABR, GBR, GIH, PNG, BRUSH and BRUSHSET files. Each Procreate brush has one entry. The development build also creates a separate entry for each readable modern Photoshop (ABR), Clip Studio Paint (SUT) and Krita (KPP and BUNDLE) preset.
+1. Open **My library** from the start screen or the bottom right of the gallery. Choose **Add folder**. FX searches that folder and its subfolders for ABR, GBR, GIH, PNG, BRUSH, BRUSHSET, SUT, KPP and BUNDLE files. Each Procreate brush and each readable preset from modern Photoshop files, Clip Studio Paint and Krita has a separate entry.
 2. Select a brush, check **Mark as favorite**, enter comma-separated tags such as `watercolor, wash` and click **Save changes**.
-3. After restarting FX, open **My library** and search for `wash`. Select **Favorites only** to narrow the results. Double-click a result or choose **Open brush** to select it in the gallery or Procreate view. The library opens PNGs in their original colors with all borders intact.
+3. After restarting FX, open **My library** and search for `wash`. Select **Favorites only** to narrow the results. Double-click a result or choose **Open brush** to select it in the gallery or preset view. The library opens PNGs in their original colors with all borders intact.
 
 FX stores folders, the brush index, favorites and tags locally in `%LOCALAPPDATA%\FX Brush Viewer\library.json`. **Clear library** closes the files in the current session. Your saved favorites and tags remain available in **My library**.
 
@@ -62,9 +66,9 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 
 ## Open and export brushes
 
-![Startup screen with a drop zone for ABR, GBR, GIH, PNG and Procreate files, plus a button for My library](docs/screenshots/dropzone.png)
+![Start screen with all nine file types and a button for My library](docs/screenshots/dropzone.png)
 
-1. Drop one or more files into the window, or use Ctrl or Shift in **Open brushes** to select several. The viewer accepts `.abr`, `.gbr`, `.gih`, `.png`, `.brush` and `.brushset`. The development build also accepts `.sut`, `.kpp` and `.bundle`. Each import adds to the gallery. Use **All sources** to filter by file.
+1. Drop one or more files into the window, or use Ctrl or Shift in **Open brushes** to select several. The viewer accepts `.abr`, `.gbr`, `.gih`, `.png`, `.brush`, `.brushset`, `.sut`, `.kpp` and `.bundle`. Each import adds to the gallery. Use **All sources** to filter by file.
 2. Select a tip to preview it. Choose **Stroke** to see a sequence of stamps, or double-click the tile to zoom in.
 3. Under **Export**, choose a format and what to save. You can export the current tip, marked tips, search results or the entire collection.
 4. Under **Resolution**, choose a preset or enter the longest edge in pixels. The viewer preserves proportions and accounts for transparency at the edges when resizing. Leave the field empty to export at the original size.
@@ -75,15 +79,19 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 
 **PNG import.** Keep the image’s color and transparency, use its alpha channel as an opacity mask, or create a mask from the darker areas. The preview shows the selected mode. You can also trim empty borders.
 
-### Open Photoshop presets (development build after v0.7.0)
+### Open Photoshop presets (v0.8.0 and later)
+
+![Two washes sharing a mask and the settings for the selected preset](docs/screenshots/pinselvorgaben.png)
 
 1. Open a modern ABR file. **Brush presets** lists presets in file order. Select a card to inspect tips, pattern references and available settings such as spacing and angle. Hover over a value to see its source field.
 2. **Tip gallery** shows each stored mask once. You can export the original dimensions as PNG. Computed round tips with sufficient data have a labeled FX simulation on the card only.
 3. Use **My library** to favorite and tag each preset independently. During migration FX saves a backup next to `library.json` as `library.json.pre-abr.bak`. For ambiguous matches select the **Previous assignment unresolved** row, check the preview under **Choose target preset** and click **Merge assignments**. Existing tags and favorites on the target are preserved.
 
+**Returning to v0.7.0.** Close FX and save the current `library.json` separately. Restore the pre-migration backup as `library.json` before starting the previous EXE. The backup has a unique suffix if the original filename was already in use. The earlier copy excludes any favorites and tags added later.
+
 The FX stroke preview continues to use its own settings. [ABR tests, limitations and migration](docs/abr-format-check.md)
 
-### Open Clip Studio Paint brushes (development build after v0.7.0)
+### Open Clip Studio Paint brushes (v0.8.0 and later)
 
 1. Use **Open brushes** or drag one or more `.sut` files into the window. Under **Brush presets**, search by brush name or source file. Each card identifies the available tool icon or material thumbnail.
 2. Select a card to see its tips, textures and references. Click a resource image to zoom or use **PNG** to save it at original size. Previews are excluded from export. Brushes with missing or unreadable materials keep their cards.
@@ -91,7 +99,7 @@ The FX stroke preview continues to use its own settings. [ABR tests, limitations
 
 FX reads individual SUT presets with the Windows library `winsqlite3.dll`. Verified materials include alpha masks, grayscale and color images with transparency. For active dual brushes, FX lists the secondary tips and textures separately. If material paths are missing, FX labels unique matches based on material type and filename. The stroke preview uses FX settings. [Samples, limitations and pixel comparison](docs/sut-format-check.md)
 
-### Open Krita brushes (development build after v0.7.0)
+### Open Krita brushes (v0.8.0 and later)
 
 1. Open individual `.kpp` files or entire `.bundle` archives. **Brush presets** shows the KPP thumbnail, preset name and path inside the bundle.
 2. Select a card to see stored tips, textures and active masking brushes separately. Generated tips and missing or ambiguous references keep their cards. The thumbnail is for display only.
@@ -105,7 +113,7 @@ FX does not emulate Krita’s painting engine or write Krita presets. [Test file
 
 1. Open one or more `.brush` or `.brushset` files. **Procreate brushes** shows a card for each brush with its name, source file and embedded stroke preview when available. **Find brushes** searches brush names and source filenames.
 2. Select a card to inspect its **Shape**, **Grain** and the **Second tip** of a dual brush. Click a resource image to zoom or **PNG** to export it at its original size. For built-in resources, FX shows the Procreate library reference. Brushes without an embedded shape can also be marked.
-3. Check the brushes you want. Open additional files to extend your selection. Enter a **New set name**. Select a row in the export order and use **↑** or **↓** to move it.
+3. Check the brushes you want. Open additional files to extend your selection. Enter a **New Procreate set name**. Select a row in the export order and use **↑** or **↓** to move it.
 4. Click **Export set**. FX checks the selected original archives before opening the save dialog. If a brush cannot be copied, FX identifies the brush, source and reason. The resulting `.brushset` contains the original settings, library references, previews and dual-brush data. Brushes with the same name keep separate entries.
 
 Use **Tip gallery** for individual resource images, stroke comparison, batch export, FX packs and OpenRaster. Click **Procreate brushes** to return to your set selection. The Windows round trip covers three original sources. Import and drawing on an iPad are pending. [Format check and acceptance results](docs/procreate-format-check.md)

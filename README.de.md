@@ -2,9 +2,11 @@
 
 [English](README.md) · **Deutsch**
 
-Öffne Photoshop-, GIMP- und Procreate-Pinseldateien unter Windows, prüfe ihre Spitzen und exportiere sie in der gewünschten Größe. Aus mehreren Sammlungen kannst du dir ein eigenes Brush Pack zusammenstellen.
+Öffne unter Windows Pinsel aus Photoshop, Clip Studio Paint, Krita, Procreate und GIMP. Prüfe Vorgaben, finde Favoriten über Schlagwörter und exportiere eingebettete Spitzen und Texturen. Aus mehreren Sammlungen kannst du dir ein eigenes Brush Pack zusammenstellen.
 
 ## Download
+
+[Neu in v0.8.0 und Hinweise zum Umstieg](docs/v0.8.0.md#deutsch)
 
 **[FX Brush Viewer für Windows herunterladen](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases)
 
@@ -16,7 +18,7 @@ In v0.5.1 und v0.6.0 führt **Download öffnen** im Hinweis beim Start zur Seite
 
 ### Version und Updates ab v0.7.0
 
-**Umstieg auf v0.7.0.** Schließe die bisherige App, sichere deine alte EXE und ersetze sie durch den [Windows-Download](https://github.com/fxde84/Brush-Viewer/releases/download/v0.7.0/FX-Brush-Viewer.exe). Ab v0.7.0 kannst du künftige Updates direkt in der App installieren.
+**Umstieg auf v0.8.0.** Ab v0.7.0 kannst du das Update direkt in der App installieren, sobald es auf GitHub verfügbar ist. Bei älteren Versionen schließt du die App, sicherst die bisherige EXE und ersetzt sie durch den [aktuellen Windows-Download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Prüfe vor dem Wechsel die Versionsnummer unter [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases).
 
 Unten rechts zeigt **Über** die laufende Version an. Klicke darauf, um **Über FX Brush Viewer** zu öffnen. Dort findest du die neueste stabile Version, die Versionshistorie, GitHub und die MIT-Lizenz. Die Historie und die Lizenz sind auch offline verfügbar. **Nach Updates suchen** wiederholt die GitHub-Abfrage und meldet Verbindungsfehler.
 
@@ -26,11 +28,13 @@ Unten rechts zeigt **Über** die laufende Version an. Klicke darauf, um **Über 
 
 Der Ordner muss beschreibbar sein. Fehlt eine prüfbare EXE oder funktioniert der Austausch nicht, nutze **Alle Releases** für den manuellen Download.
 
-![Über FX Brush Viewer v0.7.0 mit installierter und neuester stabiler Version, Update-Suche und Versionshistorie](docs/screenshots/ueber.png)
+![Über FX Brush Viewer mit laufender Version, Update-Suche und Versionshistorie](docs/screenshots/ueber.png)
+
+*Beispiel mit simulierter Update-Antwort für v0.8.0. Die neueste stabile Version richtet sich nach dem letzten GitHub-Release.*
 
 ## Atelier-Oberfläche
 
-Die Screenshots zeigen FX Brush Viewer v0.7.0. In beiden Galerieansichten ist dieselbe ABR-Sammlung geöffnet.
+Beide Galerieansichten zeigen dieselbe ABR-Sammlung in FX Brush Viewer v0.8.0.
 
 ### Hell
 
@@ -44,9 +48,9 @@ Die Screenshots zeigen FX Brush Viewer v0.7.0. In beiden Galerieansichten ist di
 
 ![Meine Bibliothek mit der Suche nach Atelier, einer Pinselvorschau, Favoriten und gespeicherten Schlagwörtern](docs/screenshots/bibliothek.png)
 
-1. Öffne **Meine Bibliothek** auf der Startseite oder unten rechts in der Galerie. Wähle **Ordner hinzufügen**. FX durchsucht den Ordner und seine Unterordner nach ABR, GBR, GIH, PNG, BRUSH und BRUSHSET. Procreate-Pinsel erscheinen als ganze Pinsel. Der Entwicklungsstand zeigt zusätzlich jede lesbare Vorgabe aus modernen Photoshop-Dateien (ABR), Clip Studio Paint (SUT) und Krita (KPP und BUNDLE) als eigenen Eintrag.
+1. Öffne **Meine Bibliothek** auf der Startseite oder unten rechts in der Galerie. Wähle **Ordner hinzufügen**. FX durchsucht den Ordner und seine Unterordner nach ABR, GBR, GIH, PNG, BRUSH, BRUSHSET, SUT, KPP und BUNDLE. Jeder Procreate-Pinsel und jede lesbare Vorgabe aus modernen Photoshop-Dateien, Clip Studio Paint und Krita erhält einen eigenen Eintrag.
 2. Wähle einen Pinsel, aktiviere **Als Favorit markieren** und trage Schlagwörter wie `Aquarell, Lasur` ein. Klicke auf **Zuordnung speichern**.
-3. Öffne nach dem nächsten Start **Meine Bibliothek** und suche nach `Lasur`. Mit **Nur Favoriten** grenzt du die Treffer ein. Ein Doppelklick oder **Pinsel öffnen** wählt den Pinsel direkt in der Galerie oder Procreate-Ansicht aus. PNG-Dateien öffnet die Bibliothek in Originalfarbe und mit vollständigem Rand.
+3. Öffne nach dem nächsten Start **Meine Bibliothek** und suche nach `Lasur`. Mit **Nur Favoriten** grenzt du die Treffer ein. Ein Doppelklick oder **Pinsel öffnen** wählt den Pinsel direkt in der Galerie oder der Vorgabenansicht aus. PNG-Dateien öffnet die Bibliothek in Originalfarbe und mit vollständigem Rand.
 
 FX speichert Ordner, Pinselindex und Zuordnungen lokal in `%LOCALAPPDATA%\FX Brush Viewer\library.json`. **Bibliothek leeren** schließt die Dateien der laufenden Sitzung. Gespeicherte Favoriten und Schlagwörter findest du weiterhin unter **Meine Bibliothek**.
 
@@ -54,9 +58,9 @@ Beim Öffnen prüft FX die Ordner auf neue, geänderte und fehlende Dateien. **A
 
 ## Pinsel öffnen und exportieren
 
-![Startansicht mit Dropzone für ABR, GBR, GIH, PNG und Procreate-Dateien sowie dem Zugang zu Meine Bibliothek](docs/screenshots/dropzone.png)
+![Startansicht mit allen neun Dateitypen und Zugang zu Meine Bibliothek](docs/screenshots/dropzone.png)
 
-1. Ziehe eine oder mehrere Dateien ins Fenster oder markiere sie im Dialog **Pinsel öffnen** mit Strg oder Umschalt. Unterstützt werden `.abr`, `.gbr`, `.gih`, `.png`, `.brush` und `.brushset`. Im Entwicklungsstand kommen `.sut`, `.kpp` und `.bundle` dazu. Jeder weitere Import ergänzt die Bibliothek. Mit **Alle Quellen** lässt sich eine einzelne Datei in der gemeinsamen Galerie anzeigen.
+1. Ziehe eine oder mehrere Dateien ins Fenster oder markiere sie im Dialog **Pinsel öffnen** mit Strg oder Umschalt. Unterstützt werden `.abr`, `.gbr`, `.gih`, `.png`, `.brush`, `.brushset`, `.sut`, `.kpp` und `.bundle`. Jeder weitere Import ergänzt die Bibliothek. Mit **Alle Quellen** lässt sich eine einzelne Datei in der gemeinsamen Galerie anzeigen.
 2. Wähle eine Spitze in der Galerie. **Strich** zeigt eine Vorschau aus wiederholten Abdrücken. Per Doppelklick auf eine Kachel öffnest du die Detailansicht mit Zoom.
 3. Wähle im Bereich **Export** den Umfang und das Dateiformat. Du kannst die aktuelle Spitze, markierte Spitzen, Suchtreffer oder die gesamte Sammlung speichern.
 4. Wähle unter **Auflösung** eine Vorgabe oder gib die gewünschte Länge der längsten Kante in Pixeln ein. Die App berechnet die andere Seite proportional und berücksichtigt die Transparenz an den Kanten. Für die Originalgröße bleibt das Feld leer.
@@ -67,15 +71,19 @@ Beim Öffnen prüft FX die Ordner auf neue, geänderte und fehlende Dateien. **A
 
 Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als Deckkraftmaske verwenden oder eine Helligkeitsmaske aus den dunklen Bildbereichen erstellen. Die Vorschau zeigt die gewählte Variante. Leere Ränder lassen sich zuschneiden.
 
-### Photoshop-Vorgaben öffnen (Entwicklungsstand nach v0.7.0)
+### Photoshop-Vorgaben öffnen (ab v0.8.0)
+
+![Zwei Lasuren mit derselben Maske und die Einstellungen der ausgewählten Vorgabe](docs/screenshots/pinselvorgaben.png)
 
 1. Öffne eine moderne ABR-Datei. Unter **Pinselvorgaben** siehst du die gespeicherte Reihenfolge. Wähle eine Karte aus, um Spitzen, Musterverweise und lesbare Einstellungen wie Abstand und Winkel zu prüfen. Zeige mit der Maus auf einen Wert, um das Quellfeld zu sehen.
 2. **Spitzengalerie** zeigt jede gespeicherte Maske einmal. Du kannst sie in Originalgröße als PNG exportieren. Berechnete Rundformen mit ausreichenden Angaben erscheinen nur als gekennzeichnete FX-Simulation auf der Karte.
 3. In **Meine Bibliothek** kannst du jede Vorgabe einzeln markieren und verschlagworten. Beim Umstieg sichert FX die bisherige Bibliothek neben `library.json` als `library.json.pre-abr.bak`. Bei mehrdeutigen Treffern wähle den Eintrag **Bisherige Zuordnung offen**, prüfe unter **Zielvorgabe auswählen** die Vorschau und klicke auf **Zuordnungen übernehmen**. Bestehende Schlagwörter und Favoriten am Ziel bleiben erhalten.
 
+**Zurück zu v0.7.0.** Schließe FX und sichere die aktuelle `library.json` separat. Stelle die Bibliothek aus der Sicherung vor der Umstellung als `library.json` wieder her, bevor du die frühere EXE startest. Falls der Sicherungsname schon vergeben war, trägt die neue Sicherung einen eindeutigen Zusatz. In der alten Kopie fehlen später hinzugefügte Favoriten und Schlagwörter.
+
 Die FX-Strichvorschau verwendet weiterhin ihre eigenen Einstellungen. [Geprüfte ABR-Dateien, Grenzen und Migration](docs/abr-formatpruefung.md)
 
-### Clip Studio Paint öffnen (Entwicklungsstand nach v0.7.0)
+### Clip Studio Paint öffnen (ab v0.8.0)
 
 1. Öffne eine oder mehrere `.sut`-Dateien über **Pinsel öffnen** oder ziehe sie ins Fenster. Unter **Pinselvorgaben** findest du jeden Pinsel über seinen Namen oder seine Quelle. Die Karte kennzeichnet das verfügbare Werkzeugsymbol oder die Materialvorschau.
 2. Wähle eine Karte. Rechts siehst du die zugeordneten Spitzen, Texturen und Verweise. Klicke für den Zoom auf ein Ressourcenbild oder speichere es über **PNG** in Originalgröße. Vorschauen bleiben von der Ausgabe ausgeschlossen. Bei fehlenden oder nicht lesbaren Materialien bleibt die Karte erhalten.
@@ -83,7 +91,7 @@ Die FX-Strichvorschau verwendet weiterhin ihre eigenen Einstellungen. [Geprüfte
 
 FX liest einzelne SUT-Vorgaben mit der Windows-Bibliothek `winsqlite3.dll`. Geprüft sind Alphamasken sowie Grau- und Farbbilder mit Transparenz. Bei aktiven Doppelpinseln zeigt FX die Spitzen und Texturen des zweiten Pinsels getrennt an. Fehlen die Materialpfade, kennzeichnet FX eindeutige Zuordnungen nach Materialtyp und Dateiname. Die Strichvorschau verwendet die FX-Einstellungen. [Beispiele, Grenzen und Pixelvergleich](docs/sut-formatpruefung.md)
 
-### Krita-Pinsel öffnen (Entwicklungsstand nach v0.7.0)
+### Krita-Pinsel öffnen (ab v0.8.0)
 
 1. Öffne einzelne `.kpp`-Dateien oder ganze `.bundle`-Archive. Unter **Pinselvorgaben** siehst du die KPP-Vorschau, den Namen und bei Bundles den Pfad im Archiv.
 2. Wähle die Karte aus. FX zeigt gespeicherte Spitzen, Texturen und aktive Maskenpinsel getrennt an. Bei berechneten Spitzen und fehlenden oder mehrdeutigen Verweisen bleibt die Vorgabe sichtbar. Die Vorschau dient nur zur Orientierung.
@@ -97,7 +105,7 @@ FX übernimmt keine Krita-Malengine und schreibt keine Krita-Vorgaben. [Geprüft
 
 1. Öffne eine oder mehrere `.brush`- oder `.brushset`-Dateien. **Procreate-Pinsel** zeigt pro Pinsel eine Karte mit Name, Quelldatei und eingebetteter Strichvorschau, sofern vorhanden. **Pinsel suchen** durchsucht Namen und Quelldateien.
 2. Wähle eine Karte, um **Form**, **Körnung** und bei Doppelpinseln die Ressourcen der **zweiten Spitze** zu sehen. Klicke auf ein Ressourcenbild für die Zoomansicht oder auf **PNG** für den Export in Originalgröße. Bei einer Bibliotheksreferenz zeigt FX den Procreate-Ressourcennamen. Auch einen Pinsel ohne eingebettete Form kannst du markieren.
-3. Setze Häkchen bei den gewünschten Pinseln. Weitere Dateiimporte ergänzen die Auswahl. Gib unter **Name des neuen Sets** einen Namen ein. Wähle einen Eintrag in der Exportreihenfolge und verschiebe ihn mit **↑** oder **↓**.
+3. Setze Häkchen bei den gewünschten Pinseln. Weitere Dateiimporte ergänzen die Auswahl. Gib unter **Name des neuen Procreate-Sets** einen Namen ein. Wähle einen Eintrag in der Exportreihenfolge und verschiebe ihn mit **↑** oder **↓**.
 4. Klicke auf **Set exportieren**. FX prüft die ausgewählten Originalarchive vor dem Speicherdialog. Bei einem Fehler nennt FX den betroffenen Pinsel, seine Quelle und den Grund. Die `.brushset`-Datei enthält die Originaldaten einschließlich Einstellungen, Bibliotheksverweisen, Vorschauen und Doppelpinsel-Daten. Gleichnamige Pinsel erhalten eigene Einträge.
 
 Über **Spitzengalerie** erreichst du die eingebetteten Einzelbilder für Strichvergleich, Stapelexport, eigene FX-Packs und OpenRaster. Mit **Procreate-Pinsel** kehrst du zu deiner Set-Auswahl zurück. Die Windows-Prüfung mit drei Originalquellen ist dokumentiert. Die Import- und Zeichenprüfung auf einem iPad steht noch aus. [Formatprüfung und Abnahme](docs/procreate-formatpruefung.md)

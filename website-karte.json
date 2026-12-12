@@ -1,10 +1,11 @@
 {
   "name": "FX Brush Viewer",
   "kategorie": "kreativ",
-  "kurz": "Öffne Pinsel aus Photoshop, GIMP und Procreate, speichere einzelne Spitzen in deiner Wunschgröße und stelle eigene Pinselsets zusammen.",
+  "kurz": "Öffne Pinsel aus Photoshop, Clip Studio Paint, Krita, Procreate und GIMP, verwalte deine Favoriten und exportiere Spitzen und Texturen.",
   "text": "Mit FX Brush Viewer sichtest du deine Pinseldateien unter Windows und probierst Spitzen in einer Strichvorschau aus. Wenn du mit mehreren Zeichenprogrammen arbeitest, kannst du Spitzen aus verschiedenen Sammlungen in einem eigenen Pinselset bündeln oder als Bilder exportieren.",
   "funktionen": [
-    "Öffne mehrere Pinseldateien aus Photoshop, GIMP und Procreate in einer Galerie.",
+    "Öffne einzelne SUT-Dateien aus Clip Studio Paint, KPP-Vorgaben und BUNDLE-Archive aus Krita sowie Pinsel aus Photoshop, GIMP und Procreate.",
+    "Vergleiche bei Photoshop-Vorgaben lesbare Einstellungen wie Abstand und Winkel. Vergib getrennte Favoriten und Schlagwörter, auch wenn mehrere Vorgaben dieselbe Maske verwenden.",
     "Füge Ordner zu deiner Bibliothek hinzu und finde deine Favoriten nach einem Neustart über eigene Schlagwörter wieder.",
     "Erkenne geänderte, verschobene oder fehlende Pinseldateien in der Bibliothek.",
     "Markiere Procreate-Pinsel aus mehreren Dateien und stelle sie in deiner Reihenfolge zu einem neuen .brushset mit ihren Originaldaten zusammen.",
@@ -29,11 +30,15 @@
   "faq": [
     {
       "frage": "Kann ich Clip-Studio-Paint-Pinsel öffnen?",
-      "antwort": "Die veröffentlichte Version v0.7.0 unterstützt noch keine SUT-Dateien. Im Entwicklungsstand kannst du einzelne SUT-Pinsel ansehen und unterstützte eingebettete Spitzen und Texturen in Originalgröße exportieren."
+      "antwort": "Ja, ab v0.8.0 kannst du einzelne SUT-Dateien ansehen und unterstützte eingebettete Spitzen und Texturen in Originalgröße exportieren. Bei aktiven Doppelpinseln zeigt FX auch die Ressourcen der zweiten Spitze an."
     },
     {
       "frage": "Kann ich Krita-Pinsel öffnen?",
-      "antwort": "Der Entwicklungsstand liest einzelne KPP-Vorgaben und Pinsel aus BUNDLE-Archiven. Verfügbare Rasterspitzen und Texturen kannst du getrennt von der Vorschau exportieren. Der Download v0.7.0 enthält diese Funktion noch nicht."
+      "antwort": "Ab v0.8.0 kannst du einzelne KPP-Vorgaben und Pinsel aus BUNDLE-Archiven öffnen. FX zeigt die Vorschau separat. Verfügbare Rasterspitzen und Texturen kannst du als PNG exportieren."
+    },
+    {
+      "frage": "Was passiert mit meinen bisherigen ABR-Favoriten?",
+      "antwort": "FX sichert deine Bibliothek vor der Umstellung. Bei eindeutigen Treffern bleiben Favoriten und Schlagwörter zugeordnet. Bei mehreren passenden Vorgaben kannst du die richtige selbst auswählen."
     },
     {
       "frage": "Kann ich das Tool kostenlos nutzen?",
@@ -67,6 +72,10 @@
     {
       "datei": "docs/screenshots/atelier-dunkel.png",
       "alt": "Dunkle Pinselgalerie mit ausgewählter Pinselspitze, großer Vorschau und Exportoptionen."
+    },
+    {
+      "datei": "docs/screenshots/pinselvorgaben.png",
+      "alt": "Photoshop-Vorgaben mit gemeinsam genutzter Maske und den Einstellungen für Abstand, Durchmesser und Winkel."
     }
   ]
 }

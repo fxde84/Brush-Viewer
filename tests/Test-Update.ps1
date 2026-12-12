@@ -115,10 +115,13 @@ function Test-About {
             Assert-Test ($dialog.Title -ceq $title) 'localized dialog title'
             Assert-Test ($dialog.FindName('Current').Text -ceq $version) 'running version'
             $history = $dialog.FindName('History').Children
-            Assert-Test ($history.Count -ge 16 -and $history[0].Text -ceq "v$version" -and $history[2].Text -ceq 'v0.6.0') 'offline release history'
-            Assert-Test ($history[1].Text -match $(if ($english) { 'favorites' } else { 'Favoriten' })) 'localized library notes'
+            Assert-Test ($history.Count -ge 18 -and $history[0].Text -ceq "v$version" -and
+                $history[2].Text -ceq 'v0.7.0' -and $history[4].Text -ceq 'v0.6.0') 'offline release history'
+            Assert-Test ($history[1].Text -match 'Clip Studio Paint.*Krita.*Photoshop' -and
+                $history[1].Text -match $(if ($english) { 'share a mask' } else { 'derselben Maske' })) 'localized preset notes'
+            Assert-Test ($history[3].Text -match $(if ($english) { 'favorites' } else { 'Favoriten' })) 'localized library notes'
             $pattern = if ($english) { 'Compare two' } else { 'Vergleiche zwei' }
-            Assert-Test ($history[3].Text -match $pattern) 'localized notes'
+            Assert-Test ($history[5].Text -match $pattern) 'localized notes'
             $check = $dialog.FindName('Check')
             Assert-Test ($check.IsEnabled -and $handler.Calls -eq 1) 'reuse startup result'
             if ($name -eq 'same release') {
@@ -147,6 +150,20 @@ function Test-About {
     if ($name -eq 'verified asset') { Invoke-Click $window.FindName('ViewUpdateButton') }
     else { Invoke-Click $about }
     if ($script:dialogError) { throw $script:dialogError }
+}
+
+function Test-VersionOrder([string] $installed, [string] $tag, [string] $expected) {
+    $handler = [ReleaseTestHandler]::new()
+    $client = [Net.Http.HttpClient]::new($handler)
+    try {
+        $checker = $checkerCtor.Invoke([object[]]@($client, $installed))
+        $handler.Reply(200, (@{tag_name=$tag; draft=$false; prerelease=$false} | ConvertTo-Json))
+        $task = $checkerType.GetMethod('GetLatestAsync', $flags).Invoke($checker, @([Threading.CancellationToken]::None))
+        $result = $task.GetAwaiter().GetResult()
+        $actual = if (!$result) { 'invalid' } elseif ($result.IsNewer) { 'newer' } elseif ($result.IsOlder) { 'older' } else { 'same' }
+        Assert-Test ($actual -eq $expected) "$installed -> $tag expected $expected, got $actual"
+    }
+    finally { $client.Dispose() }
 }
 
 function Test-Startup([string] $name, [string] $runningVersion, [string] $language, [scriptblock] $reply, [string] $expectedVersion) {
@@ -205,6 +222,27 @@ function Test-Startup([string] $name, [string] $runningVersion, [string] $langua
 }
 
 try {
+    $info = (Get-Item -LiteralPath $executable).VersionInfo
+    $manifest = [xml](Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '..\src\app.manifest'))
+    Assert-Test ($info.ProductVersion -ceq '0.8.0' -and $info.FileVersion -ceq '0.8.0.0' -and
+        $assembly.GetName().Version.ToString() -ceq $info.FileVersion -and
+        $manifest.assembly.assemblyIdentity.version -ceq $info.FileVersion) 'release metadata and manifest'
+    Test-VersionOrder '0.7.0' 'v0.8.0' newer
+    Test-VersionOrder '0.8.0' 'v0.8.0' same
+    Test-VersionOrder '0.8.0' 'v0.8.1' newer
+    Test-VersionOrder '0.8.0' 'v0.9.0' newer
+    Test-VersionOrder '0.9.0' 'v0.10.0' newer
+    Test-VersionOrder '0.10.0' 'v0.9.0' older
+    Test-VersionOrder '0.19.0' 'v0.20.0' newer
+    Test-VersionOrder '0.99.0' 'v1.0.0' newer
+    Test-VersionOrder '0.8.0+build' 'v0.8.0' same
+    Test-VersionOrder '0.8.0-rc.2' 'v0.8.0' newer
+    Test-VersionOrder '0.99999999999999999999.0' 'v0.100000000000000000000.0' newer
+    Test-VersionOrder '1.0.2147483649' 'v1.0.2147483648' older
+    foreach ($tag in 'v0.08.0','v0.8','v0.8.0.0','v0.x.1','v0.9.0-preview','v0.9.0/extra') {
+        Test-VersionOrder '0.8.0' $tag invalid
+    }
+    Write-Output 'OK numeric version order and invalid tags'
     $app = [Windows.Application]::new()
     $app.ShutdownMode = 'OnExplicitShutdown'
     $stableRelease = { param($handler) $handler.Reply(200, '{"tag_name":"v0.5.10","draft":false,"prerelease":false,"html_url":"https://example.invalid/"}') }

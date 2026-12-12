@@ -4,7 +4,9 @@
 
 Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinseln. Danach erweitern wir die Auswahl und den Vergleich großer Sammlungen. Die portable Windows-App bleibt eigenständig nutzbar.
 
-**Stand vom 12. Dezember 2026 · [v0.7.0](https://github.com/fxde84/Brush-Viewer/releases/tag/v0.7.0).** **3.1 · Clip Studio Paint** ist umgesetzt. **3.2 · Krita** ist umgesetzt und lokal geprüft. Der direkte Vergleich in Krita steht aus. **3.2a · Gemeinsame Pinselstruktur und Photoshop** ist umgesetzt und lokal geprüft. Als Nächstes folgt **3.3 · Native Zielformate**. Die Nummern bezeichnen Arbeitsschritte. Die Zuordnung zu Releases erfolgt separat.
+**Stand vom 12. Dezember 2026** · [Aktueller Download](https://github.com/fxde84/Brush-Viewer/releases/latest) · [Hinweise zu v0.8.0](v0.8.0.md#deutsch)
+
+**3.1 bis 3.2a** sind umgesetzt und lokal geprüft. In Clip Studio Paint wurden drei Pinsel praktisch erprobt. Mit Krita wurden zehn Vorschauen verglichen. Ein direkter Vergleich in Photoshop und die iPad-Abnahme für Procreate stehen aus. Als Nächstes folgt **3.3 · Native Zielformate**. Die Nummern bezeichnen Arbeitsschritte. Die Zuordnung zu Releases erfolgt separat.
 
 ## Reihenfolge und Abnahme
 
@@ -13,7 +15,7 @@ Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinsel
 | 1 · Procreate | [Umgesetzt](https://github.com/fxde84/Brush-Viewer/pull/12), iPad-Test offen | Ganze Pinsel aus mehreren Quellen als natives Set zusammenstellen. Windows hat Reihenfolge und Originaldaten bestätigt. [Import und Zeichenprobe auf dem iPad](procreate-formatpruefung.md) separat nachholen. |
 | 2 · Dauerhafte Bibliothek | [Umgesetzt](https://github.com/fxde84/Brush-Viewer/pull/13) | Ordner rekursiv durchsuchen, Favoriten und Schlagwörter speichern. Nach einem Neustart einen Pinsel über sein Schlagwort finden und direkt öffnen. |
 | 3.1 · Clip Studio Paint | [Umgesetzt](https://github.com/fxde84/Brush-Viewer/pull/19) und [mit Clip Studio Paint geprüft](sut-formatpruefung.md) | Echte `.sut`-Dateien öffnen, Vorschau und Ressourcen einem Pinsel zuordnen und eingebettete Originalbilder exportieren. Die Abnahmekriterien stehen unten. |
-| 3.2 · Krita | [Umgesetzt](https://github.com/fxde84/Brush-Viewer/pull/21) und [lokal geprüft](krita-formatpruefung.md), Vergleich in Krita offen | Einzelne `.kpp`-Vorgaben und Pinsel in `.bundle`-Archiven lesen. Vorschau, verfügbare Spitzen, Texturen und fehlende Verweise getrennt darstellen. Den Ressourcenexport wie bei 3.1 prüfen. |
+| 3.2 · Krita | [Umgesetzt](https://github.com/fxde84/Brush-Viewer/pull/21) und [mit Krita 5.3.5 verglichen](krita-formatpruefung.md) | Einzelne `.kpp`-Vorgaben und Pinsel in `.bundle`-Archiven lesen. Vorschau, verfügbare Spitzen, Texturen und fehlende Verweise getrennt darstellen. Den Ressourcenexport wie bei 3.1 prüfen. |
 | 3.2a · Gemeinsame Pinselstruktur und Photoshop | [Umgesetzt und lokal geprüft](abr-formatpruefung.md) | Sechs ABR-Dateien ergaben 217 Vorgaben und 105 Bildmasken. Zwei Vorgaben mit derselben Maske bleiben einzeln auswählbar und behalten getrennte Zuordnungen. |
 | 3.3 · Native Zielformate | Geplant | Pro Formatpaar festlegen, welche Einstellungen erhalten bleiben. Abweichungen vor dem Speichern zeigen und die Ausgabe in der jeweiligen Zielanwendung prüfen. |
 | 4 · Windows-Explorer | Geplant | Separate, optional aktivierbare Vorschau für `.abr` und `.brushset`. Die portable EXE funktioniert weiterhin ohne Erweiterung. |
