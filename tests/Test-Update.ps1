@@ -115,7 +115,8 @@ function Test-About {
             Assert-Test ($dialog.Title -ceq $title) 'localized dialog title'
             Assert-Test ($dialog.FindName('Current').Text -ceq $version) 'running version'
             $history = $dialog.FindName('History').Children
-            Assert-Test ($history.Count -ge 14 -and $history[2].Text -ceq 'v0.6.0') 'offline release history'
+            Assert-Test ($history.Count -ge 16 -and $history[0].Text -ceq "v$version" -and $history[2].Text -ceq 'v0.6.0') 'offline release history'
+            Assert-Test ($history[1].Text -match $(if ($english) { 'favorites' } else { 'Favoriten' })) 'localized library notes'
             $pattern = if ($english) { 'Compare two' } else { 'Vergleiche zwei' }
             Assert-Test ($history[3].Text -match $pattern) 'localized notes'
             $check = $dialog.FindName('Check')

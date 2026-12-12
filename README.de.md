@@ -14,7 +14,9 @@ Zum Ausprobieren ziehst du eine Pinseldatei ins Fenster, wählst eine Spitze und
 
 Procreate-Import und OpenRaster-Export sind seit v0.5.0 verfügbar. Seit v0.5.1 prüft die App beim Start im Hintergrund, ob eine neuere stabile Version auf GitHub verfügbar ist. **Download öffnen** führt zur Seite dieser Version. Dort kannst du die neue EXE selbst herunterladen. **Später** blendet den Hinweis bis zum nächsten App-Start aus.
 
-### Version und Updates im Entwicklungsstand
+### Version und Updates ab v0.7.0
+
+**Umstieg auf v0.7.0.** Schließe die bisherige App, sichere deine alte EXE und ersetze sie durch den [Windows-Download](https://github.com/fxde84/Brush-Viewer/releases/download/v0.7.0/FX-Brush-Viewer.exe). Ab v0.7.0 kannst du künftige Updates direkt in der App installieren.
 
 Unten rechts zeigt **Über** die laufende Version an. Klicke darauf, um **Über FX Brush Viewer** zu öffnen. Dort findest du die neueste stabile Version, die Versionshistorie, GitHub und die MIT-Lizenz. Die Historie und die Lizenz sind auch offline verfügbar. **Nach Updates suchen** wiederholt die GitHub-Abfrage und meldet Verbindungsfehler.
 
@@ -22,7 +24,7 @@ Unten rechts zeigt **Über** die laufende Version an. Klicke darauf, um **Über 
 2. Wähle **Herunterladen und installieren** und bestätige den Neustart. Die Galerie und deine aktuelle Auswahl schließen sich. Bis der Download abgeschlossen ist, kannst du ihn durch Schließen des Fensters abbrechen.
 3. Die App prüft die SHA-256-Prüfsumme von GitHub, den Produktnamen und die Version. Sie sichert die bisherige EXE als `.bak` im selben Ordner und startet die neue Datei unter dem gewohnten Namen. Falls Windows den Start verweigert, versucht die App, die Sicherung wiederherzustellen.
 
-Der Ordner muss beschreibbar sein. Fehlt eine prüfbare EXE oder funktioniert der Austausch nicht, nutze **Alle Releases** für den manuellen Download. Ältere Ausgaben ohne Update-Funktion, etwa v0.4.1, musst du einmal von Hand ersetzen.
+Der Ordner muss beschreibbar sein. Fehlt eine prüfbare EXE oder funktioniert der Austausch nicht, nutze **Alle Releases** für den manuellen Download.
 
 ## Atelier-Oberfläche
 

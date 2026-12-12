@@ -36,6 +36,10 @@
       "antwort": "Die App ist portabel. Du kannst die heruntergeladene EXE direkt starten."
     },
     {
+      "frage": "Wie aktualisiere ich FX Brush Viewer?",
+      "antwort": "Ab v0.7.0 kannst du unten rechts unter „Über“ nach Updates suchen und sie installieren. Bei älteren Versionen schließt du die App, sicherst die bisherige EXE und ersetzt sie einmal von Hand durch den neuen Download."
+    },
+    {
       "frage": "Werden meine Pinseldateien hochgeladen?",
       "antwort": "Deine Pinseldateien bleiben auf deinem PC. Beim Start fragt die App GitHub nur nach einer neuen Version ab."
     },
