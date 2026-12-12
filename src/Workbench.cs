@@ -476,6 +476,8 @@ namespace BrushViewer
                     var sut = library as SutLibrary;
                     int count = library.Brushes.Count;
                     if (sut != null) { bytes += sut.PreviewBytes; count++; }
+                    var krita = library as KritaLibrary;
+                    if (krita != null) { bytes += krita.PreviewBytes; count += krita.Presets.Count; }
                     if (native != null) { bytes += native.PreviewBytes; count += native.Presets.Count; }
                     if (totalBytes + bytes > BrushPack.MaxBytes || totalTips + count > BrushPack.MaxTips)
                         throw new InvalidDataException(AppText.Get("LibraryCapacity"));
@@ -565,7 +567,9 @@ namespace BrushViewer
                 var native = loaded.Library as ProcreateLibrary;
                 if (native != null) presetView.Add(native);
                 var sut = loaded.Library as SutLibrary;
-                if (sut != null) presetView.Add(sut);
+                if (sut != null) presetView.Add(new[] { sut.Preset }, sut.PreviewBytes);
+                var krita = loaded.Library as KritaLibrary;
+                if (krita != null) presetView.Add(krita.Presets, krita.PreviewBytes);
                 bool isPipe = String.Equals(Path.GetExtension(loaded.Path), ".gih", StringComparison.OrdinalIgnoreCase);
                 int frameDigits = isPipe ? Math.Max(3, loaded.Library.Brushes.Count.ToString().Length) : 0;
                 for (int i = 0; i < loaded.Library.Brushes.Count; i++)
@@ -847,7 +851,8 @@ namespace BrushViewer
                     AppendLibraries(batch, paths);
                 }
 
-                if (brush.Identity.StartsWith("pc/", StringComparison.Ordinal) || brush.Identity.StartsWith("sut/", StringComparison.Ordinal))
+                if (brush.Identity.StartsWith("pc/", StringComparison.Ordinal) || brush.Identity.StartsWith("sut/", StringComparison.Ordinal) ||
+                    brush.Identity.StartsWith("kpp/", StringComparison.Ordinal))
                 {
                     if (!presetView.SelectPreset(brush)) throw new InvalidDataException(AppText.Get("CatalogReload"));
                     presetView.Active = true;
@@ -876,8 +881,8 @@ namespace BrushViewer
             var dialog = new OpenFileDialog
             {
                 Title = AppText.Get("OpenOneOrMore"), CheckFileExists = true, Multiselect = true, DefaultExt = ".abr",
-                Filter = AppText.Get("BrushesAndPng") + "|*.abr;*.gbr;*.gih;*.png;*.brush;*.brushset;*.sut|" + AppText.Get("PhotoshopBrushes") + " (*.abr)|*.abr|" +
-                    "Clip Studio Paint (*.sut)|*.sut|Procreate (*.brush;*.brushset)|*.brush;*.brushset|" +
+                Filter = AppText.Get("BrushesAndPng") + "|*.abr;*.gbr;*.gih;*.png;*.brush;*.brushset;*.sut;*.kpp;*.bundle|" + AppText.Get("PhotoshopBrushes") + " (*.abr)|*.abr|" +
+                    "Krita (*.kpp;*.bundle)|*.kpp;*.bundle|Clip Studio Paint (*.sut)|*.sut|Procreate (*.brush;*.brushset)|*.brush;*.brushset|" +
                     AppText.Get("GimpBrushes") + " (*.gbr;*.gih)|*.gbr;*.gih|" + AppText.Get("PngImages") + " (*.png)|*.png|" + AppText.Get("AllFiles") + " (*.*)|*.*"
             };
             if (dialog.ShowDialog(Window) == true) await OpenFilesAsync(dialog.FileNames);

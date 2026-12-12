@@ -8,7 +8,7 @@ namespace BrushViewer
     internal abstract class PresetCard
     {
         public string Name { get; internal set; }
-        public string Source { get { return System.IO.Path.GetFileName(SourcePath); } }
+        public virtual string Source { get { return System.IO.Path.GetFileName(SourcePath); } }
         public abstract string SourcePath { get; }
         public BitmapSource Preview { get; internal set; }
         internal abstract string Fingerprint { get; }

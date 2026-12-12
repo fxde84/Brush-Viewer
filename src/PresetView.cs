@@ -21,7 +21,7 @@ namespace BrushViewer
         private readonly Func<bool> closing;
         private readonly Action<string> status;
         private readonly ObservableCollection<PresetCard> presets = new ObservableCollection<PresetCard>();
-        private bool hasProcreate, hasSut;
+        private bool hasProcreate, hasOtherPresets;
         private readonly ObservableCollection<ProcreateBrush> chosen = new ObservableCollection<ProcreateBrush>();
         internal int Count { get { return presets.Count; } }
         internal long PreviewBytes { get; private set; }
@@ -82,12 +82,12 @@ namespace BrushViewer
             if (cards.SelectedIndex < 0 && cards.Items.Count > 0) cards.SelectedIndex = 0;
         }
 
-        internal void Add(SutLibrary library)
+        internal void Add(System.Collections.Generic.IEnumerable<PresetCard> brushes, long previewBytes)
         {
-            hasSut = true;
+            hasOtherPresets = true;
             UpdateLayout();
-            presets.Add(library.Preset);
-            PreviewBytes += library.PreviewBytes;
+            foreach (var brush in brushes) presets.Add(brush);
+            PreviewBytes += previewBytes;
             if (cards.SelectedIndex < 0 && cards.Items.Count > 0) cards.SelectedIndex = 0;
         }
 
@@ -95,7 +95,7 @@ namespace BrushViewer
 
         private void UpdateLayout()
         {
-            string key = hasSut ? "PresetCards" : "PcBrushes";
+            string key = hasOtherPresets ? "PresetCards" : "PcBrushes";
             Get<TextBlock>("Title").SetResourceReference(TextBlock.TextProperty, key);
             ((Button)owner.FindName("ProcreateViewButton")).SetResourceReference(Button.ContentProperty, key);
             Get<Grid>("SetControls").Visibility = hasProcreate ? Visibility.Visible : Visibility.Collapsed;
@@ -127,7 +127,7 @@ namespace BrushViewer
 
         internal void Clear()
         {
-            hasProcreate = hasSut = false;
+            hasProcreate = hasOtherPresets = false;
             foreach (var brush in presets.OfType<ProcreateBrush>()) brush.PropertyChanged -= MarkChanged;
             chosen.Clear();
             presets.Clear();

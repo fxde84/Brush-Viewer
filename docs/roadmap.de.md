@@ -4,7 +4,7 @@
 
 Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinseln. Danach erweitern wir die Auswahl und den Vergleich großer Sammlungen. Die portable Windows-App bleibt eigenständig nutzbar.
 
-**Stand vom 12. Dezember 2026 · [v0.7.0](https://github.com/fxde84/Brush-Viewer/releases/tag/v0.7.0).** **3.1 · Clip Studio Paint** ist in Entwicklung. Die Freigabe steht aus. Danach folgt **3.2 · Krita**. Die Nummern bezeichnen Arbeitsschritte. Die Zuordnung zu Releases erfolgt separat.
+**Stand vom 12. Dezember 2026 · [v0.7.0](https://github.com/fxde84/Brush-Viewer/releases/tag/v0.7.0).** **3.1 · Clip Studio Paint** ist umgesetzt. **3.2 · Krita** ist lokal geprüft und wartet auf Freigabe. Danach folgt **3.2a · Gemeinsame Pinselstruktur und Photoshop**. Die Nummern bezeichnen Arbeitsschritte. Die Zuordnung zu Releases erfolgt separat.
 
 ## Reihenfolge und Abnahme
 
@@ -12,8 +12,8 @@ Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinsel
 | --- | --- | --- |
 | 1 · Procreate | [Umgesetzt](https://github.com/fxde84/Brush-Viewer/pull/12), iPad-Test offen | Ganze Pinsel aus mehreren Quellen als natives Set zusammenstellen. Windows hat Reihenfolge und Originaldaten bestätigt. [Import und Zeichenprobe auf dem iPad](procreate-formatpruefung.md) separat nachholen. |
 | 2 · Dauerhafte Bibliothek | [Umgesetzt](https://github.com/fxde84/Brush-Viewer/pull/13) | Ordner rekursiv durchsuchen, Favoriten und Schlagwörter speichern. Nach einem Neustart einen Pinsel über sein Schlagwort finden und direkt öffnen. |
-| 3.1 · Clip Studio Paint | [SUT-Import, Texturen, Farbspitzen und Doppelpinsel mit Clip Studio Paint geprüft](sut-formatpruefung.md), Freigabe offen | Echte `.sut`-Dateien öffnen, Vorschau und Ressourcen einem Pinsel zuordnen und eingebettete Originalbilder exportieren. Die Abnahmekriterien stehen unten. |
-| 3.2 · Krita | Geplant | Einzelne `.kpp`-Vorgaben und Pinsel in `.bundle`-Archiven lesen. Vorschau, verfügbare Spitzen, Texturen und fehlende Verweise getrennt darstellen. Den Ressourcenexport wie bei 3.1 prüfen. |
+| 3.1 · Clip Studio Paint | [Umgesetzt](https://github.com/fxde84/Brush-Viewer/pull/19) und [mit Clip Studio Paint geprüft](sut-formatpruefung.md) | Echte `.sut`-Dateien öffnen, Vorschau und Ressourcen einem Pinsel zuordnen und eingebettete Originalbilder exportieren. Die Abnahmekriterien stehen unten. |
+| 3.2 · Krita | [Lokal geprüft](krita-formatpruefung.md), Freigabe offen | Einzelne `.kpp`-Vorgaben und Pinsel in `.bundle`-Archiven lesen. Vorschau, verfügbare Spitzen, Texturen und fehlende Verweise getrennt darstellen. Den Ressourcenexport wie bei 3.1 prüfen. |
 | 3.2a · Gemeinsame Pinselstruktur und Photoshop | Geplant | Erfahrungen aus beiden Importen zusammenführen und den ABR-Leser erweitern. Zwei Vorgaben mit derselben Maske bleiben einzeln auswählbar und behalten getrennte Zuordnungen. |
 | 3.3 · Native Zielformate | Geplant | Pro Formatpaar festlegen, welche Einstellungen erhalten bleiben. Abweichungen vor dem Speichern zeigen und die Ausgabe in der jeweiligen Zielanwendung prüfen. |
 | 4 · Windows-Explorer | Geplant | Separate, optional aktivierbare Vorschau für `.abr` und `.brushset`. Die portable EXE funktioniert weiterhin ohne Erweiterung. |
