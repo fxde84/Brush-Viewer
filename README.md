@@ -157,6 +157,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-WebP.ps1
 
 The Procreate format report lists the two individual brushes and the set used to check import and export. [Procreate format report](docs/procreate-format-check.md)
 
+[Roadmap and acceptance criteria](docs/roadmap.en.md)
+
 <a id="lizenz"></a>
 
 ## License

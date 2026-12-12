@@ -33,6 +33,12 @@ Diese Regeln gelten für alle Änderungen am Projekt, auch für Dokumentation un
 - Wird eine getestete Programmdatei angefordert, verwende das Build-Artefakt des erfolgreichen Laufs für den gewünschten Commit und die richtige Plattform. Beim Ersetzen einer lokalen Installation oder einer EXE hinter einer Verknüpfung prüfe den Zielpfad, sichere die Vorgängerversion und vergleiche die installierte Datei per SHA-256 mit der Datei aus dem Artefakt.
 - Hole Flos ausdrückliche Freigabe ein, bevor du ein Repository öffentlich schaltest oder einen Release mit Downloads veröffentlichst.
 
+## Roadmap für FX Brush Viewer
+
+- Lies zu Beginn jedes Chats die [aktuelle Roadmap](docs/roadmap.de.md) zusammen mit der Übergabe. Gleiche den Stand mit dem aktuellen Hauptzweig und laufenden Arbeiten ab. Nenne in Technik-Übergaben den aktuellen Schritt, die offenen Abnahmen und den nächsten Schritt.
+- Halte dich bei der Weiterentwicklung an die Reihenfolge und Abnahmekriterien der Roadmap. Bei Abweichungen zu älteren Übergaben gilt die aktuelle Roadmap. Flos ausdrückliche Änderungen haben Vorrang. Die Planung allein erteilt keine Freigabe für weitere Aufträge, PRs, Merges oder Releases.
+- Aktualisiere bei geänderter Planung oder geändertem Meilensteinstatus beide Sprachfassungen der Roadmap zusammen. Unterscheide Umsetzung, bestandene Prüfungen und offene Abnahmen. Halte die Reihenfolge zentral in der Roadmap fest.
+
 ## Projektspezifische Anweisungen für FX Brush Viewer
 
 - Dieses Projekt ist die portable Windows-App **FX Brush Viewer** mit WPF und .NET Framework 4.8. Das zugehörige Repository ist `fxde84/Brush-Viewer` mit dem Hauptzweig `main`. Es wurde von Flo bereits öffentlich freigegeben und verwendet die MIT-Lizenz.
