@@ -50,7 +50,7 @@ The screenshots in this guide show FX Brush Viewer v0.7.0 with the interface set
 
 ![My library filtered by the Atelier tag, with a brush preview, favorites and saved tags](docs/screenshots/bibliothek.png)
 
-1. Open **My library** from the start screen or the bottom right of the gallery. Choose **Add folder**. FX searches that folder and its subfolders for ABR, GBR, GIH, PNG, BRUSH and BRUSHSET files. Each Procreate brush has one entry. The development build also indexes Clip Studio Paint brushes from SUT files.
+1. Open **My library** from the start screen or the bottom right of the gallery. Choose **Add folder**. FX searches that folder and its subfolders for ABR, GBR, GIH, PNG, BRUSH and BRUSHSET files. Each Procreate brush has one entry. The development build also creates a separate entry for each Clip Studio Paint (SUT) and Krita (KPP and BUNDLE) preset.
 2. Select a brush, check **Mark as favorite**, enter comma-separated tags such as `watercolor, wash` and click **Save changes**.
 3. After restarting FX, open **My library** and search for `wash`. Select **Favorites only** to narrow the results. Double-click a result or choose **Open brush** to select it in the gallery or Procreate view. The library opens PNGs in their original colors with all borders intact.
 
@@ -64,7 +64,7 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 
 ![Startup screen with a drop zone for ABR, GBR, GIH, PNG and Procreate files, plus a button for My library](docs/screenshots/dropzone.png)
 
-1. Drop one or more files into the window, or use Ctrl or Shift in **Open brushes** to select several. The viewer accepts `.abr`, `.gbr`, `.gih`, `.png`, `.brush` and `.brushset`. The development build also accepts `.sut`. Each import adds to the gallery. Use **All sources** to filter by file.
+1. Drop one or more files into the window, or use Ctrl or Shift in **Open brushes** to select several. The viewer accepts `.abr`, `.gbr`, `.gih`, `.png`, `.brush` and `.brushset`. The development build also accepts `.sut`, `.kpp` and `.bundle`. Each import adds to the gallery. Use **All sources** to filter by file.
 2. Select a tip to preview it. Choose **Stroke** to see a sequence of stamps, or double-click the tile to zoom in.
 3. Under **Export**, choose a format and what to save. You can export the current tip, marked tips, search results or the entire collection.
 4. Under **Resolution**, choose a preset or enter the longest edge in pixels. The viewer preserves proportions and accounts for transparency at the edges when resizing. Leave the field empty to export at the original size.
@@ -82,6 +82,14 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 3. Use **Tip gallery** for batch export, stroke comparison, custom packs and OpenRaster. Favorites and tags in **My library** apply to the entire preset. In mixed imports only Procreate brushes can be selected for Procreate sets.
 
 FX reads individual SUT presets with the Windows library `winsqlite3.dll`. Verified materials include alpha masks, grayscale and color images with transparency. For active dual brushes, FX lists the secondary tips and textures separately. If material paths are missing, FX labels unique matches based on material type and filename. The stroke preview uses FX settings. [Samples, limitations and pixel comparison](docs/sut-format-check.md)
+
+### Open Krita brushes (development build after v0.7.0)
+
+1. Open individual `.kpp` files or entire `.bundle` archives. **Brush presets** shows the KPP thumbnail, preset name and path inside the bundle.
+2. Select a card to see stored tips, textures and active masking brushes separately. Generated tips and missing or ambiguous references keep their cards. The thumbnail is for display only.
+3. Use **PNG** to save available raster images at original size, or open **Tip gallery** for comparisons, custom packs and OpenRaster. In **My library**, favorites and tags apply to each preset individually, even when two presets share a tip.
+
+FX does not emulate Krita’s painting engine or write Krita presets. [Test files, limitations and pixel comparison](docs/krita-format-check.md)
 
 ### Select Procreate brushes and save a new set
 
@@ -163,6 +171,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Abr.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Gimp.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Procreate.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Sut.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Krita.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImageExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Workbench.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Catalog.ps1

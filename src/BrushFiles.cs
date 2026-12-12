@@ -16,6 +16,8 @@ namespace BrushViewer
                 { ".brush", ProcreateReader.Read },
                 { ".brushset", ProcreateReader.Read },
                 { ".sut", SutReader.Read },
+                { ".kpp", KritaReader.Read },
+                { ".bundle", KritaReader.Read },
                 { ".png", BrushPng.Read }
             };
 

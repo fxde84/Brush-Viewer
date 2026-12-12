@@ -44,7 +44,7 @@
                 <ContentControl.Style>
                   <Style TargetType="ContentControl">
                     <Setter Property="ContentTemplate"><Setter.Value><DataTemplate>
-                      <TextBlock Text="SUT" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" FontSize="11" ToolTip="Clip Studio Paint"/>
+                      <TextBlock Text="{Binding Format}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold" FontSize="11" ToolTip="{Binding Application}"/>
                     </DataTemplate></Setter.Value></Setter>
                     <Style.Triggers><DataTrigger Binding="{Binding CanJoinSet}" Value="True">
                       <Setter Property="ContentTemplate"><Setter.Value><DataTemplate>

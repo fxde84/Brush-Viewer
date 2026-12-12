@@ -20,9 +20,11 @@ namespace BrushViewer
             }
         }
 
-        internal static BrushTip ReadTip(Stream stream, string name, long remainingBytes)
+        internal static BrushTip ReadTip(Stream stream, string name, long remainingBytes, bool preserveSamples = false)
         {
-            var decoder = new PngBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnDemand);
+            var options = BitmapCreateOptions.PreservePixelFormat;
+            if (preserveSamples) options |= BitmapCreateOptions.IgnoreColorProfile;
+            var decoder = new PngBitmapDecoder(stream, options, BitmapCacheOption.OnDemand);
             var frame = decoder.Frames[0];
             int width = frame.PixelWidth, height = frame.PixelHeight;
             if (width < 1 || height < 1 || width > BrushScaling.MaxEdge || height > BrushScaling.MaxEdge ||

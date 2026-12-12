@@ -261,11 +261,15 @@ namespace BrushViewer
             using (var input = File.OpenRead(brush.PathLabel))
             {
                 if (BrushFiles.Fingerprint(input) != brush.Source.Fingerprint) throw new IOException(AppText.Get("CatalogStale"));
+                if (String.Equals(Path.GetExtension(brush.PathLabel), ".bundle", StringComparison.OrdinalIgnoreCase))
+                    return KritaReader.BundlePreview(input, brush.Index);
                 var library = BrushFiles.Read(brush.PathLabel);
                 var native = library as ProcreateLibrary;
                 if (native != null) return native.Presets[brush.Index].Preview;
                 var sut = library as SutLibrary;
                 if (sut != null) return sut.Preset.Preview;
+                var krita = library as KritaLibrary;
+                if (krita != null) return krita.Presets[brush.Index].Preview;
                 return BrushImages.Render(library.Brushes[brush.Index], 210, Colors.Black);
             }
         }

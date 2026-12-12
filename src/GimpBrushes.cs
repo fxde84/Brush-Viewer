@@ -31,36 +31,37 @@ namespace BrushViewer
 
         public static BrushLibrary ReadGih(string path)
         {
-            var result = new BrushLibrary();
             using (var file = File.OpenRead(path))
-            {
-                string libraryName = ReadHeaderLine(file);
-                if (String.IsNullOrWhiteSpace(libraryName)) libraryName = Path.GetFileNameWithoutExtension(path);
-                string[] fields = ReadHeaderLine(file).Split((char[])null, 2, StringSplitOptions.RemoveEmptyEntries);
-                int count;
-                if (fields.Length == 0 || !Int32.TryParse(fields[0], NumberStyles.None, CultureInfo.InvariantCulture, out count) ||
-                    count < 1 || count > 20000)
-                    throw new InvalidDataException(AppText.Get("GihInvalidCount"));
+                return ReadPipe(file, Path.GetFileNameWithoutExtension(path), MaxLibraryBytes);
+        }
 
-                // Pipe settings select which tip is painted. The file always stores the tips sequentially.
-                long remaining = MaxLibraryBytes;
-                for (int i = 1; i <= count; i++)
+        internal static BrushLibrary ReadPipe(Stream file, string fallback, long remaining)
+        {
+            var result = new BrushLibrary();
+            string libraryName = ReadHeaderLine(file);
+            if (String.IsNullOrWhiteSpace(libraryName)) libraryName = fallback;
+            string[] fields = ReadHeaderLine(file).Split((char[])null, 2, StringSplitOptions.RemoveEmptyEntries);
+            int count;
+            if (fields.Length == 0 || !Int32.TryParse(fields[0], NumberStyles.None, CultureInfo.InvariantCulture, out count) ||
+                count < 1 || count > 20000)
+                throw new InvalidDataException(AppText.Get("GihInvalidCount"));
+            // Pipe settings select which tip is painted. The file always stores the tips sequentially.
+            for (int i = 1; i <= count; i++)
+            {
+                try
                 {
-                    try
-                    {
-                        result.Brushes.Add(ReadTip(file, libraryName + " " + i.ToString(CultureInfo.InvariantCulture), ref remaining));
-                    }
-                    catch (InvalidDataException ex)
-                    {
-                        string message = AppText.Get("GihTipUnreadable", i, count, ex.Message);
-                        if (result.Brushes.Count == 0) throw new InvalidDataException(message, ex);
-                        result.Warnings.Add(message + " Der Import endet an dieser Stelle.");
-                        return result;
-                    }
+                    result.Brushes.Add(ReadTip(file, libraryName + " " + i.ToString(CultureInfo.InvariantCulture), ref remaining));
                 }
-                if (file.Position != file.Length)
-                    result.Warnings.Add(AppText.Get("GihExtraData", count));
+                catch (InvalidDataException ex)
+                {
+                    string message = AppText.Get("GihTipUnreadable", i, count, ex.Message);
+                    if (result.Brushes.Count == 0) throw new InvalidDataException(message, ex);
+                    result.Warnings.Add(message + " Der Import endet an dieser Stelle.");
+                    return result;
+                }
             }
+            if (file.Position != file.Length)
+                result.Warnings.Add(AppText.Get("GihExtraData", count));
             return result;
         }
 
@@ -79,7 +80,7 @@ namespace BrushViewer
             throw new InvalidDataException(AppText.Get("GihInvalidHeader"));
         }
 
-        private static BrushTip ReadTip(Stream input, string fallback, ref long remaining)
+        internal static BrushTip ReadTip(Stream input, string fallback, ref long remaining)
         {
             byte[] header = ReadBytes(input, 20);
             uint size = UInt32At(header, 0), version = UInt32At(header, 4);

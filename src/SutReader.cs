@@ -22,6 +22,8 @@ namespace BrushViewer
         internal override string Fingerprint { get { return Hash; } }
         internal override string Identity { get { return Key; } }
         public override bool CanJoinSet { get { return false; } }
+        public string Format { get { return "SUT"; } }
+        public string Application { get { return "Clip Studio Paint"; } }
         public List<SutResource> Resources { get; private set; }
         public string Notes
         {

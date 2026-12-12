@@ -70,13 +70,18 @@ namespace BrushViewer
             var library = BrushFiles.Read(path);
             var native = library as ProcreateLibrary;
             var sut = library as SutLibrary;
+            var krita = library as KritaLibrary;
             var source = new CatalogSource
             {
                 Path = path, Length = input.Length, Modified = File.GetLastWriteTimeUtc(path).Ticks,
-                Fingerprint = sut != null ? sut.Preset.Fingerprint :
+                Fingerprint = krita != null ? krita.Hash : sut != null ? sut.Preset.Fingerprint :
                     native != null ? native.Fingerprint : BrushFiles.Fingerprint(input)
             };
             if (sut != null) source.Add(sut.Preset.Name, sut.Preset.Identity);
+            else if (krita != null)
+            {
+                foreach (var brush in krita.Presets) source.Add(brush.Name, brush.Identity);
+            }
             else if (native != null)
             {
                 foreach (var brush in native.Presets) source.Add(brush.Name, PresetIdentity(brush));
