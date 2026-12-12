@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
-using System.Security.Cryptography;
 using System.Xml;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -24,7 +23,7 @@ namespace BrushViewer
             {
                 var reader = new ProcreateReader(zip);
                 reader.library.Path = Path.GetFullPath(path);
-                reader.library.Fingerprint = Fingerprint(stream);
+                reader.library.Fingerprint = BrushFiles.Fingerprint(stream);
                 if (String.Equals(Path.GetExtension(path), ".brushset", StringComparison.OrdinalIgnoreCase))
                 {
                     var manifest = zip.GetEntry("brushset.plist");
@@ -43,12 +42,6 @@ namespace BrushViewer
                 else reader.ReadBrush("", Path.GetFileNameWithoutExtension(path));
                 return reader.library;
             }
-        }
-
-        internal static string Fingerprint(Stream stream)
-        {
-            stream.Position = 0;
-            using (var hash = SHA256.Create()) return Convert.ToBase64String(hash.ComputeHash(stream));
         }
 
         private static List<string> ReadSetOrder(byte[] data, out string name)

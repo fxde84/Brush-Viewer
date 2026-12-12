@@ -260,10 +260,12 @@ namespace BrushViewer
         {
             using (var input = File.OpenRead(brush.PathLabel))
             {
-                if (ProcreateReader.Fingerprint(input) != brush.Source.Fingerprint) throw new IOException(AppText.Get("CatalogStale"));
+                if (BrushFiles.Fingerprint(input) != brush.Source.Fingerprint) throw new IOException(AppText.Get("CatalogStale"));
                 var library = BrushFiles.Read(brush.PathLabel);
                 var native = library as ProcreateLibrary;
                 if (native != null) return native.Presets[brush.Index].Preview;
+                var sut = library as SutLibrary;
+                if (sut != null) return sut.Preset.Preview;
                 return BrushImages.Render(library.Brushes[brush.Index], 210, Colors.Black);
             }
         }

@@ -11,7 +11,7 @@ using Microsoft.Win32;
 
 namespace BrushViewer
 {
-    internal sealed class ProcreateView
+    internal sealed class PresetView
     {
         private readonly Window owner;
         private readonly FrameworkElement view;
@@ -20,20 +20,21 @@ namespace BrushViewer
         private readonly Action begin, finish;
         private readonly Func<bool> closing;
         private readonly Action<string> status;
-        private readonly ObservableCollection<ProcreateBrush> presets = new ObservableCollection<ProcreateBrush>();
+        private readonly ObservableCollection<PresetCard> presets = new ObservableCollection<PresetCard>();
+        private bool hasProcreate, hasSut;
         private readonly ObservableCollection<ProcreateBrush> chosen = new ObservableCollection<ProcreateBrush>();
         internal int Count { get { return presets.Count; } }
         internal long PreviewBytes { get; private set; }
         internal bool Active;
 
-        internal ProcreateView(Window owner, Action showTips, Action clear, Action begin, Action finish, Func<bool> closing, Action<string> status)
+        internal PresetView(Window owner, Action showTips, Action clear, Action begin, Action finish, Func<bool> closing, Action<string> status)
         {
             this.owner = owner;
             this.begin = begin;
             this.finish = finish;
             this.closing = closing;
             this.status = status;
-            using (var stream = typeof(ProcreateView).Assembly.GetManifestResourceStream("BrushViewer.ProcreateView.xaml"))
+            using (var stream = typeof(PresetView).Assembly.GetManifestResourceStream("BrushViewer.PresetView.xaml"))
                 view = (FrameworkElement)XamlReader.Load(stream);
             ((ContentControl)owner.FindName("ProcreateHost")).Content = view;
             cards = Get<ListBox>("Cards");
@@ -45,12 +46,16 @@ namespace BrushViewer
             order.ItemsSource = chosen;
             filtered.Filter = item =>
             {
-                var brush = (ProcreateBrush)item;
+                var brush = (PresetCard)item;
                 string term = search.Text.Trim();
                 return brush.Name.IndexOf(term, StringComparison.CurrentCultureIgnoreCase) >= 0 ||
                     brush.Source.IndexOf(term, StringComparison.CurrentCultureIgnoreCase) >= 0;
             };
-            search.TextChanged += delegate { filtered.Refresh(); };
+            search.TextChanged += delegate
+            {
+                filtered.Refresh();
+                if (cards.SelectedIndex < 0 && cards.Items.Count > 0) cards.SelectedIndex = 0;
+            };
             Get<Button>("ResourcesView").Click += delegate { showTips(); };
             Get<Button>("Clear").Click += delegate { clear(); };
             Get<Button>("Up").Click += delegate { Move(-1); };
@@ -66,6 +71,8 @@ namespace BrushViewer
 
         internal void Add(ProcreateLibrary library)
         {
+            hasProcreate = true;
+            UpdateLayout();
             foreach (var brush in library.Presets)
             {
                 brush.PropertyChanged += MarkChanged;
@@ -73,6 +80,26 @@ namespace BrushViewer
             }
             PreviewBytes += library.PreviewBytes;
             if (cards.SelectedIndex < 0 && cards.Items.Count > 0) cards.SelectedIndex = 0;
+        }
+
+        internal void Add(SutLibrary library)
+        {
+            hasSut = true;
+            UpdateLayout();
+            presets.Add(library.Preset);
+            PreviewBytes += library.PreviewBytes;
+            if (cards.SelectedIndex < 0 && cards.Items.Count > 0) cards.SelectedIndex = 0;
+        }
+
+        internal void FocusSearch() { search.Focus(); search.SelectAll(); }
+
+        private void UpdateLayout()
+        {
+            string key = hasSut ? "PresetCards" : "PcBrushes";
+            Get<TextBlock>("Title").SetResourceReference(TextBlock.TextProperty, key);
+            ((Button)owner.FindName("ProcreateViewButton")).SetResourceReference(Button.ContentProperty, key);
+            Get<Grid>("SetControls").Visibility = hasProcreate ? Visibility.Visible : Visibility.Collapsed;
+            Get<RowDefinition>("SetRow").Height = hasProcreate ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
         }
 
         private void MarkChanged(object sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -90,7 +117,7 @@ namespace BrushViewer
         internal bool SelectPreset(CatalogBrush brush)
         {
             var preset = presets.FirstOrDefault(p => String.Equals(p.SourcePath, brush.PathLabel, StringComparison.OrdinalIgnoreCase)
-                && p.Library.Fingerprint == brush.Source.Fingerprint && CatalogSource.PresetIdentity(p) == brush.Identity);
+                && p.Fingerprint == brush.Source.Fingerprint && p.Identity == brush.Identity);
             if (preset == null) return false;
             search.Clear();
             cards.SelectedItem = preset;
@@ -100,7 +127,8 @@ namespace BrushViewer
 
         internal void Clear()
         {
-            foreach (var brush in presets) brush.PropertyChanged -= MarkChanged;
+            hasProcreate = hasSut = false;
+            foreach (var brush in presets.OfType<ProcreateBrush>()) brush.PropertyChanged -= MarkChanged;
             chosen.Clear();
             presets.Clear();
             PreviewBytes = 0;
@@ -149,7 +177,7 @@ namespace BrushViewer
         private async void ResourceClick(object sender, RoutedEventArgs e)
         {
             var button = e.OriginalSource as Button;
-            var resource = button == null ? null : button.DataContext as ProcreateResource;
+            var resource = button == null ? null : button.DataContext as PresetResource;
             if (resource == null || !resource.Embedded) return;
             if ((string)button.Tag == "InspectResource") { DetailWindow.Show(owner, resource.Tip); return; }
             var dialog = Destination(AppText.Get("PcSavePng"), resource.Tip.Name, ".png");
@@ -167,7 +195,7 @@ namespace BrushViewer
 
         internal async Task Export()
         {
-            if (!Get<Button>("Export").IsEnabled || !view.IsEnabled) return;
+            if (!hasProcreate || !Get<Button>("Export").IsEnabled || !view.IsEnabled) return;
             string title = name.Text.Trim();
             var selection = chosen.ToArray();
             string prepared = null;
