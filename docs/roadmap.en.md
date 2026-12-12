@@ -1,6 +1,6 @@
 # FX Brush Viewer roadmap
 
-**English** · [Deutsch](roadmap.de.md) · [Project rules](project-rules.en.md) · [User guide](../README.md)
+**English** · [Deutsch](roadmap.de.md) · [User guide](../README.md)
 
 First we close gaps in opening, managing and transferring brushes. Then we improve selection and comparison across large collections. The portable Windows app remains usable on its own.
 
@@ -22,20 +22,21 @@ First we close gaps in opening, managing and transferring brushes. Then we impro
 | 7 · Duplicates and similarity | Planned | Distinguish identical files, pixel-identical tips and similar results across the library. Explain matches and show differences. Never delete automatically. |
 | 8 · Intelligent selection | Planned | Evaluate search by sample stroke, pack version comparison and other selection tools separately. Use known brushes to check which suggestions help people find brushes or assemble a set. |
 
-## For 3.1 and 3.2
+## Import from Clip Studio Paint and Krita
 
-1. Inspect real files and document which fields can be read reliably. Keep private originals out of the public repository. Use reproducible fixtures in automated tests.
-2. Show each brush with its name and source even when a tip is missing. Distinguish original previews, embedded tips, textures, multiple tips and external references. Never export a stroke preview as an original tip.
-3. Check multi-file import, drag and drop, search, gallery and library, including favorites, tags and moved sources. Test zoom, original-size PNGs, batch export, custom packs, stroke comparison and OpenRaster with suitable resources.
-4. Compare the dimensions and decoded pixels of exported original images against their sources. Test incomplete and corrupt files, both languages, both themes and existing formats. Record outstanding device tests separately.
-5. Reuse shared structures where they already fit. Document differences for 3.2a. A full rewrite, new native output formats and reproducing painting behavior are outside the import acceptance criteria.
+Steps 3.1 and 3.2 share the same acceptance criteria.
 
-## Before native conversion
+- **Display.** Each brush remains visible with its name and source even when a tip is missing. Previews, embedded tips, textures and external references are clearly distinguishable. Brushes with multiple tips show which tips belong to them.
+- **Library.** Multi-file import, drag and drop, search, gallery, favorites and tags work with the new formats. Moved sources stay linked when the match is unambiguous.
+- **Export.** An original-size PNG matches the dimensions and decoded pixels of the embedded resource. A stroke preview never substitutes for the original tip. Suitable resources support zoom, batch export, stroke comparison, custom packs and OpenRaster.
+- **Verification.** Format reports use real files to document available data. Tests also cover corrupt files, both languages, both themes and existing formats. Outstanding device tests remain visible.
 
-**3.2a** separates sources, presets, previews, image resources, references and settings. Shared masks can be stored once. Use an ABR file with two presets and one mask to verify that names, readable settings and favorites remain separate. Keep the existing tip view. Migrate old assignments only when matches are unambiguous.
+## From brush presets to conversion
 
-**3.3** reports which settings such as spacing, pressure and grain were preserved, approximated, omitted or unrecognized for each supported conversion. Distinguish source values, fallbacks and simulated previews. Verify import and drawing in the target application. Record any missing check as pending.
+**3.2a** brings together the findings from both imports. The shared model distinguishes sources, presets, previews, image resources, references and settings. Two ABR presets sharing a mask retain their own names, readable settings and favorites. The existing tip view remains available. Users can resolve ambiguous matches themselves.
+
+**3.3** adds native output formats. Before saving, FX shows which values such as spacing, pressure and grain each conversion preserves, approximates, omits or fails to recognize. The display distinguishes source values, fallbacks and simulated previews. The test report records whether import and drawing in the target application succeeded or are still pending.
 
 ## Ideas for later selection tools
 
-Possible experiments for step 8 include selecting a small, varied set from a large collection, finding the most revealing comparison stroke, comparing at output size and restoring project-specific brushes. Define a concrete task for each experiment and compare it with the existing workflow.
+Possible experiments for step 8 include selecting a small, varied set from a large collection, finding the most revealing comparison stroke, comparing at output size and restoring project-specific brushes. Each experiment will assess whether the proposed feature makes the task easier than the current workflow.
