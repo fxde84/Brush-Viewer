@@ -223,7 +223,8 @@
             BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="22,8">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0">
-          <Button x:Name="OpenUpdateButton" Content="{DynamicResource UpdateDownload}" Style="{StaticResource Primary}" Margin="0,0,8,0"/>
+          <Button x:Name="ViewUpdateButton" Content="{DynamicResource ViewUpdate}" Style="{StaticResource Primary}" Margin="0,0,8,0"/>
+          <Button x:Name="OpenUpdateButton" Content="{DynamicResource UpdateDownload}" Style="{StaticResource BaseButton}" Margin="0,0,8,0"/>
           <Button x:Name="LaterUpdateButton" Content="{DynamicResource UpdateLater}" Style="{StaticResource BaseButton}"/>
         </StackPanel>
         <TextBlock x:Name="UpdateVersion" VerticalAlignment="Center" TextWrapping="Wrap" FontWeight="SemiBold"/>
@@ -391,6 +392,13 @@
     </Grid>
     <Border Grid.Row="3" Background="{DynamicResource WindowBar}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="20,0">
       <DockPanel>
+        <Button x:Name="AboutButton" DockPanel.Dock="Right" Style="{StaticResource Ghost}" Margin="12,0,0,0"
+                ToolTip="{DynamicResource AboutTitle}" AutomationProperties.Name="{DynamicResource AboutTitle}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{DynamicResource AboutLabel}"/>
+            <TextBlock x:Name="RunningVersion" Margin="6,0,0,0" Foreground="{DynamicResource Accent}"/>
+          </StackPanel>
+        </Button>
         <Button x:Name="CatalogButton" DockPanel.Dock="Right" Style="{StaticResource Ghost}" Foreground="{DynamicResource Accent}"
                 Content="{DynamicResource MyCatalog}" Margin="12,0,0,0" Visibility="Collapsed"/>
         <TextBlock x:Name="PositionText" DockPanel.Dock="Right" Style="{StaticResource Meta}" VerticalAlignment="Center" Margin="10,0,0,0"/>

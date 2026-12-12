@@ -14,6 +14,16 @@ Zum Ausprobieren ziehst du eine Pinseldatei ins Fenster, wählst eine Spitze und
 
 Procreate-Import und OpenRaster-Export sind seit v0.5.0 verfügbar. Seit v0.5.1 prüft die App beim Start im Hintergrund, ob eine neuere stabile Version auf GitHub verfügbar ist. **Download öffnen** führt zur Seite dieser Version. Dort kannst du die neue EXE selbst herunterladen. **Später** blendet den Hinweis bis zum nächsten App-Start aus.
 
+### Version und Updates im Entwicklungsstand
+
+Unten rechts zeigt **Über** die laufende Version an. Klicke darauf, um **Über FX Brush Viewer** zu öffnen. Dort findest du die neueste stabile Version, die Versionshistorie, GitHub und die MIT-Lizenz. Die Historie und die Lizenz sind auch offline verfügbar. **Nach Updates suchen** wiederholt die GitHub-Abfrage und meldet Verbindungsfehler.
+
+1. Öffne **Über** oder wähle im Hinweis beim Start **Update ansehen**. Speichere Änderungen an deinem eigenen Pack vor dem Update.
+2. Wähle **Herunterladen und installieren** und bestätige den Neustart. Die Galerie und deine aktuelle Auswahl schließen sich. Bis der Download abgeschlossen ist, kannst du ihn durch Schließen des Fensters abbrechen.
+3. Die App prüft die SHA-256-Prüfsumme von GitHub, den Produktnamen und die Version. Sie sichert die bisherige EXE als `.bak` im selben Ordner und startet die neue Datei unter dem gewohnten Namen. Falls Windows den Start verweigert, versucht die App, die Sicherung wiederherzustellen.
+
+Der Ordner muss beschreibbar sein. Fehlt eine prüfbare EXE oder funktioniert der Austausch nicht, nutze **Alle Releases** für den manuellen Download. Ältere Ausgaben ohne Update-Funktion, etwa v0.4.1, musst du einmal von Hand ersetzen.
+
 ## Atelier-Oberfläche
 
 Beide Ansichten zeigen die Galerie mit einer geöffneten ABR-Datei.
@@ -124,6 +134,7 @@ powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImageE
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Workbench.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Catalog.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Update.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-PortableUpdate.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-BrushPack.ps1
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-WebP.ps1
 ```
