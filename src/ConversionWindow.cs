@@ -36,7 +36,7 @@ namespace BrushViewer
             accept = Get<CheckBox>("Accept");
             single = Get<RadioButton>("Single");
             var first = plans[Math.Max(0, initial)];
-            first.Include = first.Available;
+            first.Include = initial >= 0 && first.Available;
             single.IsChecked = true;
             rows.ItemsSource = plans;
             rows.SelectionChanged += delegate
@@ -58,7 +58,17 @@ namespace BrushViewer
             }));
             Get<Button>("All").Click += delegate { SelectAll(true); };
             Get<Button>("None").Click += delegate { SelectAll(false); };
-            accept.Click += delegate { Update(false); };
+            accept.Click += delegate
+            {
+                var current = rows.SelectedItem as KritaPlan;
+                if (accept.IsChecked == true && (current == null || !current.Include || !current.Limited))
+                {
+                    var partial = plans.First(p => p.Include && p.Limited);
+                    rows.SelectedItem = partial;
+                    rows.ScrollIntoView(partial);
+                }
+                Update(false);
+            };
             Get<Button>("Save").Click += async delegate { await Save(); };
             Get<Button>("Cancel").Click += delegate { window.Close(); };
             window.Closing += delegate(object sender, System.ComponentModel.CancelEventArgs e)
@@ -89,7 +99,17 @@ namespace BrushViewer
             if (!single.IsEnabled) Get<RadioButton>("Bundle").IsChecked = true;
             Get<TextBlock>("Notice").Text = (large ? AppText.Get("ConvertTooBig") + " " : "") + AppText.Get("ConvertNotice");
             Get<TextBlock>("Summary").Text = AppText.Get("ConvertSummary", selected.Length, limited, plans.Count(p => !p.Available));
-            if (changed) accept.IsChecked = false;
+            if (changed)
+            {
+                accept.IsChecked = false;
+                var losses = Get<TextBlock>("Losses");
+                var fields = selected.SelectMany(p => p.Fields).Where(f => f.Result != Transfer.Kept);
+                var groups = fields.GroupBy(f => f.Result).OrderBy(g => g.Key).ToArray();
+                losses.Text = String.Join(" · ", groups.Select(g => g.First().Status + " " + g.Count()));
+                losses.ToolTip = String.Join(Environment.NewLine, groups.Select(g =>
+                    g.First().Status + " · " + String.Join(", ", g.Select(f => f.Property).Distinct())));
+                losses.Visibility = limited == 0 ? Visibility.Collapsed : Visibility.Visible;
+            }
             accept.Visibility = limited == 0 ? Visibility.Collapsed : Visibility.Visible;
             Get<Button>("Save").IsEnabled = selected.Length > 0 && (limited == 0 || accept.IsChecked == true);
         }

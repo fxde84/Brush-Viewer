@@ -3,14 +3,22 @@
         Title="{DynamicResource ConvertTitle}" Width="990" Height="685" MinWidth="760" MinHeight="480"
         WindowStartupLocation="CenterOwner" Background="{DynamicResource Canvas}" Foreground="{DynamicResource Ink}"
         FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <Style TargetType="ToolTip">
+      <Setter Property="ContentTemplate"><Setter.Value><DataTemplate>
+        <TextBlock Text="{Binding}" TextWrapping="Wrap" MaxWidth="440"/>
+      </DataTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
   <DockPanel>
     <Border DockPanel.Dock="Bottom" Background="{DynamicResource WindowBar}" BorderBrush="{DynamicResource Line}"
             BorderThickness="0,1,0,0" Padding="18,12">
       <DockPanel>
-        <Button x:Name="Cancel" DockPanel.Dock="Right" Style="{DynamicResource BaseButton}" Content="{DynamicResource Cancel}"/>
+        <Button x:Name="Cancel" IsCancel="True" DockPanel.Dock="Right" Style="{DynamicResource BaseButton}" Content="{DynamicResource Cancel}"/>
         <Button x:Name="Save" DockPanel.Dock="Right" Style="{DynamicResource Primary}" Content="{DynamicResource ConvertSave}" Margin="0,0,8,0"/>
         <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
           <TextBlock x:Name="Summary" TextWrapping="Wrap" FontWeight="SemiBold"/>
+          <TextBlock x:Name="Losses" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" FontSize="12"/>
           <CheckBox x:Name="Accept" Margin="0,6,0,0" Foreground="{DynamicResource WarningInk}">
             <TextBlock Text="{DynamicResource ConvertAccept}" TextWrapping="Wrap"/>
           </CheckBox>
@@ -23,7 +31,10 @@
           <RadioButton x:Name="Single" Style="{DynamicResource Chip}" Content="{DynamicResource ConvertKpp}"/>
           <RadioButton x:Name="Bundle" Style="{DynamicResource Chip}" Margin="6,0,0,0" Content="{DynamicResource ConvertBundle}"/>
         </StackPanel>
-        <TextBlock Style="{DynamicResource SectionTitle}" Text="{DynamicResource ConvertTitle}" FontSize="24"/>
+        <StackPanel>
+          <TextBlock Style="{DynamicResource SectionTitle}" Text="{DynamicResource ConvertTitle}" FontSize="24"/>
+          <TextBlock Text="{DynamicResource ConvertScope}" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+        </StackPanel>
       </DockPanel>
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="30*" MinWidth="214"/><ColumnDefinition Width="70*"/></Grid.ColumnDefinitions>
@@ -56,7 +67,7 @@
                 <CheckBox IsChecked="{Binding Include,Mode=TwoWay}" IsEnabled="{Binding Available}" VerticalAlignment="Center"
                           Margin="0,0,10,0" AutomationProperties.Name="{Binding Name}"/>
                 <StackPanel>
-                  <TextBlock Text="{Binding Name}" Foreground="{DynamicResource Ink}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" Foreground="{DynamicResource Ink}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
                   <TextBlock Text="{Binding State}" Foreground="{DynamicResource Muted}" FontSize="12"/>
                 </StackPanel>
               </DockPanel>
@@ -69,8 +80,8 @@
               <Image Source="{Binding Image}" Margin="4"/>
             </Border>
             <StackPanel VerticalAlignment="Center">
-              <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-              <TextBlock Text="{Binding File}" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Text="{Binding File}" ToolTip="{Binding File}" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
           </DockPanel>
           <Border DockPanel.Dock="Bottom" Background="{DynamicResource WarningFill}" CornerRadius="6" Margin="0,10,0,0" Padding="10">
@@ -91,8 +102,8 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="26*"/><ColumnDefinition Width="24*"/><ColumnDefinition Width="26*"/><ColumnDefinition Width="24*"/></Grid.ColumnDefinitions>
                     <Grid.Resources><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,0,6,0"/></Style></Grid.Resources>
                     <TextBlock Text="{Binding Property}"/>
-                    <TextBlock Grid.Column="1" Text="{Binding Source}" Foreground="{DynamicResource Muted}"/>
-                    <TextBlock Grid.Column="2" Text="{Binding Target}"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Source}" ToolTip="{Binding Source}" MaxHeight="38" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Target}" ToolTip="{Binding Target}" MaxHeight="38" TextTrimming="CharacterEllipsis"/>
                     <TextBlock Grid.Column="3" Text="{Binding Status}" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
                   </Grid>
                 </Border>
