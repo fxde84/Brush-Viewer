@@ -244,7 +244,7 @@ namespace BrushViewer
         }
 
         // A bounded illustration only. This never becomes an exportable resource.
-        internal BitmapSource Simulate()
+        internal BitmapSource Simulate(int side = 80)
         {
             var values = Settings.ToDictionary(x => x.Key, x => x.Value);
             double angle, roundness, hardness, diameter;
@@ -252,15 +252,16 @@ namespace BrushViewer
                 !values.TryGetValue("AbrHardness", out hardness) || !values.TryGetValue("AbrDiameter", out diameter) ||
                 diameter <= 0 || roundness <= 0) return null;
             double radians = angle * Math.PI / 180, c = Math.Cos(radians), s = Math.Sin(radians);
-            var pixels = new byte[80 * 80];
+            var pixels = new byte[side * side];
+            double center = (side - 1) / 2.0, radius = side * 0.475;
             for (int i = 0; i < pixels.Length; i++)
             {
-                double x = (i % 80 - 39.5) / 38, y = (i / 80 - 39.5) / 38;
+                double x = (i % side - center) / radius, y = (i / side - center) / radius;
                 double u = c * x - s * y, v = (s * x + c * y) * 100 / roundness;
                 double r = Math.Sqrt(u * u + v * v);
                 if (r < 1) pixels[i] = (byte)(255 * Math.Min(1, (1 - r) / Math.Max(0.001, 1 - hardness / 100)));
             }
-            return BrushImages.Render(new BrushTip { Width = 80, Height = 80, Alpha = pixels }, 80, Colors.Black);
+            return BrushImages.Render(new BrushTip { Width = side, Height = side, Alpha = pixels }, side, Colors.Black);
         }
     }
 }

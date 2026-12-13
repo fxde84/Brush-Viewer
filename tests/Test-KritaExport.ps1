@@ -40,6 +40,17 @@ function Assert-Rejected([scriptblock]$action, [type]$exception) {
     throw "Expected $exception"
 }
 
+function Save-Dialog($window, $name) {
+    if (!$ScreenshotFolder) { return }
+    $window.UpdateLayout()
+    $image = [Windows.Media.Imaging.RenderTargetBitmap]::new([int]$window.ActualWidth,[int]$window.ActualHeight,96,96,[Windows.Media.PixelFormats]::Pbgra32)
+    $image.Render($window)
+    $encoder = [Windows.Media.Imaging.PngBitmapEncoder]::new()
+    $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($image))
+    $file = [IO.File]::Create((Join-Path $ScreenshotFolder $name))
+    try { $encoder.Save($file) } finally { $file.Dispose() }
+}
+
 function Invoke-Click($control) {
     $control.GetType().GetMethod('OnClick', $flags).Invoke($control, @())
     $dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle, [Action]{})
@@ -53,10 +64,54 @@ try {
     $fields = $planType.GetField('Fields', $flags)
     $loss = $fields.GetValue($plans[6])
     Assert-Conversion (@($loss | Where-Object Target -eq 'Nur Hauptspitze').Count -eq 2) 'texture and second tip'
-    foreach ($case in 'ambiguous','procedural') {
-        $blocked = Get-Plans (Join-Path $PSScriptRoot "$case.abr")
-        Assert-Conversion (@($blocked | Where-Object Available).Count -eq 0) $case
+    $ambiguous = Get-Plans (Join-Path $PSScriptRoot 'ambiguous.abr')
+    Assert-Conversion (!$ambiguous[0].Available) 'ambiguous sampled brush'
+    $procedural = Get-Plans (Join-Path $PSScriptRoot 'procedural.abr')
+    Assert-Conversion ($procedural[0].Available -and !$procedural[1].Available) 'computed vs missing mask'
+    $autoSource = Join-Path $PSScriptRoot 'computed.abr'
+    $auto = Get-Plans $autoSource
+    $generated = @($auto | Where-Object Available)
+    Assert-Conversion ($auto.Length -eq 12 -and $generated.Count -eq 7) 'computed limits'
+    $autoSet = "$directory\computed.bundle"
+    Save-Selection $generated $autoSet $true
+    $reader = $app.GetType('BrushViewer.KritaPreset').GetMethod('Read',$static)
+    $archive = [IO.Compression.ZipFile]::OpenRead($autoSet)
+    try {
+        Assert-Conversion (!($archive.Entries | Where-Object FullName -like 'brushes/*')) 'no synthetic GBR'
+        $presets = @($archive.Entries | Where-Object FullName -like 'paintoppresets/*.kpp')
+        Assert-Conversion ($presets.Count -eq 7) 'computed bundle'
+        for ($i=0; $i -lt 7; $i++) {
+            Assert-Conversion ($auto[$i].Available -and $auto[$i].Limited -and $auto[$i].Image) 'computed preview'
+            $file = "$directory\computed$i.kpp"
+            Save-Selection @($auto[$i]) $file $false
+            $bytes = [IO.File]::ReadAllBytes($file)
+            $stream = $presets[$i].Open()
+            $copy = [IO.MemoryStream]::new()
+            try { $stream.CopyTo($copy) } finally { $stream.Dispose(); $copy.Dispose() }
+            Assert-Conversion ([Convert]::ToBase64String($bytes) -ceq [Convert]::ToBase64String($copy.ToArray())) 'same KPP in bundle'
+            $xml = $reader.Invoke($null,(,$bytes))
+            Assert-Conversion ($xml.GetAttribute('embedded_resources') -eq '0' -and !$xml.SelectSingleNode('resources')) 'self contained'
+            $def = ([xml]$xml.SelectSingleNode('param[@name="brush_definition"]').InnerText).Brush
+            $shape = $def.MaskGenerator
+            Assert-Conversion ($def.type -eq 'auto_brush' -and !$def.filename -and $shape.type -eq 'circle' -and $shape.id -eq 'default') 'Krita auto brush'
+            Assert-Conversion ($shape.diameter -eq @(64,64,64,64,64,64,32)[$i] -and $def.spacing -eq @('1.5','1.5','1.5','1.5','1.5','1.5','0.5')[$i]) 'native size and spacing'
+            Assert-Conversion ($shape.ratio -eq @('1','1','1','0.5','0.5','0.5','1')[$i]) 'roundness'
+            Assert-Conversion ($shape.hfade -eq @('1','0','0.4','1','1','1','1')[$i] -and $shape.hfade -eq $shape.vfade) 'hardness'
+            Assert-Conversion ([math]::Abs([double]$def.angle - @(0,0,0,0,30,-30,0)[$i]*[math]::PI/180) -lt 0.00001) 'computed rotation'
+            $back = [BrushViewer.BrushFiles]::Read($file)
+            Assert-Conversion (!$back.Warnings.Count -and $back.Presets[0].Preview -and !$back.Presets[0].Resources[0].Tip) 'auto read back'
+        }
+    } finally { $archive.Dispose() }
+    foreach ($row in $auto[7..11]) {
+        Assert-Rejected { Save-Selection @($row) "$directory\blocked.kpp" $false } ([IO.InvalidDataException])
     }
+    $mixedSet = "$directory\mixed.bundle"
+    Save-Selection @($auto[0],$plans[1],$auto[3],$plans[2]) $mixedSet $true
+    $mixedBack = [BrushViewer.BrushFiles]::Read($mixedSet)
+    Assert-Conversion (!$mixedBack.Warnings.Count -and $mixedBack.Presets.Count -eq 4 -and $mixedBack.Presets[1].Resources[0].Tip) 'mixed bundle'
+    $autoHash = (Get-FileHash $autoSet).Hash
+    Assert-Rejected { Save-Selection $generated $autoSet $true $true ([Threading.CancellationToken]::new($true)) } ([OperationCanceledException])
+    Assert-Conversion ((Get-FileHash $autoSet).Hash -eq $autoHash) 'computed cancellation'
     $twins = Get-Plans (Join-Path $PSScriptRoot 'twins.abr')
     Assert-Conversion ($twins[0].Name -ne $twins[1].Name) 'duplicate names'
     $single = "$directory\test.kpp"
@@ -81,7 +136,6 @@ try {
         Assert-Conversion ($archive.GetEntry('META-INF/manifest.xml') -and $archive.GetEntry('meta.xml')) 'bundle metadata'
     } finally { $archive.Dispose() }
     # Inspect the PNG annotations directly. The FX import intentionally ignores these parameters.
-    $reader = $app.GetType('BrushViewer.KritaPreset').GetMethod('Read',$static)
     $kpp = $reader.Invoke($null,(,[IO.File]::ReadAllBytes($single)))
     Assert-Conversion ($kpp.GetAttribute('embedded_resources') -eq '1' -and $kpp.SelectNodes('resources/resource').Count -eq 1) 'embedded GBR'
     $archive = [IO.Compression.ZipFile]::OpenRead($set)
@@ -142,6 +196,20 @@ try {
             $view.FindName('Search').Text = 'no such preset'
             Assert-Conversion (!$view.FindName('Convert').IsVisible) 'empty filter'
             $view.FindName('Search').Clear()
+            $auto = Get-Plans $autoSource
+            $computed = $type.GetConstructors($flags)[0].Invoke(@($main,$auto,4,[Action[string]]{}))
+            $dialogWindow = $type.GetField('window',$flags).GetValue($computed)
+            $dialogWindow.Show()
+            $dialogWindow.UpdateLayout()
+            $label = if ($lang -eq 'de') { 'Berechnete Krita-Spitze' } else { 'Krita auto brush' }
+            Assert-Conversion ($dialogWindow.FindName('Details').Items[1].Target -ceq $label) 'localized generated shape'
+            Assert-Conversion ($dialogWindow.FindName('Single').IsEnabled -and !$dialogWindow.FindName('Save').IsEnabled) 'confirm generated shape'
+            Save-Dialog $dialogWindow "computed-$lang-$theme.png"
+            Invoke-Click $dialogWindow.FindName('Accept')
+            Assert-Conversion ($dialogWindow.FindName('Save').IsEnabled) 'computed save'
+            Invoke-Click $dialogWindow.FindName('All')
+            Assert-Conversion (!$dialogWindow.FindName('Save').IsEnabled -and $dialogWindow.FindName('Bundle').IsChecked) 'reconfirm computed set'
+            $dialogWindow.Close()
             $plans = Get-Plans $source
             $mixed = $type.GetConstructors($flags)[0].Invoke(@($main,$plans,-1,[Action[string]]{}))
             $mixedWindow = $type.GetField('window',$flags).GetValue($mixed)
@@ -179,14 +247,7 @@ try {
             $window.FindName('Rows').SelectedIndex = 6
             Invoke-Click $window.FindName('Accept')
             Assert-Conversion ($button.IsEnabled -and $window.FindName('Details').Items.Count -ge 7) 'acknowledge'
-            if ($ScreenshotFolder) {
-                $image = [Windows.Media.Imaging.RenderTargetBitmap]::new([int]$window.ActualWidth,[int]$window.ActualHeight,96,96,[Windows.Media.PixelFormats]::Pbgra32)
-                $image.Render($window)
-                $encoder = [Windows.Media.Imaging.PngBitmapEncoder]::new()
-                $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($image))
-                $file = [IO.File]::Create((Join-Path $ScreenshotFolder "$lang-$theme.png"))
-                try { $encoder.Save($file) } finally { $file.Dispose() }
-            }
+            Save-Dialog $window "$lang-$theme.png"
             $window.Width = $window.MinWidth
             $window.Height = $window.MinHeight
             $window.UpdateLayout()

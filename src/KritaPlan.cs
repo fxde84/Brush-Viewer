@@ -29,7 +29,9 @@ namespace BrushViewer
     {
         internal readonly AbrBrush Brush;
         internal readonly BrushTip Mask;
-        internal readonly double Spacing, Diameter, Angle;
+        internal readonly double Spacing, Diameter, Angle, Ratio, Fade;
+        internal readonly bool Computed;
+        internal long MaskBytes { get { return Mask == null ? 0 : Mask.Alpha.LongLength; } }
         internal readonly bool SizePressure, OpacityPressure;
         internal readonly List<ConversionField> Fields = new List<ConversionField>();
         public string Name { get; private set; }
@@ -38,7 +40,7 @@ namespace BrushViewer
         public bool Limited { get { return Fields.Any(f => f.Result != Transfer.Kept); } }
         public string State { get { return AppText.Get(!Available ? "ConvertBlocked" : Limited ? "ConvertLimited" : "ConvertKept"); } }
         public bool Include { get; set; }
-        public System.Windows.Media.Imaging.BitmapSource Image { get { return Mask == null ? null : Brush.Preview; } }
+        public System.Windows.Media.Imaging.BitmapSource Image { get { return Brush.Preview; } }
 
         internal static KritaPlan[] Create(IEnumerable<AbrBrush> brushes)
         {
@@ -70,23 +72,47 @@ namespace BrushViewer
             Add("ConvertName", brush.GeneratedName ? "—" : brush.Name, name, !valid ? Transfer.Blocked :
                 brush.GeneratedName ? Transfer.Unknown :
                 name == brush.Name ? Transfer.Kept : Transfer.Approximate);
-            if (Mask == null)
+            var settings = brush.Settings.ToDictionary(s => s.Key);
+            BrushSetting diameter, angle;
+            bool hasDiameter = settings.TryGetValue("AbrDiameter", out diameter) && diameter.Value >= 1 && diameter.Value <= 10000;
+            Angle = settings.TryGetValue("AbrAngle", out angle) ? angle.Value : 0;
+            Computed = brush.Resources[0].Problem == "AbrComputed";
+            if (Computed)
             {
-                Add("ConvertTip", brush.Resources[0].Detail, AppText.Get("ConvertNeedTip"), Transfer.Blocked);
-                return;
+                BrushSetting roundness, hardness;
+                if (!hasDiameter || angle == null || !settings.TryGetValue("AbrRoundness", out roundness) ||
+                    roundness.Value <= 0 || !settings.TryGetValue("AbrHardness", out hardness))
+                {
+                    Add("ConvertTip", brush.Resources[0].Detail, AppText.Get("ConvertInvalidShape"), Transfer.Blocked);
+                    return;
+                }
+                Diameter = diameter.Value;
+                Ratio = roundness.Value / 100;
+                Fade = hardness.Value / 100;
+                Add("ConvertTip", brush.Resources[0].Detail, AppText.Get("ConvertAuto"), Transfer.Approximate);
+                Add("AbrRoundness", roundness.Display, roundness.Display, Transfer.Kept);
+                Add("AbrHardness", hardness.Display, AppText.Get("ConvertFade", hardness.Display), Transfer.Approximate);
             }
-            int edge = Math.Max(Mask.Width, Mask.Height);
-            string size = Mask.Width + " × " + Mask.Height + " px";
-            if (edge > GimpBrushes.MaxGimpAxis || Mask.Alpha == null || Mask.Bgra != null)
+            else
             {
-                Add("ConvertTip", size, AppText.Get("ConvertLimit"), Transfer.Blocked);
-                return;
+                if (Mask == null)
+                {
+                    Add("ConvertTip", brush.Resources[0].Detail, AppText.Get("ConvertNeedTip"), Transfer.Blocked);
+                    return;
+                }
+                int edge = Math.Max(Mask.Width, Mask.Height);
+                string size = Mask.Width + " × " + Mask.Height + " px";
+                if (edge > GimpBrushes.MaxGimpAxis || Mask.Alpha == null || Mask.Bgra != null)
+                {
+                    Add("ConvertTip", size, AppText.Get("ConvertLimit"), Transfer.Blocked);
+                    return;
+                }
+                Diameter = hasDiameter ? diameter.Value : edge;
+                Add("ConvertTip", size + " · " + brush.Depth + " bit", size + " · 8 bit",
+                    brush.Depth > 8 ? Transfer.Approximate : Transfer.Kept);
             }
-            Add("ConvertTip", size + " · " + brush.Depth + " bit", size + " · 8 bit",
-                brush.Depth > 8 ? Transfer.Approximate : Transfer.Kept);
             if (brush.Unread)
                 Add("ConvertSkipped", AppText.Get("ConvertUnsupported"), "—", Transfer.Unknown);
-            var settings = brush.Settings.ToDictionary(s => s.Key);
             var spacing = settings["CompareSpacing"];
             bool off = settings.ContainsKey("AbrSpacingActive") && settings["AbrSpacingActive"].Value == 0;
             bool fallback = spacing.Fallback || off || spacing.Value < 1;
@@ -95,13 +121,9 @@ namespace BrushViewer
                 Spacing + " %" + (fallback ? " · " + AppText.Get("SettingFallback") : ""),
                 off ? Transfer.Approximate : spacing.Fallback ? Transfer.Unknown :
                 fallback ? Transfer.Approximate : Transfer.Kept);
-            BrushSetting diameter, angle;
-            bool hasDiameter = settings.TryGetValue("AbrDiameter", out diameter) && diameter.Value >= 1 && diameter.Value <= 10000;
-            Diameter = hasDiameter ? diameter.Value : edge;
             Add("AbrDiameter", diameter == null ? "—" : diameter.Display,
                 Diameter + " px" + (hasDiameter ? "" : " · " + AppText.Get("SettingFallback")),
                 hasDiameter ? Transfer.Kept : diameter == null ? Transfer.Unknown : Transfer.Approximate);
-            Angle = settings.TryGetValue("AbrAngle", out angle) ? angle.Value : 0;
             Add("AbrAngle", angle == null ? "—" : angle.Display,
                 angle == null ? "0° · " + AppText.Get("SettingFallback") : angle.Display,
                 angle == null ? Transfer.Unknown : Angle == 0 ? Transfer.Kept : Transfer.Approximate);
@@ -109,6 +131,7 @@ namespace BrushViewer
             OpacityPressure = settings.ContainsKey("AbrOpacityPressure");
             foreach (var s in brush.Settings)
             {
+                if (Computed && (s.Key == "AbrRoundness" || s.Key == "AbrHardness")) continue;
                 switch (s.Key)
                 {
                     case "CompareSpacing": case "AbrSpacingActive": case "AbrAngle": case "AbrDiameter": break;
