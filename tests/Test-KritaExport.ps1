@@ -143,6 +143,22 @@ try {
             Assert-Conversion (!$view.FindName('Convert').IsVisible) 'empty filter'
             $view.FindName('Search').Clear()
             $plans = Get-Plans $source
+            $mixed = $type.GetConstructors($flags)[0].Invoke(@($main,$plans,-1,[Action[string]]{}))
+            $mixedWindow = $type.GetField('window',$flags).GetValue($mixed)
+            Assert-Conversion (!$mixedWindow.FindName('Save').IsEnabled -and !($plans | Where-Object Include)) 'no implicit selection for other formats'
+            $longName = 'Brush' * 60
+            $plans[1].GetType().GetProperty('Name').SetValue($plans[1],$longName)
+            $nameField = $plans[1].GetType().GetField('Fields',$flags).GetValue($plans[1])[0]
+            $nameField.GetType().GetProperty('Target').SetValue($nameField,$longName)
+            $mixedWindow.Width = $mixedWindow.MinWidth
+            $mixedWindow.Height = $mixedWindow.MinHeight
+            $mixedWindow.Show()
+            $mixedWindow.FindName('Rows').SelectedIndex = 1
+            $mixedWindow.UpdateLayout()
+            $firstRow = $mixedWindow.FindName('Details').ItemContainerGenerator.ContainerFromIndex(0)
+            Assert-Conversion ($firstRow.ActualHeight -gt 0 -and $firstRow.ActualHeight -le 60 -and $firstRow.Content.Target -ceq $longName) 'long names stay within two lines'
+            $mixedWindow.Close()
+            $plans = Get-Plans $source
             $dialog = $type.GetConstructors($flags)[0].Invoke(@($main,$plans,1,[Action[string]]{}))
             $window = $type.GetField('window',$flags).GetValue($dialog)
             $window.Show()
@@ -153,6 +169,13 @@ try {
             Assert-Conversion ($button.IsEnabled -and $button.Content -ceq $expected -and $window.FindName('Single').IsChecked) 'single preset'
             Invoke-Click $window.FindName('All')
             Assert-Conversion (!$button.IsEnabled -and $window.FindName('Bundle').IsChecked -and !$window.FindName('Single').IsEnabled) 'bundle'
+            $losses = $window.FindName('Losses')
+            Assert-Conversion ($losses.IsVisible -and $losses.Text -match '3' -and $losses.ToolTip -match 'Doppelpinsel|Dual brush') 'selection-wide losses'
+            Assert-Conversion ($window.FindName('Cancel').IsCancel) 'Escape shortcut'
+            $window.FindName('Rows').SelectedIndex = 9
+            Invoke-Click $window.FindName('Accept')
+            Assert-Conversion ($window.FindName('Rows').SelectedItem.Include -and $window.FindName('Rows').SelectedItem.Limited) 'confirmation focuses a selected partial preset'
+            Invoke-Click $window.FindName('Accept')
             $window.FindName('Rows').SelectedIndex = 6
             Invoke-Click $window.FindName('Accept')
             Assert-Conversion ($button.IsEnabled -and $window.FindName('Details').Items.Count -ge 7) 'acknowledge'
@@ -164,6 +187,10 @@ try {
                 $file = [IO.File]::Create((Join-Path $ScreenshotFolder "$lang-$theme.png"))
                 try { $encoder.Save($file) } finally { $file.Dispose() }
             }
+            $window.Width = $window.MinWidth
+            $window.Height = $window.MinHeight
+            $window.UpdateLayout()
+            Assert-Conversion ($window.FindName('Scroll').ViewportHeight -ge 80 -and $losses.IsVisible) 'minimum size'
             Invoke-Click $window.FindName('None')
             Assert-Conversion (!$button.IsEnabled -and !$window.FindName('Accept').IsChecked) 'reset'
             $window.Close()

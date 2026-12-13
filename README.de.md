@@ -2,11 +2,11 @@
 
 [English](README.md) · **Deutsch**
 
-Öffne unter Windows Pinsel aus Photoshop, Clip Studio Paint, Krita, Procreate und GIMP. Prüfe Vorgaben, finde Favoriten über Schlagwörter und exportiere eingebettete Spitzen und Texturen. Aus mehreren Sammlungen kannst du dir ein eigenes Brush Pack zusammenstellen.
+Öffne unter Windows Pinsel aus Photoshop, Clip Studio Paint, Krita, Procreate und GIMP. Prüfe Vorgaben, finde Favoriten über Schlagwörter und exportiere eingebettete Spitzen und Texturen. Übertrage geeignete Photoshop-Vorgaben als Einzelpinsel oder Sammlung nach Krita. Aus mehreren Sammlungen kannst du dir ein eigenes Brush Pack zusammenstellen.
 
 ## Download
 
-[Neu in v0.8.0 und Hinweise zum Umstieg](docs/v0.8.0.md#deutsch)
+[Neu in v0.9.0 und Hinweise zum Umstieg](docs/v0.9.0.md#deutsch)
 
 **[FX Brush Viewer für Windows herunterladen](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases)
 
@@ -18,7 +18,7 @@ In v0.5.1 und v0.6.0 führt **Download öffnen** im Hinweis beim Start zur Seite
 
 ### Version und Updates ab v0.7.0
 
-**Umstieg auf v0.8.0.** Ab v0.7.0 kannst du das Update direkt in der App installieren, sobald es auf GitHub verfügbar ist. Bei älteren Versionen schließt du die App, sicherst die bisherige EXE und ersetzt sie durch den [aktuellen Windows-Download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Prüfe vor dem Wechsel die Versionsnummer unter [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases).
+**Umstieg auf v0.9.0.** Ab v0.7.0 kannst du das Update direkt in der App installieren, sobald es auf GitHub verfügbar ist. Bei älteren Versionen schließt du die App, sicherst die bisherige EXE und ersetzt sie durch den [aktuellen Windows-Download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Prüfe vor dem Wechsel die Versionsnummer unter [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases).
 
 Unten rechts zeigt **Über** die laufende Version an. Klicke darauf, um **Über FX Brush Viewer** zu öffnen. Dort findest du die neueste stabile Version, die Versionshistorie, GitHub und die MIT-Lizenz. Die Historie und die Lizenz sind auch offline verfügbar. **Nach Updates suchen** wiederholt die GitHub-Abfrage und meldet Verbindungsfehler.
 
@@ -30,11 +30,11 @@ Der Ordner muss beschreibbar sein. Fehlt eine prüfbare EXE oder funktioniert de
 
 ![Über FX Brush Viewer mit laufender Version, Update-Suche und Versionshistorie](docs/screenshots/ueber.png)
 
-*Beispiel mit simulierter Update-Antwort für v0.8.0. Die neueste stabile Version richtet sich nach dem letzten GitHub-Release.*
+*Beispiel mit simulierter Update-Antwort für v0.9.0. Die neueste stabile Version richtet sich nach dem letzten GitHub-Release.*
 
 ## Atelier-Oberfläche
 
-Beide Galerieansichten zeigen dieselbe ABR-Sammlung in FX Brush Viewer v0.8.0.
+Beide Galerieansichten zeigen dieselbe ABR-Sammlung in FX Brush Viewer v0.9.0.
 
 ### Hell
 
@@ -77,19 +77,19 @@ Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als De
 
 1. Öffne eine moderne ABR-Datei. Unter **Pinselvorgaben** siehst du die gespeicherte Reihenfolge. Wähle eine Karte aus, um Spitzen, Musterverweise und lesbare Einstellungen wie Abstand und Winkel zu prüfen. Zeige mit der Maus auf einen Wert, um das Quellfeld zu sehen.
 2. **Spitzengalerie** zeigt jede gespeicherte Maske einmal. Du kannst sie in Originalgröße als PNG exportieren. Berechnete Rundformen mit ausreichenden Angaben erscheinen nur als gekennzeichnete FX-Simulation auf der Karte.
-3. In **Meine Bibliothek** kannst du jede Vorgabe einzeln markieren und verschlagworten. Beim Umstieg sichert FX die bisherige Bibliothek neben `library.json` als `library.json.pre-abr.bak`. Bei mehrdeutigen Treffern wähle den Eintrag **Bisherige Zuordnung offen**, prüfe unter **Zielvorgabe auswählen** die Vorschau und klicke auf **Zuordnungen übernehmen**. Bestehende Schlagwörter und Favoriten am Ziel bleiben erhalten.
+3. In **Meine Bibliothek** kannst du jede Vorgabe einzeln markieren und verschlagworten. Beim ersten Umstieg von v0.7.0 sichert FX die bisherige Bibliothek neben `library.json` als `library.json.pre-abr.bak`. Bei mehrdeutigen Treffern wähle den Eintrag **Bisherige Zuordnung offen**, prüfe unter **Zielvorgabe auswählen** die Vorschau und klicke auf **Zuordnungen übernehmen**. Bestehende Schlagwörter und Favoriten am Ziel bleiben erhalten.
 
 **Zurück zu v0.7.0.** Schließe FX und sichere die aktuelle `library.json` separat. Stelle die Bibliothek aus der Sicherung vor der Umstellung als `library.json` wieder her, bevor du die frühere EXE startest. Falls der Sicherungsname schon vergeben war, trägt die neue Sicherung einen eindeutigen Zusatz. In der alten Kopie fehlen später hinzugefügte Favoriten und Schlagwörter.
 
 Die FX-Strichvorschau verwendet weiterhin ihre eigenen Einstellungen. [Geprüfte ABR-Dateien, Grenzen und Migration](docs/abr-formatpruefung.md)
 
-### Photoshop-Vorgaben nach Krita übertragen (Entwicklungsstand)
+### Photoshop-Vorgaben nach Krita übertragen (ab v0.9.0)
 
-Diese Funktion ist im Quellcode verfügbar. Der Download v0.8.0 enthält sie noch nicht.
+Prüfe unter **Über**, ob du mindestens v0.9.0 verwendest. Beim Wechsel von v0.8.0 bleibt das Bibliotheksformat gleich.
 
 1. Öffne eine moderne ABR-Datei unter **Pinselvorgaben**. Suche bei Bedarf nach einem Namen oder einer Quelle. Wähle eine Photoshop-Karte und dann **Nach Krita…**.
 2. Prüfe links die angezeigten ABR-Vorgaben. Ein Klick auf eine Zeile zeigt die Details. Die Häkchen bestimmen, was gespeichert wird. **Alle möglichen** wählt alle übertragbaren Treffer der aktuellen Suche aus.
-3. Vergleiche die Werte für Photoshop und Krita. Bei einem Doppelpinsel bleibt nur die Hauptspitze erhalten. Bestätige die angezeigten Einschränkungen, wenn du mit der vereinfachten Ausgabe einverstanden bist.
+3. Vergleiche die Werte für Photoshop und Krita. Bei einem Doppelpinsel bleibt nur die Hauptspitze erhalten. Unten siehst du für alle angehakten Vorgaben, wie viele Werte angenähert, ausgelassen oder nicht erkannt wurden. Halte den Mauszeiger über die Zahlen, um die betroffenen Eigenschaften zu sehen. Bestätige die Einschränkungen für die gesamte Auswahl. Änderst du die Auswahl, musst du sie erneut bestätigen.
 4. Speichere eine einzelne Vorgabe mit eingebetteter Spitze als `.kpp` oder eine Sammlung als `.bundle`. Importiere in Krita die KPP über die Ressourcenverwaltung oder das Bundle über **Einstellungen → Ressourcenbibliotheken verwalten**. Wähle die Vorgabe im Pinselmenü und zeichne einen Probestrich.
 
 ![Auswahl und Übertragungsverluste eines Doppelpinsels](docs/screenshots/krita-export-de.png)
