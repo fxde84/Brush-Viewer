@@ -84,7 +84,7 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 ![Two washes sharing a mask and the settings for the selected preset](docs/screenshots/pinselvorgaben.png)
 
 1. Open a modern ABR file. **Brush presets** lists presets in file order. Select a card to inspect tips, pattern references and available settings such as spacing and angle. Hover over a value to see its source field.
-2. **Tip gallery** shows each stored mask once. You can export the original dimensions as PNG. Computed round tips with sufficient data have a labeled FX simulation on the card only.
+2. **Tip gallery** shows each stored mask once. You can export the original dimensions as PNG. Computed round tips have a labeled simulation on the card. They have no stored image mask for PNG export.
 3. Use **My library** to favorite and tag each preset independently. When you first upgrade from v0.7.0, FX saves a backup next to `library.json` as `library.json.pre-abr.bak`. For ambiguous matches select the **Previous assignment unresolved** row, check the preview under **Choose target preset** and click **Merge assignments**. Existing tags and favorites on the target are preserved.
 
 **Returning to v0.7.0.** Close FX and save the current `library.json` separately. Restore the pre-migration backup as `library.json` before starting the previous EXE. The backup has a unique suffix if the original filename was already in use. The earlier copy excludes any favorites and tags added later.
@@ -98,7 +98,9 @@ Check **About** for version v0.9.0 or later. Upgrading from v0.8.0 keeps the sam
 1. Open a modern ABR file in **Brush presets**. Filter by name or source if needed. Select a Photoshop card and choose **Convert to Krita…**.
 2. Select a row to inspect it. Use the checkboxes to choose which visible ABR presets to export. **All available** selects all eligible search results.
 3. Compare the Photoshop and Krita values. Dual brushes retain only the main tip. The totals at the bottom count approximated, omitted and unrecognized values across all checked presets. Hover over the totals to see the affected properties. Confirm the limitations for the entire selection. Changing the selection resets the confirmation.
-4. Save a single preset with its embedded tip as `.kpp` or a collection as `.bundle`. In Krita, import the KPP through Manage Resources or the bundle through **Settings → Manage Resource Libraries**. Select the preset and try a stroke.
+4. Save a single preset as `.kpp` or a collection as `.bundle`. In Krita, import the KPP through Manage Resources or the bundle through **Settings → Manage Resource Libraries**. Select the preset and try a stroke.
+
+**Development build.** Version 0.9.0 requires a raster tip. The current source also converts computed round and elliptical tips to Krita. Try a stroke to check the approximate hardness. Missing image masks remain blocked.
 
 ![Selection and conversion losses for a dual brush](docs/screenshots/krita-export-en.png)
 

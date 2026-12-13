@@ -4,21 +4,38 @@
 
 ## Was in Krita ankommt
 
-Eine moderne ABR-Vorgabe braucht eine eindeutig zugeordnete Rastermaske. Die einzelne KPP enthält ihre GBR-Spitze. Ein Bundle enthält die KPP-Vorgaben, gemeinsam verwendete GBR-Spitzen, Metadaten und ein Manifest. Die 200 × 200 Pixel große Vorschau zeigt nur die Hauptmaske. Die Ausgabe verwendet Kritas Pixelpinsel.
+Bei Rasterspitzen enthält eine einzelne KPP die eingebettete GBR-Spitze. Ein Bundle kann mehrere Vorgaben mit derselben GBR-Spitze verbinden. Der Entwicklungsstand unterstützt zusätzlich berechnete runde oder elliptische Spitzen über Kritas `auto_brush`. Die 200 × 200 Pixel große Vorschau illustriert die Hauptspitze. Kritas Pixelpinsel berechnet die Form selbst aus den Parametern.
 
 | Eigenschaft | Ergebnis |
 | --- | --- |
 | Name | Unterstriche werden zu Leerzeichen. Bei gleichem Namen erhält die nächste Vorgabe einen Zähler. Die Speicherpfade im Bundle sind unabhängig vom Anzeigenamen. |
 | Hauptspitze | Breite, Höhe und 8-Bit-Deckkraft bleiben erhalten. Bei 16-Bit-Quellen verwendet FX die beim Einlesen umgerechnete Maske und kennzeichnet die Annäherung. |
+| Berechnete Spitze | Rundheit bestimmt das Achsenverhältnis. Die Härte steuert den Kantenverlauf beider Achsen. Die Annäherung muss vor dem Export bestätigt werden. |
 | Abstand | Ein aktiver Abstand von 1 bis 1.000 % wird durch 100 geteilt. Die automatische Abstandsberechnung bleibt aus. Bei fehlendem, deaktiviertem oder unbrauchbarem Wert verwendet FX ausgewiesene 25 %. |
-| Durchmesser und Winkel | Die längere Kante bestimmt den Maßstab. Ohne nutzbaren Wert gelten die Originalgröße und 0°. FX wandelt Winkel in Bogenmaß um. Die visuelle Entsprechung in Photoshop ist offen. |
+| Durchmesser und Winkel | Bei Rasterspitzen bestimmt die längere Kante den Maßstab. Ohne nutzbaren Wert gelten die Originalgröße und 0°. FX wandelt Winkel in Bogenmaß um. Die visuelle Entsprechung in Photoshop ist offen. |
 | Druck | Erkannter Größen- oder Deckkraftdruck wird linear angenähert. Eigene Druckkurven, Transferdetails und Zufallswerte entfallen. |
-| Weitere Einstellungen | Zweitspitzen, Texturen, Streuung, Rundheit und Härte werden nicht separat übertragen. Bei aktiven Doppelpinseln malt nur die Hauptspitze. Unbekannte Felder bleiben als Unsicherheit ausgewiesen. |
-| Gesperrte Vorgaben | Fehlende, mehrdeutige oder berechnete Hauptspitzen haben keine eindeutige Rastermaske. FX übernimmt keine Simulation. Die maximale Kantenlänge beträgt 10.000 Pixel. |
+| Weitere Einstellungen | Zweitspitzen, Texturen, Streuung sowie Rundheit und Härte von Rasterspitzen werden nicht separat übertragen. Bei aktiven Doppelpinseln malt nur die Hauptspitze. Unbekannte Felder bleiben als Unsicherheit ausgewiesen. |
+| Gesperrte Vorgaben | Fehlende oder mehrdeutige Bildmasken bleiben gesperrt. Berechnete Spitzen brauchen Durchmesser (1 bis 10.000 Pixel), positive Rundheit, Winkel und Härte im gültigen Bereich. |
 
 **Übernommen** bezieht sich auf den jeweiligen lesbaren Wert. Für eingeschränkte Einträge ist eine Bestätigung erforderlich. Große eingebettete Masken über knapp 12 MiB brauchen ein Bundle. Für die Sammlung gilt das Speicherlimit von 512 MiB einschließlich wiederholter Verwendungen beim Einlesen. Ändert sich eine Quelldatei vor der Prüfung beim Speichern, muss sie neu geöffnet werden.
 
-## Prüfung vom 13. Dezember 2026
+## Berechnete Spitzen · lokale Prüfung vom 13. Dezember 2026
+
+Der Entwicklungsstand ergänzt die 190 bisher exportierbaren Vorgaben um 27 berechnete Formen. Bei allen 27 stimmten Durchmesser, Rundheit, Winkel, Abstand und die aus der Härte abgeleiteten Werte im KPP mit den erkannten Quelldaten überein. Das separate Bundle der bisherigen 190 Vorgaben blieb bytegleich mit der geprüften Ausgabe von v0.9.0.
+
+Krita 5.3.5 unter Windows lud alle 217 Vorgaben aus einem gemeinsamen Bundle und die 27 neuen Formen zusätzlich als einzelne KPP-Dateien in einem getrennten Ressourcenordner. Die gemeldeten Durchmesser der 27 Formen entsprachen den Ausgabewerten. Nach dem Wechsel auf 64 Pixel erzeugte jede Vorgabe auf einer eigenen leeren Ebene sichtbare Deckkraft. Für jede der 27 Formen stimmten die Alpha-Prüfsummen für Einzeldatei und Bundle bei Abdruck und Linie überein. Die Wiederholung nach Neustart ergab dieselben Werte.
+
+**Kontrollformen.** In [computed.abr](../tests/computed.abr) sind sieben gültige und fünf gesperrte Beispiele enthalten. Die [Testreihe](../tests/Test-KritaExport.ps1) prüft auch fehlende Bildreferenzen, ungültige Formwerte, gemischte Bundles und die erneute Bestätigung bei geänderter Auswahl.
+
+1. Alle sieben verfügbaren Formen als Bundle und FXTurn zusätzlich als Einzeldatei speichern. Für beide Varianten getrennte Ressourcenordner wie unten verwenden.
+2. In Krita bei 64 Pixeln und vollem Druck jeweils von (64, 64) bis (65, 64) und auf einer zweiten Ebene bis (576, 64) zeichnen. Das Dokument hat 640 × 128 Pixel, RGBA/U8 und transparenten Hintergrund. Nach dem Zeichnen die Alpha-Werte auslesen.
+3. Bei FXFlat ergab das Verhältnis der Hauptachsen rund 0,49 statt der vorgegebenen 0,50. Die Hauptachsen von FXTurn und FXBack lagen bei +30° und −30°. Zur Bestimmung der Achsen wurden die Pixelkoordinaten mit ihrer Deckkraft gewichtet. Am Punkt (88, 64) betrugen die Alpha-Werte der drei runden Spitzen mit 0, 40 und 100 % Härte jeweils 112, 131 und 255 von 255.
+
+Diese Messungen zeigen, dass Krita auf die Formwerte reagiert. Der Vergleich mit Photoshop, der manuelle Menüimport und ein physischer Stift bleiben offen.
+
+![Berechnete elliptische Spitze mit angenähertem Kantenverlauf](screenshots/krita-form-de.png)
+
+## Ausgangsstand v0.9.0 · Prüfung vom 13. Dezember 2026
 
 Die sechs [ABR-Beispielsammlungen](abr-formatpruefung.md) enthielten 217 Vorgaben. 190 ließen sich mit Einschränkungen übertragen. 27 hatten berechnete Hauptspitzen, davon drei in A und 24 in E. Ein separater Python-Leser verglich für alle 190 Ausgaben die ABR-Deskriptoren und die dekodierten Masken mit den Bundle-Daten. Maße, 8-Bit-Deckkraft und Abstand stimmten überein. ZIP-Prüfsummen, Manifest und Ressourcenverweise wurden kontrolliert.
 

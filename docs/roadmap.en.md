@@ -18,7 +18,13 @@ First we close gaps in opening, managing and transferring brushes. Then we impro
 | 3.2 · Krita | [Implemented](https://github.com/fxde84/Brush-Viewer/pull/21) and [compared with Krita 5.3.5](krita-format-check.md) | Read individual `.kpp` presets and brushes in `.bundle` archives. Distinguish previews, available tips, textures and missing references. Verify resource export as in 3.1. |
 | 3.2a · Shared brush model and Photoshop | [Implemented and tested locally](abr-format-check.md) | Six ABR files yielded 217 presets and 105 masks. Two presets sharing a mask remain individually selectable and retain separate assignments. |
 | 3.3 · Native output formats | In progress | Define which settings survive each conversion. Show differences before saving and verify the result in the target application. |
-| 3.3a · Photoshop → Krita | [Implemented and tested locally](krita-export.en.md) | KPP and bundle output with a conversion report. Krita loaded and painted with 190 simplified presets. 27 computed main tips stayed blocked. Manual import in Krita, physical stylus testing and direct comparison with Photoshop are pending. |
+| 3.3a · Photoshop → Krita | [Released in v0.9.0](krita-export.en.md) | KPP and bundle output with a conversion report. Krita loaded and painted with 190 simplified presets. 27 computed main tips stayed blocked in v0.9.0. |
+| 3.3a.1 · Computed tips | [Implemented and tested locally](krita-export.en.md) | All 27 previously blocked shapes can be saved as native Krita tips. Krita painted with all 217 presets. Direct comparison with Photoshop is pending. |
+| 3.3a.2 · Dynamics | Planned | Transfer size and angle jitter, scatter and pressure response and measure their effect on strokes. |
+| 3.3a.3 · Textures | Planned | Read and match Photoshop patterns and check their effect on strokes in Krita. |
+| 3.3a.4 · Dual brushes | Planned | Test the secondary tip as a mask, including combinations with a texture. |
+| 3.3a.5 · Final verification | Planned | Test menu import and restart in Krita, physical stylus input and direct comparison with Photoshop. List pending checks separately. |
+| 3.3b · Krita → Photoshop | Planned | Investigate modern ABR output and reverse conversion after the extensions to 3.3a. |
 | 4 · Windows Explorer | Planned | Provide a separate, optional preview extension for `.abr` and `.brushset`. The portable EXE continues to work without the extension. |
 | 5 · Visual library | Planned | Add a cached thumbnail grid, history, combined filters and saved searches. Select results across files to tag, compare and add to a pack together. |
 | 6 · Stroke comparison and pen tablets | Planned | Compare more than two tips along the same saved path. Replay pen pressure consistently and retain mouse controls. |

@@ -40,15 +40,15 @@ namespace BrushViewer
             }
             // Count per use, as the reader decodes shared resources for each preset.
             if (plans.Length * 2 + 4 > BrushPack.MaxTips ||
-                plans.Sum(p => p.Mask.Alpha.LongLength + 200 * 200 * 4) >= BrushPack.MaxBytes)
+                plans.Sum(p => p.MaskBytes + 200 * 200 * 4) >= BrushPack.MaxBytes)
                 throw Limit();
             BrushImages.SaveOutput(path, overwrite, output =>
             {
                 if (bundle) WriteBundle(output, plans, token);
                 else
                 {
-                    byte[] data = MaskData(plans[0].Mask);
-                    byte[] preset = Preset(plans[0], Id(data), data);
+                    byte[] data = plans[0].Computed ? null : MaskData(plans[0].Mask);
+                    byte[] preset = Preset(plans[0], data == null ? null : Id(data), data);
                     output.Write(preset, 0, preset.Length);
                 }
                 token.ThrowIfCancellationRequested();
@@ -102,8 +102,8 @@ namespace BrushViewer
                     foreach (var p in plans)
                     {
                         token.ThrowIfCancellationRequested();
-                        string id;
-                        if (!ids.TryGetValue(p.Mask, out id))
+                        string id = null;
+                        if (!p.Computed && !ids.TryGetValue(p.Mask, out id))
                         {
                             var bytes = MaskData(p.Mask);
                             id = Id(bytes);
@@ -155,6 +155,27 @@ namespace BrushViewer
             xml.WriteEndElement();
         }
 
+        private static string BrushDefinition(KritaPlan p, string id)
+        {
+            double radians = p.Angle * Math.PI / 180;
+            if (p.Computed)
+            {
+                // Both fade axes follow ABR hardness. The two engines use different edge profiles.
+                return String.Format(CultureInfo.InvariantCulture,
+                    "<Brush type=\"auto_brush\" spacing=\"{0:R}\" angle=\"{1:R}\" useAutoSpacing=\"0\" " +
+                    "autoSpacingCoeff=\"1\" randomness=\"0\" density=\"1\" BrushVersion=\"2\">" +
+                    "<MaskGenerator type=\"circle\" id=\"default\" spikes=\"2\" antialiasEdges=\"1\" " +
+                    "diameter=\"{2:R}\" ratio=\"{3:R}\" hfade=\"{4:R}\" vfade=\"{4:R}\"/></Brush>",
+                    p.Spacing / 100, radians, p.Diameter, p.Ratio, p.Fade);
+            }
+            return String.Format(CultureInfo.InvariantCulture,
+                    "<Brush type=\"gbr_brush\" filename=\"{0}\" md5sum=\"{1}\" spacing=\"{2:R}\" angle=\"{3:R}\" scale=\"{4:R}\" " +
+                    "useAutoSpacing=\"0\" autoSpacingCoeff=\"1\" brushApplication=\"0\" BrushVersion=\"2\" ColorAsMask=\"1\"/>",
+                    FileName(id), id, p.Spacing / 100, radians,
+                    p.Diameter / Math.Max(p.Mask.Width, p.Mask.Height));
+        }
+
+
         private static byte[] Preset(KritaPlan p, string id, byte[] embedded)
         {
             if (embedded != null && embedded.Length > 12 * 1024 * 1024) throw Limit();
@@ -178,11 +199,7 @@ namespace BrushViewer
                     xml.WriteEndElement();
                 }
                 Param(xml, "paintop", "paintbrush", true);
-                Param(xml, "brush_definition", String.Format(CultureInfo.InvariantCulture,
-                    "<Brush type=\"gbr_brush\" filename=\"{0}\" md5sum=\"{1}\" spacing=\"{2:R}\" angle=\"{3:R}\" scale=\"{4:R}\" " +
-                    "useAutoSpacing=\"0\" autoSpacingCoeff=\"1\" brushApplication=\"0\" BrushVersion=\"2\" ColorAsMask=\"1\"/>",
-                    FileName(id), id, p.Spacing / 100, p.Angle * Math.PI / 180,
-                    p.Diameter / Math.Max(p.Mask.Width, p.Mask.Height)), true);
+                Param(xml, "brush_definition", BrushDefinition(p, id), true);
                 Param(xml, "SizeValue", "1");
                 Param(xml, "FlowValue", "1");
                 Param(xml, "OpacityValue", "1");
@@ -201,7 +218,7 @@ namespace BrushViewer
             using (var png = new MemoryStream())
             {
                 var encoder = new PngBitmapEncoder();
-                encoder.Frames.Add(BitmapFrame.Create(Preview(p.Mask)));
+                encoder.Frames.Add(BitmapFrame.Create(Preview(p)));
                 encoder.Save(png);
                 // Insert Krita's PNG text chunks immediately after IHDR. iTXt keeps UTF-8 names.
                 using (var result = new MemoryStream())
@@ -215,9 +232,9 @@ namespace BrushViewer
             }
         }
 
-        private static BitmapSource Preview(BrushTip tip)
+        private static BitmapSource Preview(KritaPlan p)
         {
-            var image = BrushImages.Render(tip, 180, Colors.Black);
+            var image = p.Computed ? p.Brush.Simulate(180) : BrushImages.Render(p.Mask, 180, Colors.Black);
             var visual = new DrawingVisual();
             using (var dc = visual.RenderOpen())
             {

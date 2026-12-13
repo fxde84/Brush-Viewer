@@ -98,3 +98,24 @@ save("conversion", desc(
     conversion("FXÖl & Ink", 80),
     preset("FXFallback", sampledData=text("stamp")),
     missing), sample + mask(b"other", bytes([11, 12, 13, 14])))
+
+
+def computed(name, diameter=64, ratio=100, hardness=100, angle=0, spacing=150):
+    return preset(name, "computedBrush", Dmtr=measure(diameter, b"#Pxl"), Rndn=measure(ratio),
+                  Hrdn=measure(hardness), Angl=measure(angle, b"#Ang"), Spcn=measure(spacing))
+
+
+save("computed", desc(
+    computed("FXHard"),
+    computed("FXSoft", hardness=0),
+    computed("FXMiddle", hardness=40),
+    computed("FXFlat", ratio=50),
+    computed("FXTurn", ratio=50, angle=30),
+    computed("FXBack", ratio=50, angle=-30),
+    computed("FXSmall", diameter=32, spacing=50),
+    computed("FXZero", ratio=0),
+    computed("FXLarge", diameter=10001),
+    computed("FXRange", hardness=101),
+    preset("FXIncomplete", "computedBrush", Dmtr=measure(64, b"#Pxl")),
+    preset("FXMissing", Dmtr=measure(64, b"#Pxl"), Hrdn=measure(50), Angl=measure(0, b"#Ang"),
+           Rndn=measure(100), sampledData=text("absent"))), b"")
