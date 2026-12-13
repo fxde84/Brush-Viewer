@@ -6,7 +6,7 @@ Open brushes from Photoshop, Clip Studio Paint, Krita, Procreate and GIMP on Win
 
 ## Download
 
-[What’s new in v0.9.0 and how to upgrade](docs/v0.9.0.md#english)
+[What’s new in v0.10.0 and how to upgrade](docs/v0.10.0.md#english)
 
 **[Download FX Brush Viewer for Windows](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [All releases](https://github.com/fxde84/Brush-Viewer/releases)
 
@@ -18,7 +18,7 @@ In v0.5.1 and v0.6.0, **Open download** in the startup notice opens the page for
 
 ### Version and updates from v0.7.0
 
-**Upgrading to v0.9.0.** From v0.7.0 you can install the update in the app once it is available on GitHub. For earlier versions, close the app, back up your EXE and replace it with the [latest Windows download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Check the version on the [releases page](https://github.com/fxde84/Brush-Viewer/releases) before switching.
+**Upgrading to v0.10.0.** From v0.7.0 you can install the update in the app once it is available on GitHub. For earlier versions, close the app, back up your EXE and replace it with the [latest Windows download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Check the version on the [releases page](https://github.com/fxde84/Brush-Viewer/releases) before switching.
 
 The **About** button at the bottom right shows the running version. Click it to open **About FX Brush Viewer** and see the latest stable release, version history, GitHub links and MIT license. The history and license work offline. **Check for updates** repeats the GitHub request and reports connection failures.
 
@@ -30,13 +30,13 @@ The folder must be writable. If there is no verifiable EXE or replacement fails,
 
 ![About FX Brush Viewer with the running version, update check and version history](docs/screenshots/ueber.png)
 
-*Example with a simulated update response for v0.9.0. The latest stable version depends on the most recent GitHub release.*
+*Example with a simulated update response for v0.10.0. The latest stable version depends on the most recent GitHub release.*
 
 <a id="atelier-oberfläche"></a>
 
 ## Atelier interface
 
-The screenshots use the German interface. Both gallery views show the same ABR collection in FX Brush Viewer v0.9.0.
+The screenshots use the German interface. Both gallery views show the same ABR collection in FX Brush Viewer v0.10.0.
 
 <a id="hell"></a>
 
@@ -93,14 +93,14 @@ The FX stroke preview continues to use its own settings. [ABR tests, limitations
 
 ### Convert Photoshop presets to Krita (v0.9.0 and later)
 
-Check **About** for version v0.9.0 or later. Upgrading from v0.8.0 keeps the same library format.
+Check your version in **About**. Raster tips are supported from v0.9.0 and computed round and elliptical tips from v0.10.0. Upgrading from v0.9.0 keeps the same library format.
 
 1. Open a modern ABR file in **Brush presets**. Filter by name or source if needed. Select a Photoshop card and choose **Convert to Krita…**.
 2. Select a row to inspect it. Use the checkboxes to choose which visible ABR presets to export. **All available** selects all eligible search results.
 3. Compare the Photoshop and Krita values. Dual brushes retain only the main tip. The totals at the bottom count approximated, omitted and unrecognized values across all checked presets. Hover over the totals to see the affected properties. Confirm the limitations for the entire selection. Changing the selection resets the confirmation.
 4. Save a single preset as `.kpp` or a collection as `.bundle`. In Krita, import the KPP through Manage Resources or the bundle through **Settings → Manage Resource Libraries**. Select the preset and try a stroke.
 
-**Development build.** Version 0.9.0 requires a raster tip. The current source also converts computed round and elliptical tips to Krita. Try a stroke to check the approximate hardness. Missing image masks remain blocked.
+**Computed tips.** You can edit the shape in Krita. FX transfers diameter, roundness, angle and spacing. Hardness is approximate, so check the edge of the tip with a test stroke. Missing required shape settings and unresolved image masks keep a preset blocked.
 
 ![Selection and conversion losses for a dual brush](docs/screenshots/krita-export-en.png)
 

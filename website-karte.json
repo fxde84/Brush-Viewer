@@ -6,7 +6,7 @@
   "funktionen": [
     "Öffne einzelne SUT-Dateien aus Clip Studio Paint, KPP-Vorgaben und BUNDLE-Archive aus Krita sowie Pinsel aus Photoshop, GIMP und Procreate.",
     "Vergleiche bei Photoshop-Vorgaben lesbare Einstellungen wie Abstand und Winkel. Vergib getrennte Favoriten und Schlagwörter, auch wenn mehrere Vorgaben dieselbe Maske verwenden.",
-    "Speichere Photoshop-Vorgaben mit passender Rasterspitze als Krita-Einzelpinsel (.kpp) oder Sammlung (.bundle).",
+    "Speichere Photoshop-Pinsel als Krita-Einzelpinsel (.kpp) oder Sammlung (.bundle). Neben Rasterspitzen unterstützt FX auch berechnete runde und elliptische Spitzen.",
     "Füge Ordner zu deiner Bibliothek hinzu und finde deine Favoriten nach einem Neustart über eigene Schlagwörter wieder.",
     "Erkenne geänderte, verschobene oder fehlende Pinseldateien in der Bibliothek.",
     "Markiere Procreate-Pinsel aus mehreren Dateien und stelle sie in deiner Reihenfolge zu einem neuen .brushset mit ihren Originaldaten zusammen.",
@@ -40,11 +40,11 @@
     },
     {
       "frage": "Sieht mein Photoshop-Pinsel in Krita genauso aus?",
-      "antwort": "Der Strich kann abweichen. Ab v0.9.0 überträgt FX eindeutig zugeordnete Rasterspitzen. Druckverläufe werden vereinfacht, Zweitspitzen und Texturen entfallen. Berechnete Hauptspitzen bleiben gesperrt."
+      "antwort": "Der Strich kann abweichen. Ab v0.10.0 kannst du auch berechnete runde und elliptische Spitzen in Krita weiterbearbeiten. FX nähert die Härte an und vereinfacht Druckverläufe. Zweitspitzen und Texturen entfallen. Prüfe das Ergebnis mit einem Probestrich."
     },
     {
       "frage": "Was passiert mit meinen bisherigen ABR-Favoriten?",
-      "antwort": "Von v0.8.0 auf v0.9.0 bleibt das Bibliotheksformat gleich. Beim ersten Wechsel von v0.7.0 sichert FX deine Bibliothek vor der Umstellung. Bei eindeutigen Treffern bleiben Favoriten und Schlagwörter zugeordnet. Bei mehreren passenden Vorgaben kannst du die richtige selbst auswählen."
+      "antwort": "Beim Wechsel von v0.8.0 oder v0.9.0 auf v0.10.0 bleibt das Bibliotheksformat gleich. Beim ersten Wechsel von v0.7.0 sichert FX deine Bibliothek vor der Umstellung. Bei eindeutigen Treffern bleiben Favoriten und Schlagwörter zugeordnet. Bei mehreren passenden Vorgaben kannst du die richtige selbst auswählen."
     },
     {
       "frage": "Kann ich das Tool kostenlos nutzen?",
@@ -86,6 +86,10 @@
     {
       "datei": "docs/screenshots/krita-export-de.png",
       "alt": "Vergleich einer Photoshop-Vorgabe mit der Krita-Ausgabe und Übersicht der Einschränkungen für die Auswahl."
+    },
+    {
+      "datei": "docs/screenshots/krita-form-de.png",
+      "alt": "Vergleich einer elliptischen Photoshop-Spitze mit der berechneten Krita-Spitze und Hinweis zur angenäherten Härte."
     }
   ]
 }
