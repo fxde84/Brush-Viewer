@@ -115,13 +115,15 @@ function Test-About {
             Assert-Test ($dialog.Title -ceq $title) 'localized dialog title'
             Assert-Test ($dialog.FindName('Current').Text -ceq $version) 'running version'
             $history = $dialog.FindName('History').Children
-            Assert-Test ($history.Count -ge 18 -and $history[0].Text -ceq "v$version" -and
-                $history[2].Text -ceq 'v0.7.0' -and $history[4].Text -ceq 'v0.6.0') 'offline release history'
-            Assert-Test ($history[1].Text -match 'Clip Studio Paint.*Krita.*Photoshop' -and
-                $history[1].Text -match $(if ($english) { 'share a mask' } else { 'derselben Maske' })) 'localized preset notes'
-            Assert-Test ($history[3].Text -match $(if ($english) { 'favorites' } else { 'Favoriten' })) 'localized library notes'
+            Assert-Test ($history.Count -ge 20 -and $history[0].Text -ceq "v$version" -and
+                $history[2].Text -ceq 'v0.8.0' -and $history[4].Text -ceq 'v0.7.0' -and $history[6].Text -ceq 'v0.6.0') 'offline release history'
+            Assert-Test ($history[1].Text -match 'Photoshop.*Krita' -and
+                $history[1].Text -match $(if ($english) { 'limitations' } else { "Einschr$([char]0xE4)nkungen" })) 'localized conversion notes'
+            Assert-Test ($history[3].Text -match 'Clip Studio Paint.*Krita.*Photoshop' -and
+                $history[3].Text -match $(if ($english) { 'share a mask' } else { 'derselben Maske' })) 'localized preset notes'
+            Assert-Test ($history[5].Text -match $(if ($english) { 'favorites' } else { 'Favoriten' })) 'localized library notes'
             $pattern = if ($english) { 'Compare two' } else { 'Vergleiche zwei' }
-            Assert-Test ($history[5].Text -match $pattern) 'localized notes'
+            Assert-Test ($history[7].Text -match $pattern) 'localized notes'
             $check = $dialog.FindName('Check')
             Assert-Test ($check.IsEnabled -and $handler.Calls -eq 1) 'reuse startup result'
             if ($name -eq 'same release') {
@@ -224,13 +226,16 @@ function Test-Startup([string] $name, [string] $runningVersion, [string] $langua
 try {
     $info = (Get-Item -LiteralPath $executable).VersionInfo
     $manifest = [xml](Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '..\src\app.manifest'))
-    Assert-Test ($info.ProductVersion -ceq '0.8.0' -and $info.FileVersion -ceq '0.8.0.0' -and
+    Assert-Test ($info.ProductVersion -ceq '0.9.0' -and $info.FileVersion -ceq '0.9.0.0' -and
         $assembly.GetName().Version.ToString() -ceq $info.FileVersion -and
         $manifest.assembly.assemblyIdentity.version -ceq $info.FileVersion) 'release metadata and manifest'
     Test-VersionOrder '0.7.0' 'v0.8.0' newer
     Test-VersionOrder '0.8.0' 'v0.8.0' same
     Test-VersionOrder '0.8.0' 'v0.8.1' newer
     Test-VersionOrder '0.8.0' 'v0.9.0' newer
+    Test-VersionOrder '0.9.0' 'v0.8.0' older
+    Test-VersionOrder '0.9.0' 'v0.9.0' same
+    Test-VersionOrder '0.9.0' 'v0.9.1' newer
     Test-VersionOrder '0.9.0' 'v0.10.0' newer
     Test-VersionOrder '0.10.0' 'v0.9.0' older
     Test-VersionOrder '0.19.0' 'v0.20.0' newer

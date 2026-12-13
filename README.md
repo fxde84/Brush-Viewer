@@ -2,11 +2,11 @@
 
 **English** · [Deutsch](README.de.md)
 
-Open brushes from Photoshop, Clip Studio Paint, Krita, Procreate and GIMP on Windows. Inspect presets, find favorites by tag and export embedded tips and textures. You can also import PNGs and combine tips from several files into a brush pack.
+Open brushes from Photoshop, Clip Studio Paint, Krita, Procreate and GIMP on Windows. Inspect presets, find favorites by tag and export embedded tips and textures. Convert supported Photoshop presets to individual Krita brushes or bundles. You can also import PNGs and combine tips from several files into a brush pack.
 
 ## Download
 
-[What’s new in v0.8.0 and how to migrate your library](docs/v0.8.0.md#english)
+[What’s new in v0.9.0 and how to upgrade](docs/v0.9.0.md#english)
 
 **[Download FX Brush Viewer for Windows](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [All releases](https://github.com/fxde84/Brush-Viewer/releases)
 
@@ -18,7 +18,7 @@ In v0.5.1 and v0.6.0, **Open download** in the startup notice opens the page for
 
 ### Version and updates from v0.7.0
 
-**Upgrading to v0.8.0.** From v0.7.0 you can install the update in the app once it is available on GitHub. For earlier versions, close the app, back up your EXE and replace it with the [latest Windows download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Check the version on the [releases page](https://github.com/fxde84/Brush-Viewer/releases) before switching.
+**Upgrading to v0.9.0.** From v0.7.0 you can install the update in the app once it is available on GitHub. For earlier versions, close the app, back up your EXE and replace it with the [latest Windows download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Check the version on the [releases page](https://github.com/fxde84/Brush-Viewer/releases) before switching.
 
 The **About** button at the bottom right shows the running version. Click it to open **About FX Brush Viewer** and see the latest stable release, version history, GitHub links and MIT license. The history and license work offline. **Check for updates** repeats the GitHub request and reports connection failures.
 
@@ -30,13 +30,13 @@ The folder must be writable. If there is no verifiable EXE or replacement fails,
 
 ![About FX Brush Viewer with the running version, update check and version history](docs/screenshots/ueber.png)
 
-*Example with a simulated update response for v0.8.0. The latest stable version depends on the most recent GitHub release.*
+*Example with a simulated update response for v0.9.0. The latest stable version depends on the most recent GitHub release.*
 
 <a id="atelier-oberfläche"></a>
 
 ## Atelier interface
 
-The screenshots use the German interface. Both gallery views show the same ABR collection in FX Brush Viewer v0.8.0.
+The screenshots use the German interface. Both gallery views show the same ABR collection in FX Brush Viewer v0.9.0.
 
 <a id="hell"></a>
 
@@ -85,19 +85,19 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 
 1. Open a modern ABR file. **Brush presets** lists presets in file order. Select a card to inspect tips, pattern references and available settings such as spacing and angle. Hover over a value to see its source field.
 2. **Tip gallery** shows each stored mask once. You can export the original dimensions as PNG. Computed round tips with sufficient data have a labeled FX simulation on the card only.
-3. Use **My library** to favorite and tag each preset independently. During migration FX saves a backup next to `library.json` as `library.json.pre-abr.bak`. For ambiguous matches select the **Previous assignment unresolved** row, check the preview under **Choose target preset** and click **Merge assignments**. Existing tags and favorites on the target are preserved.
+3. Use **My library** to favorite and tag each preset independently. When you first upgrade from v0.7.0, FX saves a backup next to `library.json` as `library.json.pre-abr.bak`. For ambiguous matches select the **Previous assignment unresolved** row, check the preview under **Choose target preset** and click **Merge assignments**. Existing tags and favorites on the target are preserved.
 
 **Returning to v0.7.0.** Close FX and save the current `library.json` separately. Restore the pre-migration backup as `library.json` before starting the previous EXE. The backup has a unique suffix if the original filename was already in use. The earlier copy excludes any favorites and tags added later.
 
 The FX stroke preview continues to use its own settings. [ABR tests, limitations and migration](docs/abr-format-check.md)
 
-### Convert Photoshop presets to Krita (development build)
+### Convert Photoshop presets to Krita (v0.9.0 and later)
 
-This feature is available in the source tree. The v0.8.0 download does not include it.
+Check **About** for version v0.9.0 or later. Upgrading from v0.8.0 keeps the same library format.
 
 1. Open a modern ABR file in **Brush presets**. Filter by name or source if needed. Select a Photoshop card and choose **Convert to Krita…**.
 2. Select a row to inspect it. Use the checkboxes to choose which visible ABR presets to export. **All available** selects all eligible search results.
-3. Compare the Photoshop and Krita values. Dual brushes retain only the main tip. Confirm the listed limitations if the simplified result suits your needs.
+3. Compare the Photoshop and Krita values. Dual brushes retain only the main tip. The totals at the bottom count approximated, omitted and unrecognized values across all checked presets. Hover over the totals to see the affected properties. Confirm the limitations for the entire selection. Changing the selection resets the confirmation.
 4. Save a single preset with its embedded tip as `.kpp` or a collection as `.bundle`. In Krita, import the KPP through Manage Resources or the bundle through **Settings → Manage Resource Libraries**. Select the preset and try a stroke.
 
 ![Selection and conversion losses for a dual brush](docs/screenshots/krita-export-en.png)

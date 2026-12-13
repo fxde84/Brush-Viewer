@@ -1,11 +1,12 @@
 {
   "name": "FX Brush Viewer",
   "kategorie": "kreativ",
-  "kurz": "Öffne Pinsel aus Photoshop, Clip Studio Paint, Krita, Procreate und GIMP, verwalte deine Favoriten und exportiere Spitzen und Texturen.",
-  "text": "Mit FX Brush Viewer sichtest du deine Pinseldateien unter Windows und probierst Spitzen in einer Strichvorschau aus. Wenn du mit mehreren Zeichenprogrammen arbeitest, kannst du Spitzen aus verschiedenen Sammlungen in einem eigenen Pinselset bündeln oder als Bilder exportieren.",
+  "kurz": "Öffne Pinsel aus fünf Zeichenprogrammen, verwalte Favoriten und übertrage passende Photoshop-Pinsel einzeln oder als Sammlung nach Krita.",
+  "text": "Mit FX Brush Viewer sichtest du deine Pinseldateien unter Windows und probierst Spitzen in einer Strichvorschau aus. Wenn du mit mehreren Zeichenprogrammen arbeitest, kannst du Spitzen aus verschiedenen Sammlungen in einem eigenen Pinselset bündeln oder als Bilder exportieren. Beim Export von Photoshop nach Krita siehst du vor dem Speichern, welche Einstellungen sich ändern oder entfallen.",
   "funktionen": [
     "Öffne einzelne SUT-Dateien aus Clip Studio Paint, KPP-Vorgaben und BUNDLE-Archive aus Krita sowie Pinsel aus Photoshop, GIMP und Procreate.",
     "Vergleiche bei Photoshop-Vorgaben lesbare Einstellungen wie Abstand und Winkel. Vergib getrennte Favoriten und Schlagwörter, auch wenn mehrere Vorgaben dieselbe Maske verwenden.",
+    "Speichere Photoshop-Vorgaben mit passender Rasterspitze als Krita-Einzelpinsel (.kpp) oder Sammlung (.bundle).",
     "Füge Ordner zu deiner Bibliothek hinzu und finde deine Favoriten nach einem Neustart über eigene Schlagwörter wieder.",
     "Erkenne geänderte, verschobene oder fehlende Pinseldateien in der Bibliothek.",
     "Markiere Procreate-Pinsel aus mehreren Dateien und stelle sie in deiner Reihenfolge zu einem neuen .brushset mit ihren Originaldaten zusammen.",
@@ -21,7 +22,8 @@
     "Lade die Windows-EXE herunter und starte sie per Doppelklick.",
     "Zieh eine oder mehrere Pinseldateien ins Fenster.",
     "Markiere zwei Spitzen und öffne den Strichvergleich. Zeichne in eines der Felder, um deinen Strich mit beiden Spitzen zu sehen.",
-    "Speichere die Auswahl in deiner Wunschgröße oder füge sie deinem eigenen Pinselset hinzu."
+    "Speichere die Auswahl in deiner Wunschgröße oder füge sie deinem eigenen Pinselset hinzu.",
+    "Für Krita öffnest du eine moderne ABR-Datei unter „Pinselvorgaben“. Wähle „Nach Krita…“, hake die gewünschten Vorgaben an und prüfe die Einschränkungen vor dem Speichern."
   ],
   "voraussetzungen": [
     "Windows 10 oder 11",
@@ -37,8 +39,12 @@
       "antwort": "Ab v0.8.0 kannst du einzelne KPP-Vorgaben und Pinsel aus BUNDLE-Archiven öffnen. FX zeigt die Vorschau separat. Verfügbare Rasterspitzen und Texturen kannst du als PNG exportieren."
     },
     {
+      "frage": "Sieht mein Photoshop-Pinsel in Krita genauso aus?",
+      "antwort": "Der Strich kann abweichen. Ab v0.9.0 überträgt FX eindeutig zugeordnete Rasterspitzen. Druckverläufe werden vereinfacht, Zweitspitzen und Texturen entfallen. Berechnete Hauptspitzen bleiben gesperrt."
+    },
+    {
       "frage": "Was passiert mit meinen bisherigen ABR-Favoriten?",
-      "antwort": "FX sichert deine Bibliothek vor der Umstellung. Bei eindeutigen Treffern bleiben Favoriten und Schlagwörter zugeordnet. Bei mehreren passenden Vorgaben kannst du die richtige selbst auswählen."
+      "antwort": "Von v0.8.0 auf v0.9.0 bleibt das Bibliotheksformat gleich. Beim ersten Wechsel von v0.7.0 sichert FX deine Bibliothek vor der Umstellung. Bei eindeutigen Treffern bleiben Favoriten und Schlagwörter zugeordnet. Bei mehreren passenden Vorgaben kannst du die richtige selbst auswählen."
     },
     {
       "frage": "Kann ich das Tool kostenlos nutzen?",
@@ -76,6 +82,10 @@
     {
       "datei": "docs/screenshots/pinselvorgaben.png",
       "alt": "Photoshop-Vorgaben mit gemeinsam genutzter Maske und den Einstellungen für Abstand, Durchmesser und Winkel."
+    },
+    {
+      "datei": "docs/screenshots/krita-export-de.png",
+      "alt": "Vergleich einer Photoshop-Vorgabe mit der Krita-Ausgabe und Übersicht der Einschränkungen für die Auswahl."
     }
   ]
 }
