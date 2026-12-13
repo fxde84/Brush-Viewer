@@ -18,7 +18,13 @@ Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinsel
 | 3.2 · Krita | [Umgesetzt](https://github.com/fxde84/Brush-Viewer/pull/21) und [mit Krita 5.3.5 verglichen](krita-formatpruefung.md) | Einzelne `.kpp`-Vorgaben und Pinsel in `.bundle`-Archiven lesen. Vorschau, verfügbare Spitzen, Texturen und fehlende Verweise getrennt darstellen. Den Ressourcenexport wie bei 3.1 prüfen. |
 | 3.2a · Gemeinsame Pinselstruktur und Photoshop | [Umgesetzt und lokal geprüft](abr-formatpruefung.md) | Sechs ABR-Dateien ergaben 217 Vorgaben und 105 Bildmasken. Zwei Vorgaben mit derselben Maske bleiben einzeln auswählbar und behalten getrennte Zuordnungen. |
 | 3.3 · Native Zielformate | In Arbeit | Pro Formatpaar festlegen, welche Einstellungen erhalten bleiben. Abweichungen vor dem Speichern zeigen und die Ausgabe in der jeweiligen Zielanwendung prüfen. |
-| 3.3a · Photoshop → Krita | [Umgesetzt und lokal geprüft](krita-export.de.md) | KPP und Bundle mit Verlustanzeige. Krita lud 190 vereinfachte Vorgaben und zeichnete mit jeder. 27 berechnete Hauptspitzen blieben gesperrt. Der manuelle Import in Krita, der Test mit einem Stift und der direkte Vergleich mit Photoshop stehen aus. |
+| 3.3a · Photoshop → Krita | [In v0.9.0 veröffentlicht](krita-export.de.md) | KPP und Bundle mit Verlustanzeige. Krita lud 190 vereinfachte Vorgaben und zeichnete mit jeder. 27 berechnete Hauptspitzen blieben in v0.9.0 gesperrt. |
+| 3.3a.1 · Berechnete Spitzen | In Arbeit | Durchmesser, Rundheit, Winkel, Härte und Abstand prüfen. Berechnete Formen in Krita als Einzelpinsel und im Bundle testen. |
+| 3.3a.2 · Dynamik | Geplant | Größen- und Winkelvariation, Streuung und Druckverhalten übertragen und an Strichproben messen. |
+| 3.3a.3 · Texturen | Geplant | Photoshop-Muster lesen, zuordnen und in Krita mit ihrem Einfluss auf den Strich prüfen. |
+| 3.3a.4 · Doppelpinsel | Geplant | Die zweite Spitze als Maske prüfen, auch zusammen mit einer Textur. |
+| 3.3a.5 · Gesamtabnahme | Geplant | Menüimport und Neustart in Krita, physischer Stift und direkter Vergleich mit Photoshop. Offene Prüfungen separat ausweisen. |
+| 3.3b · Krita → Photoshop | Geplant | Nach der Erweiterung von 3.3a die moderne ABR-Ausgabe und die Gegenrichtung untersuchen. |
 | 4 · Windows-Explorer | Geplant | Separate, optional aktivierbare Vorschau für `.abr` und `.brushset`. Die portable EXE funktioniert weiterhin ohne Erweiterung. |
 | 5 · Visuelle Bibliothek | Geplant | Vorschauraster mit Cache, Verlauf, kombinierbaren Filtern und gespeicherten Suchen. Mehrere Treffer aus verschiedenen Dateien gemeinsam verschlagworten, vergleichen und ins Pack übernehmen. |
 | 6 · Strichvergleich und Grafiktablett | Geplant | Mehr als zwei Spitzen mit demselben gespeicherten Strich vergleichen. Druckdaten eines Stifts reproduzierbar anwenden und die Bedienung mit der Maus erhalten. |
