@@ -73,3 +73,28 @@ dynamic = obj("brushPreset", **{"Nm  ": text("Wet ink")},
               useScatter=enabled, scatterDynamics=variation, dualBrush=dual, useTexture=enabled,
               Txtr=obj("Ptrn", Idnt=text("pattern-reference")))
 save("dynamics", desc(dynamic), mask(b"other", bytes([11, 12, 13, 14])) + shared)
+
+# A narrow asymmetric stamp exposes accidental use of the default round brush.
+stamp = bytes(255 if 8 <= x <= 14 and 5 <= y <= 57 or 14 <= x <= 26 and 49 <= y <= 57 else 0
+              for y in range(64) for x in range(64))
+sample = block(b"\x05stamp" + bytes(264) + struct.pack(">iiiiHB", 0, 0, 64, 64, 8, 0) + stamp)
+
+
+def conversion(name, spacing, size=64, angle=0, **options):
+    shape = obj("sampledBrush", sampledData=text("stamp"), Spcn=measure(spacing),
+                Dmtr=measure(size, b"#Pxl"), Angl=measure(angle, b"#Ang"))
+    return obj("brushPreset", **{"Nm  ": text(name)}, Brsh=shape, **options)
+
+
+pressure = obj("brVr", bVTy=b"long" + integer(2))
+save("conversion", desc(
+    conversion("FXSpace1", 1),
+    conversion("FXSpace50", 50),
+    conversion("FXSpace60", 60),
+    conversion("FXSize", 100, useTipDynamics=enabled, szVr=pressure),
+    conversion("FXOpacity", 100, usePaintDynamics=enabled, opVr=pressure),
+    conversion("FXAngle", 100, size=32, angle=90),
+    conversion("FXDuo", 50, dualBrush=dual, useTexture=enabled, Txtr=obj("Ptrn", Idnt=text("pattern"))),
+    conversion("FXÖl & Ink", 80),
+    preset("FXFallback", sampledData=text("stamp")),
+    missing), sample + mask(b"other", bytes([11, 12, 13, 14])))

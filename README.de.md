@@ -83,6 +83,19 @@ Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als De
 
 Die FX-Strichvorschau verwendet weiterhin ihre eigenen Einstellungen. [Geprüfte ABR-Dateien, Grenzen und Migration](docs/abr-formatpruefung.md)
 
+### Photoshop-Vorgaben nach Krita übertragen (Entwicklungsstand)
+
+Diese Funktion ist im Quellcode verfügbar. Der Download v0.8.0 enthält sie noch nicht.
+
+1. Öffne eine moderne ABR-Datei unter **Pinselvorgaben**. Suche bei Bedarf nach einem Namen oder einer Quelle. Wähle eine Photoshop-Karte und dann **Nach Krita…**.
+2. Prüfe links die angezeigten ABR-Vorgaben. Ein Klick auf eine Zeile zeigt die Details. Die Häkchen bestimmen, was gespeichert wird. **Alle möglichen** wählt alle übertragbaren Treffer der aktuellen Suche aus.
+3. Vergleiche die Werte für Photoshop und Krita. Bei einem Doppelpinsel bleibt nur die Hauptspitze erhalten. Bestätige die angezeigten Einschränkungen, wenn du mit der vereinfachten Ausgabe einverstanden bist.
+4. Speichere eine einzelne Vorgabe mit eingebetteter Spitze als `.kpp` oder eine Sammlung als `.bundle`. Importiere in Krita die KPP über die Ressourcenverwaltung oder das Bundle über **Einstellungen → Ressourcenbibliotheken verwalten**. Wähle die Vorgabe im Pinselmenü und zeichne einen Probestrich.
+
+![Auswahl und Übertragungsverluste eines Doppelpinsels](docs/screenshots/krita-export-de.png)
+
+FX arbeitet lokal und benötigt für die Ausgabe keine Krita-Installation. [Übertragene Werte, Grenzen und Zeichenproben](docs/krita-export.de.md)
+
 ### Clip Studio Paint öffnen (ab v0.8.0)
 
 1. Öffne eine oder mehrere `.sut`-Dateien über **Pinsel öffnen** oder ziehe sie ins Fenster. Unter **Pinselvorgaben** findest du jeden Pinsel über seinen Namen oder seine Quelle. Die Karte kennzeichnet das verfügbare Werkzeugsymbol oder die Materialvorschau.
@@ -97,7 +110,7 @@ FX liest einzelne SUT-Vorgaben mit der Windows-Bibliothek `winsqlite3.dll`. Gepr
 2. Wähle die Karte aus. FX zeigt gespeicherte Spitzen, Texturen und aktive Maskenpinsel getrennt an. Bei berechneten Spitzen und fehlenden oder mehrdeutigen Verweisen bleibt die Vorgabe sichtbar. Die Vorschau dient nur zur Orientierung.
 3. Speichere verfügbare Rasterbilder über **PNG** in Originalgröße oder nutze die **Spitzengalerie** für Vergleiche, eigene Packs und OpenRaster. Auch bei gemeinsamer Spitze kannst du jeder Vorgabe in **Meine Bibliothek** eigene Favoriten und Schlagwörter zuweisen.
 
-FX übernimmt keine Krita-Malengine und schreibt keine Krita-Vorgaben. [Geprüfte Dateien, Grenzen und Pixelvergleich](docs/krita-formatpruefung.md)
+FX simuliert Kritas Malverhalten nicht. [Geprüfte Dateien, Grenzen und Pixelvergleich](docs/krita-formatpruefung.md)
 
 ### Procreate-Pinsel auswählen und als Set speichern
 
@@ -175,6 +188,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Gimp.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Procreate.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Sut.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Krita.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-KritaExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImageExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Workbench.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Catalog.ps1

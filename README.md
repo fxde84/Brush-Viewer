@@ -91,6 +91,19 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 
 The FX stroke preview continues to use its own settings. [ABR tests, limitations and migration](docs/abr-format-check.md)
 
+### Convert Photoshop presets to Krita (development build)
+
+This feature is available in the source tree. The v0.8.0 download does not include it.
+
+1. Open a modern ABR file in **Brush presets**. Filter by name or source if needed. Select a Photoshop card and choose **Convert to Krita…**.
+2. Select a row to inspect it. Use the checkboxes to choose which visible ABR presets to export. **All available** selects all eligible search results.
+3. Compare the Photoshop and Krita values. Dual brushes retain only the main tip. Confirm the listed limitations if the simplified result suits your needs.
+4. Save a single preset with its embedded tip as `.kpp` or a collection as `.bundle`. In Krita, import the KPP through Manage Resources or the bundle through **Settings → Manage Resource Libraries**. Select the preset and try a stroke.
+
+![Selection and conversion losses for a dual brush](docs/screenshots/krita-export-en.png)
+
+FX works locally and can write the files without a Krita installation. [Supported settings, limitations and drawing tests](docs/krita-export.en.md)
+
 ### Open Clip Studio Paint brushes (v0.8.0 and later)
 
 1. Use **Open brushes** or drag one or more `.sut` files into the window. Under **Brush presets**, search by brush name or source file. Each card identifies the available tool icon or material thumbnail.
@@ -105,7 +118,7 @@ FX reads individual SUT presets with the Windows library `winsqlite3.dll`. Verif
 2. Select a card to see stored tips, textures and active masking brushes separately. Generated tips and missing or ambiguous references keep their cards. The thumbnail is for display only.
 3. Use **PNG** to save available raster images at original size, or open **Tip gallery** for comparisons, custom packs and OpenRaster. In **My library**, favorites and tags apply to each preset individually, even when two presets share a tip.
 
-FX does not emulate Krita’s painting engine or write Krita presets. [Test files, limitations and pixel comparison](docs/krita-format-check.md)
+FX does not emulate Krita’s painting engine. [Test files, limitations and pixel comparison](docs/krita-format-check.md)
 
 ### Select Procreate brushes and save a new set
 
@@ -189,6 +202,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tests\Test-Gimp.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Procreate.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Sut.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Krita.ps1
+powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-KritaExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-ImageExport.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Workbench.ps1
 powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File .\tests\Test-Catalog.ps1

@@ -47,7 +47,7 @@ Krita’s brush list includes `fairy-dust.gih` with a 128 × 128 preview as well
 
 FX reads the name from `Preset/@name` with a filename fallback, the engine from `paintopid` and the preview from the KPP image. Source and internal KPP path distinguish bundle presets. Individual KPP files use the file’s SHA-256 digest for identification. A shared tip alone cannot identify a preset.
 
-`brush_definition`, enabled `Texture/Pattern/` fields and `MaskingBrush/Preset/` when masking is enabled determine resource roles. FX considers embedded images and manifest entries in the corresponding folder. Depending on the file, checksums, paths or unique filenames identify resources. Ambiguous matches remain unresolved. Missing or damaged KPP entries in the manifest retain a name derived from the path. FX does not transfer pressure curves or blending behavior to its stroke preview. Native Krita output belongs to a later step.
+`brush_definition`, enabled `Texture/Pattern/` fields and `MaskingBrush/Preset/` when masking is enabled determine resource roles. FX considers embedded images and manifest entries in the corresponding folder. Depending on the file, checksums, paths or unique filenames identify resources. Ambiguous matches remain unresolved. Missing or damaged KPP entries in the manifest retain a name derived from the path. FX does not transfer pressure curves or blending behavior to its stroke preview. [Conversion to Krita](krita-export.en.md) is covered separately.
 
 ## Repeating the test
 

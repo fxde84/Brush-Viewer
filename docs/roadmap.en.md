@@ -4,9 +4,9 @@
 
 First we close gaps in opening, managing and transferring brushes. Then we improve selection and comparison across large collections. The portable Windows app remains usable on its own.
 
-**12 December 2026** · [Latest download](https://github.com/fxde84/Brush-Viewer/releases/latest) · [v0.8.0 notes](v0.8.0.md#english)
+**13 December 2026** · [Latest download](https://github.com/fxde84/Brush-Viewer/releases/latest) · [v0.8.0 notes](v0.8.0.md#english)
 
-**Steps 3.1 through 3.2a** are implemented and have passed local tests. Three brushes were tried in Clip Studio Paint and ten previews were compared with Krita. Direct comparison in Photoshop and Procreate acceptance on iPad are pending. **3.3 · Native output formats** is next. The numbers identify development steps. Releases are planned separately.
+**Steps 3.1 through 3.2a** are implemented and have passed local tests. Three brushes were tried in Clip Studio Paint and ten previews were compared with Krita. Direct comparison in Photoshop and Procreate acceptance on iPad are pending. For **3.3a**, Photoshop preset conversion was tested locally in Krita on Windows. The numbers identify development steps. Releases are planned separately.
 
 ## Order and acceptance criteria
 
@@ -17,7 +17,8 @@ First we close gaps in opening, managing and transferring brushes. Then we impro
 | 3.1 · Clip Studio Paint | [Implemented](https://github.com/fxde84/Brush-Viewer/pull/19) and [checked with Clip Studio Paint](sut-format-check.md) | Open real `.sut` files, associate previews and resources with their brush and export embedded original images. See the acceptance criteria below. |
 | 3.2 · Krita | [Implemented](https://github.com/fxde84/Brush-Viewer/pull/21) and [compared with Krita 5.3.5](krita-format-check.md) | Read individual `.kpp` presets and brushes in `.bundle` archives. Distinguish previews, available tips, textures and missing references. Verify resource export as in 3.1. |
 | 3.2a · Shared brush model and Photoshop | [Implemented and tested locally](abr-format-check.md) | Six ABR files yielded 217 presets and 105 masks. Two presets sharing a mask remain individually selectable and retain separate assignments. |
-| 3.3 · Native output formats | Planned | Define which settings survive each conversion. Show differences before saving and verify the result in the target application. |
+| 3.3 · Native output formats | In progress | Define which settings survive each conversion. Show differences before saving and verify the result in the target application. |
+| 3.3a · Photoshop → Krita | [Implemented and tested locally](krita-export.en.md) | KPP and bundle output with a conversion report. Krita loaded and painted with 190 simplified presets. 27 computed main tips stayed blocked. A direct Photoshop comparison is pending. |
 | 4 · Windows Explorer | Planned | Provide a separate, optional preview extension for `.abr` and `.brushset`. The portable EXE continues to work without the extension. |
 | 5 · Visual library | Planned | Add a cached thumbnail grid, history, combined filters and saved searches. Select results across files to tag, compare and add to a pack together. |
 | 6 · Stroke comparison and pen tablets | Planned | Compare more than two tips along the same saved path. Replay pen pressure consistently and retain mouse controls. |

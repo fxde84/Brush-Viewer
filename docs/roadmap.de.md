@@ -4,9 +4,9 @@
 
 Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinseln. Danach erweitern wir die Auswahl und den Vergleich großer Sammlungen. Die portable Windows-App bleibt eigenständig nutzbar.
 
-**Stand vom 12. Dezember 2026** · [Aktueller Download](https://github.com/fxde84/Brush-Viewer/releases/latest) · [Hinweise zu v0.8.0](v0.8.0.md#deutsch)
+**Stand vom 13. Dezember 2026** · [Aktueller Download](https://github.com/fxde84/Brush-Viewer/releases/latest) · [Hinweise zu v0.8.0](v0.8.0.md#deutsch)
 
-**3.1 bis 3.2a** sind umgesetzt und lokal geprüft. In Clip Studio Paint wurden drei Pinsel praktisch erprobt. Mit Krita wurden zehn Vorschauen verglichen. Ein direkter Vergleich in Photoshop und die iPad-Abnahme für Procreate stehen aus. Als Nächstes folgt **3.3 · Native Zielformate**. Die Nummern bezeichnen Arbeitsschritte. Die Zuordnung zu Releases erfolgt separat.
+**3.1 bis 3.2a** sind umgesetzt und lokal geprüft. In Clip Studio Paint wurden drei Pinsel praktisch erprobt. Mit Krita wurden zehn Vorschauen verglichen. Ein direkter Vergleich in Photoshop und die iPad-Abnahme für Procreate stehen aus. Für **3.3a** wurde die Ausgabe von Photoshop-Vorgaben in Krita unter Windows lokal geprüft. Die Nummern bezeichnen Arbeitsschritte. Die Zuordnung zu Releases erfolgt separat.
 
 ## Reihenfolge und Abnahme
 
@@ -17,7 +17,8 @@ Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinsel
 | 3.1 · Clip Studio Paint | [Umgesetzt](https://github.com/fxde84/Brush-Viewer/pull/19) und [mit Clip Studio Paint geprüft](sut-formatpruefung.md) | Echte `.sut`-Dateien öffnen, Vorschau und Ressourcen einem Pinsel zuordnen und eingebettete Originalbilder exportieren. Die Abnahmekriterien stehen unten. |
 | 3.2 · Krita | [Umgesetzt](https://github.com/fxde84/Brush-Viewer/pull/21) und [mit Krita 5.3.5 verglichen](krita-formatpruefung.md) | Einzelne `.kpp`-Vorgaben und Pinsel in `.bundle`-Archiven lesen. Vorschau, verfügbare Spitzen, Texturen und fehlende Verweise getrennt darstellen. Den Ressourcenexport wie bei 3.1 prüfen. |
 | 3.2a · Gemeinsame Pinselstruktur und Photoshop | [Umgesetzt und lokal geprüft](abr-formatpruefung.md) | Sechs ABR-Dateien ergaben 217 Vorgaben und 105 Bildmasken. Zwei Vorgaben mit derselben Maske bleiben einzeln auswählbar und behalten getrennte Zuordnungen. |
-| 3.3 · Native Zielformate | Geplant | Pro Formatpaar festlegen, welche Einstellungen erhalten bleiben. Abweichungen vor dem Speichern zeigen und die Ausgabe in der jeweiligen Zielanwendung prüfen. |
+| 3.3 · Native Zielformate | In Arbeit | Pro Formatpaar festlegen, welche Einstellungen erhalten bleiben. Abweichungen vor dem Speichern zeigen und die Ausgabe in der jeweiligen Zielanwendung prüfen. |
+| 3.3a · Photoshop → Krita | [Umgesetzt und lokal geprüft](krita-export.de.md) | KPP und Bundle mit Verlustanzeige. Krita lud 190 vereinfachte Vorgaben und zeichnete mit jeder. 27 berechnete Hauptspitzen blieben gesperrt. Der direkte Vergleich mit Photoshop steht aus. |
 | 4 · Windows-Explorer | Geplant | Separate, optional aktivierbare Vorschau für `.abr` und `.brushset`. Die portable EXE funktioniert weiterhin ohne Erweiterung. |
 | 5 · Visuelle Bibliothek | Geplant | Vorschauraster mit Cache, Verlauf, kombinierbaren Filtern und gespeicherten Suchen. Mehrere Treffer aus verschiedenen Dateien gemeinsam verschlagworten, vergleichen und ins Pack übernehmen. |
 | 6 · Strichvergleich und Grafiktablett | Geplant | Mehr als zwei Spitzen mit demselben gespeicherten Strich vergleichen. Druckdaten eines Stifts reproduzierbar anwenden und die Bedienung mit der Maus erhalten. |

@@ -16,12 +16,15 @@ namespace BrushViewer
     // Retain only the fields we can interpret, scoped to their containing object.
     internal sealed class AbrFields
     {
+        internal bool Unread;
         internal readonly string Kind;
         private readonly Dictionary<string, object> values = new Dictionary<string, object>();
         internal AbrFields(string kind) { Kind = kind; }
 
         internal void Keep(string key, object value)
         {
+            var nested = value as AbrFields;
+            if ((nested != null && nested.Unread) || values.ContainsKey(key)) Unread = true;
             switch (key)
             {
                 case "Brsh": case "Nm  ": case "sampledData": case "Txtr": case "Idnt":
@@ -31,6 +34,9 @@ namespace BrushViewer
                 case "scatterDynamics": case "jitter": case "bVTy": case "Intr":
                 case "Spcn": case "Dmtr": case "Angl": case "Rndn": case "Hrdn":
                     values[key] = values.ContainsKey(key) ? null : value;
+                    break;
+                default:
+                    Unread = true;
                     break;
             }
         }
@@ -51,6 +57,7 @@ namespace BrushViewer
 
     internal sealed class AbrLibrary : PresetLibrary
     {
+        internal readonly Dictionary<BrushTip, int> SampleDepths = new Dictionary<BrushTip, int>();
         internal string Path, Hash, Version;
         public List<AbrBrush> Presets { get; private set; }
         internal AbrLibrary() { Presets = new List<AbrBrush>(); }
@@ -83,6 +90,7 @@ namespace BrushViewer
                 var primary = brush.Resources[0];
                 if (primary.Embedded)
                 {
+                    brush.Depth = SampleDepths[primary.Tip];
                     if (named.Add(primary.Tip)) primary.Tip.Name = brush.Name;
                     BitmapSource preview;
                     if (!previews.TryGetValue(primary.Tip, out preview))
@@ -145,6 +153,8 @@ namespace BrushViewer
 
     internal sealed class AbrBrush : PresetCard<AbrResource>
     {
+        internal int Depth;
+        internal readonly bool Unread, GeneratedName;
         private readonly AbrLibrary library;
         private readonly string identity;
         public override string SourcePath { get { return library.Path; } }
@@ -168,6 +178,8 @@ namespace BrushViewer
             this.library = library;
             identity = "abr/" + hash;
             var shape = fields.Child("Brsh");
+            Unread = fields.Unread;
+            GeneratedName = fields.Text("Nm  ") == null && (shape == null || shape.Text("Nm  ") == null);
             Name = fields.Text("Nm  ") ?? (shape == null ? null : shape.Text("Nm  "))
                 ?? AppText.Get("AbrFallbackName", library.Presets.Count + 1);
             Resources.Add(new AbrResource("tip", shape));
