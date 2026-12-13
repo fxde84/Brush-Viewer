@@ -192,11 +192,13 @@ namespace BrushViewer
             if (compression != 0 && compression != 1)
                 throw new InvalidDataException(AppText.Get("AbrCompression", compression));
             byte[] alpha = ReadPixels(entry, (int)width, (int)height, depth, compression);
-            state.Library.Brushes.Add(new BrushTip
+            var sample = new BrushTip
             {
                 Name = String.IsNullOrWhiteSpace(name) ? AppText.Get("AbrFallbackName", state.Entries) : name,
                 Width = (int)width, Height = (int)height, Alpha = alpha, Spacing = spacing
-            });
+            };
+            state.Library.Brushes.Add(sample);
+            state.Library.SampleDepths.Add(sample, depth);
             state.Ids.Add(id);
             state.PixelCount += alpha.Length;
         }
@@ -424,6 +426,7 @@ namespace BrushViewer
                     bool presets = depth == 0 && key == "Brsh" && type == "VlLs";
                     object value = Value(type, depth + 1, presets);
                     if (value != null) fields.Keep(key, value);
+                    else fields.Unread = true;
                 }
                 if (fields.Kind == "sampledBrush")
                 {

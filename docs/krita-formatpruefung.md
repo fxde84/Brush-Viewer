@@ -47,7 +47,7 @@ Kritas Ressourcenliste enthält `fairy-dust.gih` mit einer Vorschau von 128 × 1
 
 FX liest den Namen aus `Preset/@name` mit dem Dateinamen als Ersatz, die Engine aus `paintopid` und die Vorschau aus dem KPP-Bild. Quelle und interner KPP-Pfad unterscheiden Bundle-Vorgaben. Bei einzelnen KPP-Dateien dient der SHA-256-Dateiwert zur Wiedererkennung. Die Spitze allein reicht dafür nicht aus.
 
-`brush_definition`, aktive `Texture/Pattern/`-Felder und `MaskingBrush/Preset/` bei aktivierter Maske bestimmen die Rollen. FX berücksichtigt eingebettete Bilder und im Manifest deklarierte Ressourcen im passenden Ordner. Je nach Datei liefern Prüfsumme, Pfad oder eindeutiger Dateiname die Zuordnung. Mehrdeutige Treffer bleiben offen. Bei fehlenden oder beschädigten KPP-Einträgen im Manifest bleibt der Name aus dem Pfad erhalten. Einstellungen wie Druckkurven und Mischverhalten werden nicht in die FX-Strichvorschau übertragen. Ein nativer Krita-Export gehört zu einem späteren Schritt.
+`brush_definition`, aktive `Texture/Pattern/`-Felder und `MaskingBrush/Preset/` bei aktivierter Maske bestimmen die Rollen. FX berücksichtigt eingebettete Bilder und im Manifest deklarierte Ressourcen im passenden Ordner. Je nach Datei liefern Prüfsumme, Pfad oder eindeutiger Dateiname die Zuordnung. Mehrdeutige Treffer bleiben offen. Bei fehlenden oder beschädigten KPP-Einträgen im Manifest bleibt der Name aus dem Pfad erhalten. Einstellungen wie Druckkurven und Mischverhalten werden nicht in die FX-Strichvorschau übertragen. [Die Übertragung nach Krita](krita-export.de.md) ist separat geprüft.
 
 ## Prüfung wiederholen
 

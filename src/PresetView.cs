@@ -54,7 +54,19 @@ namespace BrushViewer
             search.TextChanged += delegate
             {
                 filtered.Refresh();
+                UpdateConversion();
                 if (cards.SelectedIndex < 0 && cards.Items.Count > 0) cards.SelectedIndex = 0;
+            };
+            Get<Button>("Convert").Click += delegate
+            {
+                try
+                {
+                    var visible = cards.Items.OfType<AbrBrush>().ToArray();
+                    if (visible.Length == 0) return;
+                    new ConversionWindow(owner, KritaPlan.Create(visible),
+                        Array.IndexOf(visible, cards.SelectedItem as AbrBrush), status).Show();
+                }
+                catch (Exception ex) { Report(ex); }
             };
             Get<Button>("ResourcesView").Click += delegate { showTips(); };
             Get<Button>("Clear").Click += delegate { clear(); };
@@ -65,6 +77,11 @@ namespace BrushViewer
             name.TextChanged += delegate { UpdateButtons(); };
             Get<ItemsControl>("ResourcesList").AddHandler(Button.ClickEvent, new RoutedEventHandler(ResourceClick));
             UpdateButtons();
+        }
+
+        private void UpdateConversion()
+        {
+            Get<Button>("Convert").Visibility = cards.Items.OfType<AbrBrush>().Any() ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private T Get<T>(string id) where T : class { return (T)view.FindName(id); }
@@ -87,6 +104,7 @@ namespace BrushViewer
             hasOtherPresets = true;
             UpdateLayout();
             foreach (var brush in brushes) presets.Add(brush);
+            UpdateConversion();
             PreviewBytes += previewBytes;
             if (cards.SelectedIndex < 0 && cards.Items.Count > 0) cards.SelectedIndex = 0;
         }
@@ -131,6 +149,7 @@ namespace BrushViewer
             foreach (var brush in presets.OfType<ProcreateBrush>()) brush.PropertyChanged -= MarkChanged;
             chosen.Clear();
             presets.Clear();
+            UpdateConversion();
             PreviewBytes = 0;
             name.Clear();
             search.Clear();

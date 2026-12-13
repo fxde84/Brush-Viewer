@@ -25,7 +25,7 @@ With v0.8.0, all 105 masks were exported to a fresh folder and overwritten three
 - ABR 6, 7, 9 and 10 with subversion 1 or 2 can store presets in `desc`. FX links `Brsh/sampledData` to a unique ID in `samp`. Missing or ambiguous references stay visible. The tip gallery includes readable masks without a preset.
 - Where available, FX shows spacing, diameter, angle, roundness, hardness and selected scattering, shape dynamics and transfer values. It can identify pen pressure for size and opacity when the corresponding dynamics are enabled. The [brushkit field reference](https://docs.rs/brushkit-abr/latest/brushkit_abr/struct.BrushDescriptor.html) provides a cross-check. FX verifies units. Missing or unusable spacing appears as **25 % · FX fallback**. Standalone modern masks in the gallery continue to use 25% for tip-based output.
 - A simulated round shape requires diameter, angle, roundness and hardness. Only stored raster images are eligible for PNG export. Patterns remain references. Coverage excludes some tool options, unknown dynamics, special bristle shapes and the complete group hierarchy. An unknown value type can interrupt the rest of a descriptor block. Previously completed presets and readable masks remain available.
-- These tests cover file data and image export. A direct comparison in Photoshop and matching stroke behavior remain unverified. Native conversion follows in step 3.3.
+- These tests cover file data and image export. A direct comparison in Photoshop and matching stroke behavior remain unverified. [Conversion to Krita](krita-export.en.md) is covered separately.
 
 ## Library and tests
 
