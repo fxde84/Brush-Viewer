@@ -76,7 +76,7 @@ Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als De
 ![Zwei Lasuren mit derselben Maske und die Einstellungen der ausgewählten Vorgabe](docs/screenshots/pinselvorgaben.png)
 
 1. Öffne eine moderne ABR-Datei. Unter **Pinselvorgaben** siehst du die gespeicherte Reihenfolge. Wähle eine Karte aus, um Spitzen, Musterverweise und lesbare Einstellungen wie Abstand und Winkel zu prüfen. Zeige mit der Maus auf einen Wert, um das Quellfeld zu sehen.
-2. **Spitzengalerie** zeigt jede gespeicherte Maske einmal. Du kannst sie in Originalgröße als PNG exportieren. Berechnete Rundformen mit ausreichenden Angaben erscheinen nur als gekennzeichnete FX-Simulation auf der Karte.
+2. **Spitzengalerie** zeigt jede gespeicherte Maske einmal. Du kannst sie in Originalgröße als PNG exportieren. Bei berechneten Rundformen zeigt die Karte eine gekennzeichnete Simulation. Es gibt keine gespeicherte Bildmaske für den PNG-Export.
 3. In **Meine Bibliothek** kannst du jede Vorgabe einzeln markieren und verschlagworten. Beim ersten Umstieg von v0.7.0 sichert FX die bisherige Bibliothek neben `library.json` als `library.json.pre-abr.bak`. Bei mehrdeutigen Treffern wähle den Eintrag **Bisherige Zuordnung offen**, prüfe unter **Zielvorgabe auswählen** die Vorschau und klicke auf **Zuordnungen übernehmen**. Bestehende Schlagwörter und Favoriten am Ziel bleiben erhalten.
 
 **Zurück zu v0.7.0.** Schließe FX und sichere die aktuelle `library.json` separat. Stelle die Bibliothek aus der Sicherung vor der Umstellung als `library.json` wieder her, bevor du die frühere EXE startest. Falls der Sicherungsname schon vergeben war, trägt die neue Sicherung einen eindeutigen Zusatz. In der alten Kopie fehlen später hinzugefügte Favoriten und Schlagwörter.
@@ -90,7 +90,9 @@ Prüfe unter **Über**, ob du mindestens v0.9.0 verwendest. Beim Wechsel von v0.
 1. Öffne eine moderne ABR-Datei unter **Pinselvorgaben**. Suche bei Bedarf nach einem Namen oder einer Quelle. Wähle eine Photoshop-Karte und dann **Nach Krita…**.
 2. Prüfe links die angezeigten ABR-Vorgaben. Ein Klick auf eine Zeile zeigt die Details. Die Häkchen bestimmen, was gespeichert wird. **Alle möglichen** wählt alle übertragbaren Treffer der aktuellen Suche aus.
 3. Vergleiche die Werte für Photoshop und Krita. Bei einem Doppelpinsel bleibt nur die Hauptspitze erhalten. Unten siehst du für alle angehakten Vorgaben, wie viele Werte angenähert, ausgelassen oder nicht erkannt wurden. Halte den Mauszeiger über die Zahlen, um die betroffenen Eigenschaften zu sehen. Bestätige die Einschränkungen für die gesamte Auswahl. Änderst du die Auswahl, musst du sie erneut bestätigen.
-4. Speichere eine einzelne Vorgabe mit eingebetteter Spitze als `.kpp` oder eine Sammlung als `.bundle`. Importiere in Krita die KPP über die Ressourcenverwaltung oder das Bundle über **Einstellungen → Ressourcenbibliotheken verwalten**. Wähle die Vorgabe im Pinselmenü und zeichne einen Probestrich.
+4. Speichere eine einzelne Vorgabe als `.kpp` oder eine Sammlung als `.bundle`. Importiere in Krita die KPP über die Ressourcenverwaltung oder das Bundle über **Einstellungen → Ressourcenbibliotheken verwalten**. Wähle die Vorgabe im Pinselmenü und zeichne einen Probestrich.
+
+**Erweiterung im Entwicklungsstand.** In v0.9.0 brauchst du eine Rasterspitze. Im aktuellen Quellcode kannst du auch berechnete runde und elliptische Spitzen nach Krita übertragen. Prüfe die angenäherte Härte mit einem Probestrich. Fehlende Bildmasken bleiben gesperrt.
 
 ![Auswahl und Übertragungsverluste eines Doppelpinsels](docs/screenshots/krita-export-de.png)
 
