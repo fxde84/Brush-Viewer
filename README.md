@@ -36,7 +36,7 @@ The folder must be writable. If there is no verifiable EXE or replacement fails,
 
 ## Atelier interface
 
-The screenshots use the German interface. Both gallery views show the same ABR collection in FX Brush Viewer v0.10.0.
+Both gallery views show the same nine brush tips in FX Brush Viewer v0.10.0. The light theme example uses German names and the dark theme example uses English names.
 
 <a id="hell"></a>
 
@@ -48,7 +48,7 @@ The screenshots use the German interface. Both gallery views show the same ABR c
 
 ### Dark
 
-![Dark theme showing the same gallery, tip preview and export options](docs/screenshots/atelier-dunkel.png)
+![Dark theme showing the same gallery, tip preview and export options](docs/screenshots/atelier-dunkel-en.png)
 
 ## Folders, favorites and tags
 
@@ -81,7 +81,7 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 
 ### Open Photoshop presets (v0.8.0 and later)
 
-![Two washes sharing a mask and the settings for the selected preset](docs/screenshots/pinselvorgaben.png)
+![Two washes sharing a mask and the settings for the selected preset](docs/screenshots/pinselvorgaben-en.png)
 
 1. Open a modern ABR file. **Brush presets** lists presets in file order. Select a card to inspect tips, pattern references and available settings such as spacing and angle. Hover over a value to see its source field.
 2. **Tip gallery** shows each stored mask once. You can export the original dimensions as PNG. Computed round tips have a labeled simulation on the card. They have no stored image mask for PNG export.
