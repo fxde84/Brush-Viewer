@@ -32,7 +32,15 @@ namespace BrushViewer
         internal readonly double Spacing, Diameter, Angle, Ratio, Fade;
         internal readonly bool Computed;
         internal long MaskBytes { get { return Mask == null ? 0 : Mask.PixelBytes; } }
-        internal readonly bool SizePressure, OpacityPressure;
+        internal readonly bool SizePressure, OpacityPressure, BothAxes;
+        internal readonly double Scatter, Rotation, SizeRandom, SizeFloor, OpacityFloor;
+
+        private static double Percent(Dictionary<string, BrushSetting> settings, string key)
+        {
+            BrushSetting value;
+            return settings.TryGetValue(key, out value) ? value.Value / 100 : 0;
+        }
+
         internal readonly List<ConversionField> Fields = new List<ConversionField>();
         public string Name { get; private set; }
         public string File { get { return Brush.Source; } }
@@ -129,12 +137,47 @@ namespace BrushViewer
                 angle == null ? Transfer.Unknown : Angle == 0 ? Transfer.Kept : Transfer.Approximate);
             SizePressure = settings.ContainsKey("AbrSizePressure");
             OpacityPressure = settings.ContainsKey("AbrOpacityPressure");
+            Scatter = Math.Min(5, Percent(settings, "AbrScatterJitter"));
+            BothAxes = settings.ContainsKey("AbrAxes") && settings["AbrAxes"].Value != 0;
+            Rotation = Percent(settings, "AbrAngleJitter");
+            double minimum = Percent(settings, "AbrSizeMinimum");
+            // Krita multiplies pressure and per-dab factors. Share the lower bound
+            // between the two curves so their product never drops below the minimum.
+            SizeRandom = Percent(settings, "AbrSizeJitter") * (1 - (SizePressure ? Math.Sqrt(minimum) : minimum));
+            SizeFloor = SizePressure && minimum > 0 ? Math.Min(1, minimum / (1 - SizeRandom)) : 0;
+            OpacityFloor = OpacityPressure ? Percent(settings, "AbrOpacityMinimum") : 0;
             foreach (var s in brush.Settings)
             {
                 if (Computed && (s.Key == "AbrRoundness" || s.Key == "AbrHardness")) continue;
                 switch (s.Key)
                 {
                     case "CompareSpacing": case "AbrSpacingActive": case "AbrAngle": case "AbrDiameter": break;
+                    case "AbrSizeJitter": case "AbrAngleJitter": case "AbrScatterJitter":
+                        double amount = s.Key == "AbrSizeJitter" ? SizeRandom : s.Key == "AbrAngleJitter" ? Rotation : Scatter;
+                        Add(s.Key, s.Display, amount == 0 ? AppText.Get("SettingOff") :
+                            (amount * 100).ToString("0.##") + " % · " + AppText.Get("ConvertRandom"),
+                            s.Value == 0 ? Transfer.Kept : Transfer.Approximate);
+                        break;
+                    case "AbrSizeMinimum": case "AbrOpacityMinimum":
+                        bool active = s.Key == "AbrSizeMinimum" ? SizePressure || Percent(settings, "AbrSizeJitter") > 0 : OpacityPressure;
+                        Add(s.Key, s.Display, active ? s.Display : "—", active ? Transfer.Approximate : Transfer.Omitted);
+                        break;
+                    case "AbrAxes": case "AbrScatter":
+                        if (Scatter > 0)
+                            Add(s.Key, s.Display, AppText.Get(BothAxes ? "AbrAxes" : "ConvertAcross"), Transfer.Approximate);
+                        else Add(s.Key, s.Display, AppText.Get("SettingOff"), s.Value == 0 ? Transfer.Kept : Transfer.Omitted);
+                        break;
+                    case "AbrDynamics": case "AbrTransfer":
+                        bool shape = s.Key == "AbrDynamics";
+                        bool pressure = shape ? SizePressure : OpacityPressure;
+                        bool random = shape && (SizeRandom > 0 || Rotation > 0);
+                        if (pressure || random)
+                            Add(s.Key, s.Display, AppText.Get(random ? (pressure ? "ConvertCombined" : "ConvertRandom") : "ConvertLinear"), Transfer.Approximate);
+                        else Add(s.Key, s.Display, AppText.Get("SettingOff"), s.Value == 0 ? Transfer.Kept : Transfer.Omitted);
+                        break;
+                    case "AbrScatterCount":
+                        Add(s.Key, s.Display, "1", s.Value == 1 ? Transfer.Kept : Transfer.Omitted);
+                        break;
                     case "AbrSizePressure": case "AbrOpacityPressure":
                         Add(s.Key, s.Display, AppText.Get("ConvertLinear"), Transfer.Approximate);
                         break;

@@ -13,11 +13,30 @@ Bei Rasterspitzen enthält eine einzelne KPP die eingebettete GBR-Spitze. Ein Bu
 | Berechnete Spitze | Rundheit bestimmt das Achsenverhältnis. Die Härte steuert den Kantenverlauf beider Achsen. Die Annäherung muss vor dem Export bestätigt werden. |
 | Abstand | Ein aktiver Abstand von 1 bis 1.000 % wird durch 100 geteilt. Die automatische Abstandsberechnung bleibt aus. Bei fehlendem, deaktiviertem oder unbrauchbarem Wert verwendet FX ausgewiesene 25 %. |
 | Durchmesser und Winkel | Bei Rasterspitzen bestimmt die längere Kante den Maßstab. Ohne nutzbaren Wert gelten die Originalgröße und 0°. FX wandelt Winkel in Bogenmaß um. Die visuelle Entsprechung in Photoshop ist offen. |
-| Druck | Erkannter Größen- oder Deckkraftdruck wird linear angenähert. Eigene Druckkurven, Transferdetails und Zufallswerte entfallen. |
-| Weitere Einstellungen | Zweitspitzen, Texturen, Streuung sowie Rundheit und Härte von Rasterspitzen werden nicht separat übertragen. Bei aktiven Doppelpinseln malt nur die Hauptspitze. Unbekannte Felder bleiben als Unsicherheit ausgewiesen. |
+| Druck | Größe und Deckkraft folgen bei erkanntem Stiftdruck einer linearen Annäherung mit lesbarem Minimum. Eigene Druckkurven, Deckkraftzufall und Flussdynamik entfallen. |
+| Zufall pro Abdruck | FX nähert Größen- und Winkelvariation sowie Streuung quer zur Bahn oder auf beiden Achsen an. Streuung ist auf 500 % begrenzt. Die Anzahl bleibt bei einem Abdruck pro Schritt. |
+| Weitere Einstellungen | Zweitspitzen, Texturen sowie Rundheit und Härte von Rasterspitzen werden nicht separat übertragen. Bei aktiven Doppelpinseln malt nur die Hauptspitze. Unbekannte Felder bleiben als Unsicherheit ausgewiesen. |
 | Gesperrte Vorgaben | Fehlende oder mehrdeutige Bildmasken bleiben gesperrt. Berechnete Spitzen brauchen Durchmesser (1 bis 10.000 Pixel), positive Rundheit, Winkel und Härte im gültigen Bereich. |
 
 **Übernommen** bezieht sich auf den jeweiligen lesbaren Wert. Für eingeschränkte Einträge ist eine Bestätigung erforderlich. Große eingebettete Masken über knapp 12 MiB brauchen ein Bundle. Für die Sammlung gilt das Speicherlimit von 512 MiB einschließlich wiederholter Verwendungen beim Einlesen. Ändert sich eine Quelldatei vor der Prüfung beim Speichern, muss sie neu geöffnet werden.
+
+## Dynamik · lokale Prüfung vom 14. Dezember 2026
+
+Krita 5.3.5 unter Windows zeichnete mit allen 217 Vorgaben aus einem Bundle (190 Rasterspitzen und 27 berechnete Formen). Bei 64 px und vollem simuliertem Druck erzeugte jede Linie von (512, 512) bis (768, 512) sichtbare Deckkraft. Je 183 Vorgaben enthielten wirksame Größen- bzw. Winkelvariation, 140 eine Streuung über null. FX erkannte 189 Größen- und 22 Deckkraftsteuerungen durch Druck.
+
+Für die Einzelmessung `tests/motion.abr` als Bundle exportieren. In Krita auf einer frischen transparenten Ebene (256 × 256, RGBA/U8) bei 64 px mit `paintLine` von (128, 128) nach (129, 128) zeichnen. Pro Zufallsstufe 32 Striche bei vollem Druck messen. Die Tabelle zeigt die Standardabweichung über alle 32 Striche. Der Durchmesser entspricht der vierfachen Wurzel des größten Eigenwerts der mit Alpha gewichteten Koordinatenkovarianz. Der Winkel folgt der Hauptachse der Ellipse.
+
+| Messgröße | Aus | Niedrig | Hoch |
+| --- | ---: | ---: | ---: |
+| Durchmesser (20 / 75 %) | 0 px | 3,74 px | 13,14 px |
+| Winkel (5 / 35 %) | 0° | 5,17° | 35,32° |
+| Y-Position des Schwerpunkts (15 / 90 %) | 0 px | 3,75 px | 18,61 px |
+
+Bei 10, 25, 50, 75 und 100 % Druck stieg der Durchmesser mit 40 % Minimum auf 27,93 / 33,68 / 43,26 / 52,83 / 62,42 px. Separat stieg das maximale Alpha mit 30 % Minimum auf 94 / 121 / 166 / 210 / 255. Bei ausgeschalteten Effekten blieben Durchmesser und Alpha konstant. Die Reihenfolge der Zufallsstufen blieb nach Neustart erhalten.
+
+Bei kombinierter Größensteuerung multipliziert Krita zwei Faktoren. Für Minimum `m` und Größenvariation `j` (je 0 bis 1) verwendet FX einen Zufallsfaktor von `r = 1 − j × (1 − √m)` bis 1. Der Druckfaktor steigt linear von `m / r` bis 1, bei Minimum null von 0 bis 1. Das ist eine Annäherung. Bei `FXCombined` stieg die mittlere Größe über alle fünf Druckstufen sowohl im Bundle vor und nach Neustart als auch in der einzelnen KPP (je 32 Striche pro Stufe). Die Position und der Winkel variierten weiterhin.
+
+Bei sehr hoher Streuung können Abdrücke außerhalb der Leinwand liegen. Der Grenzfall mit 950 % prüft die Begrenzung auf 500 % in der Datei. Physischer Stift, manueller Import und der direkte Vergleich in Photoshop bleiben offen.
 
 ## Berechnete Spitzen · lokale Prüfung vom 13. Dezember 2026
 
