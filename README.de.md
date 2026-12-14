@@ -6,7 +6,7 @@
 
 ## Download
 
-[Neu in v0.10.0 und Hinweise zum Umstieg](docs/v0.10.0.md#deutsch)
+[Neu in v0.11.0 und Hinweise zum Umstieg](docs/v0.11.0.md#deutsch)
 
 **[FX Brush Viewer für Windows herunterladen](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases)
 
@@ -18,7 +18,7 @@ In v0.5.1 und v0.6.0 führt **Download öffnen** im Hinweis beim Start zur Seite
 
 ### Version und Updates ab v0.7.0
 
-**Umstieg auf v0.10.0.** Ab v0.7.0 kannst du das Update direkt in der App installieren, sobald es auf GitHub verfügbar ist. Bei älteren Versionen schließt du die App, sicherst die bisherige EXE und ersetzt sie durch den [aktuellen Windows-Download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Prüfe vor dem Wechsel die Versionsnummer unter [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases).
+**Umstieg auf v0.11.0.** Ab v0.7.0 kannst du das Update direkt in der App installieren, sobald es auf GitHub verfügbar ist. Bei älteren Versionen schließt du die App, sicherst die bisherige EXE und ersetzt sie durch den [aktuellen Windows-Download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Prüfe vor dem Wechsel die Versionsnummer unter [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases).
 
 Unten rechts zeigt **Über** die laufende Version an. Klicke darauf, um **Über FX Brush Viewer** zu öffnen. Dort findest du die neueste stabile Version, die Versionshistorie, GitHub und die MIT-Lizenz. Die Historie und die Lizenz sind auch offline verfügbar. **Nach Updates suchen** wiederholt die GitHub-Abfrage und meldet Verbindungsfehler.
 
@@ -30,11 +30,11 @@ Der Ordner muss beschreibbar sein. Fehlt eine prüfbare EXE oder funktioniert de
 
 ![Über FX Brush Viewer mit laufender Version, Update-Suche und Versionshistorie](docs/screenshots/ueber.png)
 
-*Beispiel mit simulierter Update-Antwort für v0.10.0. Die neueste stabile Version richtet sich nach dem letzten GitHub-Release.*
+*Beispiel mit simulierter Update-Antwort für v0.11.0. Die neueste stabile Version richtet sich nach dem letzten GitHub-Release.*
 
 ## Atelier-Oberfläche
 
-Beide Galerieansichten zeigen dieselbe ABR-Sammlung in FX Brush Viewer v0.10.0.
+Beide Galerieansichten zeigen dieselbe ABR-Sammlung in FX Brush Viewer v0.11.0.
 
 ### Hell
 
