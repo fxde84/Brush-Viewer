@@ -1,95 +1,234 @@
 {
   "name": "FX Brush Viewer",
   "kategorie": "kreativ",
-  "kurz": "Öffne Pinsel aus fünf Zeichenprogrammen, verwalte Favoriten und übertrage passende Photoshop-Pinsel einzeln oder als Sammlung nach Krita.",
-  "text": "Mit FX Brush Viewer sichtest du deine Pinseldateien unter Windows und probierst Spitzen in einer Strichvorschau aus. Wenn du mit mehreren Zeichenprogrammen arbeitest, kannst du Spitzen aus verschiedenen Sammlungen in einem eigenen Pinselset bündeln oder als Bilder exportieren. Beim Export von Photoshop nach Krita siehst du vor dem Speichern, welche Einstellungen sich ändern oder entfallen.",
+  "kurz": {
+    "de": "Öffne Pinsel aus fünf Zeichenprogrammen, verwalte Favoriten und übertrage passende Photoshop-Pinsel einzeln oder als Sammlung nach Krita.",
+    "en": "Open brushes from five drawing programs, manage your favorites, and convert compatible Photoshop brushes to Krita, individually or as a collection."
+  },
+  "text": {
+    "de": "Mit FX Brush Viewer sichtest du deine Pinseldateien unter Windows und probierst Spitzen in einer Strichvorschau aus. Wenn du mit mehreren Zeichenprogrammen arbeitest, kannst du Spitzen aus verschiedenen Sammlungen in einem eigenen Pinselset bündeln oder als Bilder exportieren. Beim Export von Photoshop nach Krita siehst du vor dem Speichern, welche Einstellungen sich ändern oder entfallen.",
+    "en": "With FX Brush Viewer, you can view your brush files on Windows and test brush tips in a stroke preview. If you work with multiple drawing programs, you can bundle brush tips from different collections into your own brush set or export them as images. When exporting from Photoshop to Krita, you can see which settings will change or be omitted before saving."
+  },
   "funktionen": [
-    "Öffne einzelne SUT-Dateien aus Clip Studio Paint, KPP-Vorgaben und BUNDLE-Archive aus Krita sowie Pinsel aus Photoshop, GIMP und Procreate.",
-    "Vergleiche bei Photoshop-Vorgaben lesbare Einstellungen wie Abstand und Winkel. Vergib getrennte Favoriten und Schlagwörter, auch wenn mehrere Vorgaben dieselbe Maske verwenden.",
-    "Speichere Photoshop-Pinsel als Krita-Einzelpinsel (.kpp) oder Sammlung (.bundle). Neben Rasterspitzen unterstützt FX auch berechnete runde und elliptische Spitzen.",
-    "Füge Ordner zu deiner Bibliothek hinzu und finde deine Favoriten nach einem Neustart über eigene Schlagwörter wieder.",
-    "Erkenne geänderte, verschobene oder fehlende Pinseldateien in der Bibliothek.",
-    "Markiere Procreate-Pinsel aus mehreren Dateien und stelle sie in deiner Reihenfolge zu einem neuen .brushset mit ihren Originaldaten zusammen.",
-    "Sieh dir Form, Körnung und Doppelpinsel-Ressourcen an und speichere eingebettete Bilder in Originalgröße.",
-    "Zieh PNG-Bilder ins Fenster und verwende sie als Pinselspitzen.",
-    "Vergleiche zwei Pinselspitzen mit demselben Strich und stelle Größe, Abstand und Deckkraft für beide ein.",
-    "Exportiere ausgewählte Spitzen in deiner Wunschgröße, etwa als PNG, WebP oder GIMP-Pinsel.",
-    "Sammle Spitzen aus verschiedenen Dateien in deinem eigenen Pinselset und erkenne pixelgleiche Einträge.",
-    "Exportiere dein Set als ZIP, Pinseldatei oder OpenRaster-Bild mit einzelnen Ebenen.",
-    "Sieh unter „Über“ deine Version und die Versionshistorie an, suche nach Updates und installiere neue Versionen mit Sicherung der bisherigen EXE."
+    {
+      "de": "Öffne einzelne SUT-Dateien aus Clip Studio Paint, KPP-Vorgaben und BUNDLE-Archive aus Krita sowie Pinsel aus Photoshop, GIMP und Procreate.",
+      "en": "Open individual SUT files from Clip Studio Paint, KPP presets, and BUNDLE archives from Krita, as well as brushes from Photoshop, GIMP, and Procreate."
+    },
+    {
+      "de": "Vergleiche bei Photoshop-Vorgaben lesbare Einstellungen wie Abstand und Winkel. Vergib getrennte Favoriten und Schlagwörter, auch wenn mehrere Vorgaben dieselbe Maske verwenden.",
+      "en": "Compare available Photoshop preset settings such as spacing and angle. You can mark presets as favorites and tag them separately even when they share a mask."
+    },
+    {
+      "de": "Speichere Photoshop-Pinsel als Krita-Einzelpinsel (.kpp) oder Sammlung (.bundle). Neben Rasterspitzen unterstützt FX auch berechnete runde und elliptische Spitzen.",
+      "en": "Save a Photoshop preset as a Krita preset (.kpp) or several presets as a bundle (.bundle). FX supports raster tips and computed round and elliptical tips."
+    },
+    {
+      "de": "Füge Ordner zu deiner Bibliothek hinzu und finde deine Favoriten nach einem Neustart über eigene Schlagwörter wieder.",
+      "en": "Add folders to your library and find your favorites again after a restart using your own tags."
+    },
+    {
+      "de": "Erkenne geänderte, verschobene oder fehlende Pinseldateien in der Bibliothek.",
+      "en": "Detect modified, moved, or missing brush files in the library."
+    },
+    {
+      "de": "Markiere Procreate-Pinsel aus mehreren Dateien und stelle sie in deiner Reihenfolge zu einem neuen .brushset mit ihren Originaldaten zusammen.",
+      "en": "Select Procreate brushes from multiple files and organize them in your preferred order into a new .brushset with their original data."
+    },
+    {
+      "de": "Sieh dir Form, Körnung und Doppelpinsel-Ressourcen an und speichere eingebettete Bilder in Originalgröße.",
+      "en": "Check out the shape, grain, and dual-brush resources, and save the embedded images in their original size."
+    },
+    {
+      "de": "Zieh PNG-Bilder ins Fenster und verwende sie als Pinselspitzen.",
+      "en": "Drag and drop PNG images into the window and use them as brush tips."
+    },
+    {
+      "de": "Vergleiche zwei Pinselspitzen mit demselben Strich und stelle Größe, Abstand und Deckkraft für beide ein.",
+      "en": "Compare two brush tips with the same stroke, and adjust the size, spacing, and opacity for both."
+    },
+    {
+      "de": "Exportiere ausgewählte Spitzen in deiner Wunschgröße, etwa als PNG, WebP oder GIMP-Pinsel.",
+      "en": "Export selected brush tips at your preferred size as PNG or WebP images or as GIMP brushes."
+    },
+    {
+      "de": "Sammle Spitzen aus verschiedenen Dateien in deinem eigenen Pinselset und erkenne pixelgleiche Einträge.",
+      "en": "Collect brush tips from different files into your own brush set and identify entries that match pixel for pixel."
+    },
+    {
+      "de": "Exportiere dein Set als ZIP, Pinseldatei oder OpenRaster-Bild mit einzelnen Ebenen.",
+      "en": "Export your set as a ZIP file, brush file, or OpenRaster image with individual layers."
+    },
+    {
+      "de": "Sieh unter „Über“ deine Version und die Versionshistorie an, suche nach Updates und installiere neue Versionen mit Sicherung der bisherigen EXE.",
+      "en": "Open “About” to see your version and version history, check for updates, and install a new version. FX backs up the current EXE before replacing it."
+    }
   ],
   "schritte": [
-    "Lade die Windows-EXE herunter und starte sie per Doppelklick.",
-    "Zieh eine oder mehrere Pinseldateien ins Fenster.",
-    "Markiere zwei Spitzen und öffne den Strichvergleich. Zeichne in eines der Felder, um deinen Strich mit beiden Spitzen zu sehen.",
-    "Speichere die Auswahl in deiner Wunschgröße oder füge sie deinem eigenen Pinselset hinzu.",
-    "Für Krita öffnest du eine moderne ABR-Datei unter „Pinselvorgaben“. Wähle „Nach Krita…“, hake die gewünschten Vorgaben an und prüfe die Einschränkungen vor dem Speichern."
+    {
+      "de": "Lade die Windows-EXE herunter und starte sie per Doppelklick.",
+      "en": "Download the Windows EXE file and double-click it to run it."
+    },
+    {
+      "de": "Zieh eine oder mehrere Pinseldateien ins Fenster.",
+      "en": "Drag one or more brush files into the window."
+    },
+    {
+      "de": "Markiere zwei Spitzen und öffne den Strichvergleich. Zeichne in eines der Felder, um deinen Strich mit beiden Spitzen zu sehen.",
+      "en": "Select two brush tips and click “Compare strokes”. Draw in either preview to see the same stroke with both tips."
+    },
+    {
+      "de": "Speichere die Auswahl in deiner Wunschgröße oder füge sie deinem eigenen Pinselset hinzu.",
+      "en": "Save the selected tips at your preferred size or click “Add to pack” to include them in your own brush pack."
+    },
+    {
+      "de": "Öffne in FX Brush Viewer eine moderne ABR-Datei unter „Pinselvorgaben“. Wähle eine Photoshop-Vorgabe und anschließend „Nach Krita…“. Markiere die gewünschten Vorgaben und prüfe vor dem Speichern die Einschränkungen. Speichere einen einzelnen Pinsel als KPP-Datei oder mehrere Pinsel als Krita-Bundle.",
+      "en": "In FX Brush Viewer, open a modern ABR file under “Brush presets”. Select a Photoshop preset and choose “Convert to Krita…”. Select the presets you want to export and review the conversion limitations before saving. Save an individual preset as a KPP file or multiple presets as a Krita bundle."
+    }
   ],
   "voraussetzungen": [
-    "Windows 10 oder 11",
-    ".NET Framework 4.8"
+    {
+      "de": "Windows 10 oder 11",
+      "en": "Windows 10 or 11"
+    },
+    {
+      "de": ".NET Framework 4.8",
+      "en": ".NET Framework 4.8"
+    }
   ],
   "faq": [
     {
-      "frage": "Kann ich Clip-Studio-Paint-Pinsel öffnen?",
-      "antwort": "Ja, ab v0.8.0 kannst du einzelne SUT-Dateien ansehen und unterstützte eingebettete Spitzen und Texturen in Originalgröße exportieren. Bei aktiven Doppelpinseln zeigt FX auch die Ressourcen der zweiten Spitze an."
+      "frage": {
+        "de": "Kann ich Clip-Studio-Paint-Pinsel öffnen?",
+        "en": "Can I open Clip Studio Paint brushes?"
+      },
+      "antwort": {
+        "de": "Ja, ab v0.8.0 kannst du einzelne SUT-Dateien ansehen und unterstützte eingebettete Spitzen und Texturen in Originalgröße exportieren. Bei aktiven Doppelpinseln zeigt FX auch die Ressourcen der zweiten Spitze an.",
+        "en": "Yes, starting with v0.8.0, you can view individual SUT files and export supported embedded tips and textures at their original size. When dual brushes are active, FX also displays the resources for the second tip."
+      }
     },
     {
-      "frage": "Kann ich Krita-Pinsel öffnen?",
-      "antwort": "Ab v0.8.0 kannst du einzelne KPP-Vorgaben und Pinsel aus BUNDLE-Archiven öffnen. FX zeigt die Vorschau separat. Verfügbare Rasterspitzen und Texturen kannst du als PNG exportieren."
+      "frage": {
+        "de": "Kann ich Krita-Pinsel öffnen?",
+        "en": "Can I open Krita brushes?"
+      },
+      "antwort": {
+        "de": "Ab v0.8.0 kannst du einzelne KPP-Vorgaben und Pinsel aus BUNDLE-Archiven öffnen. FX zeigt die Vorschau separat. Verfügbare Rasterspitzen und Texturen kannst du als PNG exportieren.",
+        "en": "Starting with v0.8.0, you can open individual KPP presets and brushes from BUNDLE archives. FX displays a separate preview. You can export available raster brush tips and textures as PNG files."
+      }
     },
     {
-      "frage": "Sieht mein Photoshop-Pinsel in Krita genauso aus?",
-      "antwort": "Der Strich kann abweichen. Ab v0.10.0 kannst du auch berechnete runde und elliptische Spitzen in Krita weiterbearbeiten. FX nähert die Härte an und vereinfacht Druckverläufe. Zweitspitzen und Texturen entfallen. Prüfe das Ergebnis mit einem Probestrich."
+      "frage": {
+        "de": "Sieht mein Photoshop-Pinsel in Krita genauso aus?",
+        "en": "Will my Photoshop brush look the same in Krita?"
+      },
+      "antwort": {
+        "de": "Der Strich kann abweichen. Ab v0.10.0 kannst du auch berechnete runde und elliptische Spitzen in Krita weiterbearbeiten. FX nähert die Härte an und vereinfacht Druckverläufe. Zweitspitzen und Texturen entfallen. Prüfe das Ergebnis mit einem Probestrich.",
+        "en": "The stroke may look different. Starting with v0.10.0, you can edit computed round and elliptical tips in Krita. FX approximates hardness and simplifies pressure curves. Secondary tips and textures are omitted. Try a test stroke to check the result."
+      }
     },
     {
-      "frage": "Was passiert mit meinen bisherigen ABR-Favoriten?",
-      "antwort": "Beim Wechsel von v0.8.0 oder v0.9.0 auf v0.10.0 bleibt das Bibliotheksformat gleich. Beim ersten Wechsel von v0.7.0 sichert FX deine Bibliothek vor der Umstellung. Bei eindeutigen Treffern bleiben Favoriten und Schlagwörter zugeordnet. Bei mehreren passenden Vorgaben kannst du die richtige selbst auswählen."
+      "frage": {
+        "de": "Was passiert mit meinen bisherigen ABR-Favoriten?",
+        "en": "What will happen to my previous ABR favorites?"
+      },
+      "antwort": {
+        "de": "Beim Wechsel von v0.8.0 oder v0.9.0 auf v0.10.0 bleibt das Bibliotheksformat gleich. Beim ersten Wechsel von v0.7.0 sichert FX deine Bibliothek vor der Umstellung. Bei eindeutigen Treffern bleiben Favoriten und Schlagwörter zugeordnet. Bei mehreren passenden Vorgaben kannst du die richtige selbst auswählen.",
+        "en": "When upgrading from v0.8.0 or v0.9.0 to v0.10.0, the library format remains the same. When upgrading from v0.7.0 for the first time, FX backs up your library before the upgrade. For unique matches, favorites and tags remain assigned. If there are multiple matching entries, you can select the correct one yourself."
+      }
     },
     {
-      "frage": "Kann ich das Tool kostenlos nutzen?",
-      "antwort": "Ja, du kannst es kostenlos herunterladen und nutzen. Der Quellcode ist öffentlich."
+      "frage": {
+        "de": "Kann ich das Tool kostenlos nutzen?",
+        "en": "Can I use the tool for free?"
+      },
+      "antwort": {
+        "de": "Ja, du kannst es kostenlos herunterladen und nutzen. Der Quellcode ist öffentlich.",
+        "en": "Yes, you can download and use it for free. The source code is publicly available."
+      }
     },
     {
-      "frage": "Muss ich die App installieren?",
-      "antwort": "Die App ist portabel. Du kannst die heruntergeladene EXE direkt starten."
+      "frage": {
+        "de": "Muss ich die App installieren?",
+        "en": "Do I have to install the app?"
+      },
+      "antwort": {
+        "de": "Die App ist portabel. Du kannst die heruntergeladene EXE direkt starten.",
+        "en": "The app is portable. You can run the downloaded EXE file directly."
+      }
     },
     {
-      "frage": "Wie aktualisiere ich FX Brush Viewer?",
-      "antwort": "Ab v0.7.0 kannst du unten rechts unter „Über“ nach Updates suchen und sie installieren. Bei älteren Versionen schließt du die App, sicherst die bisherige EXE und ersetzt sie einmal von Hand durch den neuen Download."
+      "frage": {
+        "de": "Wie aktualisiere ich FX Brush Viewer?",
+        "en": "How do I update FX Brush Viewer?"
+      },
+      "antwort": {
+        "de": "Ab v0.7.0 kannst du unten rechts unter „Über“ nach Updates suchen und sie installieren. Bei älteren Versionen schließt du die App, sicherst die bisherige EXE und ersetzt sie einmal von Hand durch den neuen Download.",
+        "en": "Starting with v0.7.0, you can check for updates and install them by clicking \"About\" in the lower-right corner. For older versions, close the app, save the current EXE file, and manually replace it with the new download."
+      }
     },
     {
-      "frage": "Werden meine Pinseldateien hochgeladen?",
-      "antwort": "Deine Pinseldateien bleiben auf deinem PC. Beim Start fragt die App GitHub nur nach einer neuen Version ab."
+      "frage": {
+        "de": "Werden meine Pinseldateien hochgeladen?",
+        "en": "Will my brush files be uploaded?"
+      },
+      "antwort": {
+        "de": "Deine Pinseldateien bleiben auf deinem PC. Beim Start fragt die App GitHub nur nach einer neuen Version ab.",
+        "en": "Your brush files remain on your PC. When you launch the app, it only checks GitHub for a new version."
+      }
     },
     {
-      "frage": "Läuft das Tool auf dem Mac?",
-      "antwort": "FX Brush Viewer ist für Windows verfügbar."
+      "frage": {
+        "de": "Läuft das Tool auf dem Mac?",
+        "en": "Does the tool run on a Mac?"
+      },
+      "antwort": {
+        "de": "FX Brush Viewer ist für Windows verfügbar.",
+        "en": "FX Brush Viewer is available for Windows."
+      }
     }
   ],
   "downloads": [
     {
       "datei": "FX-Brush-Viewer.exe",
-      "name": "Für Windows herunterladen",
+      "name": {
+        "de": "Für Windows herunterladen",
+        "en": "Download for Windows"
+      },
       "haupt": true
     }
   ],
   "screenshots": [
     {
       "datei": "docs/screenshots/atelier-dunkel.png",
-      "alt": "Dunkle Pinselgalerie mit ausgewählter Pinselspitze, großer Vorschau und Exportoptionen."
+      "datei_en": "docs/screenshots/atelier-dunkel-en.png",
+      "alt": {
+        "de": "Dunkle Pinselgalerie mit ausgewählter Pinselspitze, großer Vorschau und Exportoptionen.",
+        "en": "Dark brush gallery with a selected brush tip, large preview, and export options."
+      }
     },
     {
       "datei": "docs/screenshots/pinselvorgaben.png",
-      "alt": "Photoshop-Vorgaben mit gemeinsam genutzter Maske und den Einstellungen für Abstand, Durchmesser und Winkel."
+      "datei_en": "docs/screenshots/pinselvorgaben-en.png",
+      "alt": {
+        "de": "Photoshop-Vorgaben mit gemeinsam genutzter Maske und den Einstellungen für Abstand, Durchmesser und Winkel.",
+        "en": "Photoshop presets with a shared mask and settings for spacing, diameter, and angle."
+      }
     },
     {
       "datei": "docs/screenshots/krita-export-de.png",
-      "alt": "Vergleich einer Photoshop-Vorgabe mit der Krita-Ausgabe und Übersicht der Einschränkungen für die Auswahl."
+      "datei_en": "docs/screenshots/krita-export-en.png",
+      "alt": {
+        "de": "Vergleich einer Photoshop-Vorgabe mit der Krita-Ausgabe und Übersicht der Einschränkungen für die Auswahl.",
+        "en": "Comparison of a Photoshop preset with the Krita output and an overview of the limitations for the selection."
+      }
     },
     {
       "datei": "docs/screenshots/krita-form-de.png",
-      "alt": "Vergleich einer elliptischen Photoshop-Spitze mit der berechneten Krita-Spitze und Hinweis zur angenäherten Härte."
+      "datei_en": "docs/screenshots/krita-form-en.png",
+      "alt": {
+        "de": "Vergleich einer elliptischen Photoshop-Spitze mit der berechneten Krita-Spitze und Hinweis zur angenäherten Härte.",
+        "en": "An elliptical Photoshop brush tip alongside its computed Krita equivalent, with a note about the hardness approximation."
+      }
     }
   ]
 }
