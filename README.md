@@ -102,6 +102,8 @@ Check your version in **About**. Raster tips are supported from v0.9.0 and compu
 3. Compare the Photoshop and Krita values. Dual brushes retain only the main tip. The totals at the bottom count approximated, omitted and unrecognized values across all checked presets. Hover over the totals to see the affected properties. Confirm the limitations for the entire selection. Changing the selection resets the confirmation.
 4. Save a single preset as `.kpp` or a collection as `.bundle`. In Krita, import the KPP through Manage Resources or the bundle through **Settings → Manage Resource Libraries**. Select the preset and try a stroke.
 
+**Dynamics in the development build.** FX approximates size and angle jitter and scatter up to 500%. Pen pressure uses readable minimum size and opacity settings. Flow stays constant. Try light and firm pressure in Krita.
+
 **Computed tips.** You can edit the shape in Krita. FX transfers diameter, roundness, angle and spacing. Hardness is approximate, so check the edge of the tip with a test stroke. Missing required shape settings and unresolved image masks keep a preset blocked.
 
 ![Selection and conversion losses for a dual brush](docs/screenshots/krita-export-en.png)

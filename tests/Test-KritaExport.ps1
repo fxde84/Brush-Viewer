@@ -32,6 +32,48 @@ function Save-Selection($selection, [string] $path, $bundle, $overwrite = $false
     $save.Invoke($null, @($rows, $path, $bundle, $overwrite, $token))
 }
 
+function Read-Dynamics($item) {
+    $file = "$directory\motion.kpp"
+    $null = Save-Selection @($item) $file $false $true
+    $xml = $reader.Invoke($null,(,[IO.File]::ReadAllBytes($file)))
+    $values = @{}
+    foreach ($entry in $xml.SelectNodes('param')) { $values[$entry.GetAttribute('name')] = $entry.InnerText }
+    Assert-Conversion ($values.PressureFlow -eq 'false' -and $values.FlowUseCurve -eq 'false') 'no flow pressure'
+    return $values
+}
+
+function Test-Dynamics {
+    $motion = Get-Plans (Join-Path $PSScriptRoot 'motion.abr')
+    Assert-Conversion ($motion.Count -eq 15) 'motion controls'
+    $m = foreach ($item in $motion) { Read-Dynamics $item }
+    foreach ($index in 0,1,13) {
+        $v = $m[$index]
+        Assert-Conversion ($v.SizeUseCurve -eq 'false' -and $v.OpacityUseCurve -eq 'false' -and
+            !$v.PressureRotation -and !$v.PressureScatter) 'off, zero or invalid settings'
+    }
+    Assert-Conversion ($fields.GetValue($motion[13]).Status -contains 'Nicht erkannt') 'invalid ranges reported'
+    Assert-Conversion ($fields.GetValue($motion[14]).Status -contains 'Ausgelassen') 'unsupported angle control'
+    Assert-Conversion (([xml]$m[2].SizeSensor).params.id -eq 'fuzzy' -and
+        ([xml]$m[2].SizeSensor).params.curve -eq '0,0.8;1,1;' -and
+        ([xml]$m[3].SizeSensor).params.curve -eq '0,0.25;1,1;') 'size jitter'
+    Assert-Conversion (([xml]$m[4].RotationSensor).params.curve -eq '0,0.475;1,0.525;' -and
+        ([xml]$m[5].RotationSensor).params.curve -eq '0,0.325;1,0.675;') 'centered rotation'
+    Assert-Conversion ($m[6].ScatterValue -eq '0.15' -and $m[7].ScatterValue -eq '0.9' -and
+        $m[7].'Scattering/AxisX' -eq 'false' -and $m[7].'Scattering/AxisY' -eq 'true' -and
+        $m[8].'Scattering/AxisX' -eq 'true' -and $m[12].ScatterValue -eq '5') 'scatter axes and cap'
+    Assert-Conversion (([xml]$m[9].SizeSensor).params.curve -eq '0,0.4;1,1;' -and
+        $m[9].OpacityUseCurve -eq 'false' -and ([xml]$m[10].OpacitySensor).params.curve -eq '0,0.3;1,1;' -and
+        $m[10].SizeUseCurve -eq 'false') 'independent pressure minima'
+    $pair = ([xml]$m[11].SizeSensor).params.ChildSensor
+    $floor = [System.Xml.XmlConvert]::ToDouble($pair[0].curve.Split(';')[0].Substring(2))
+    Assert-Conversion ($pair[0].id -eq 'pressure' -and $pair[1].id -eq 'fuzzy' -and
+        $pair[1].curve -eq '0,0.75;1,1;' -and [Math]::Abs($floor * 0.75 - 0.25) -lt 1e-10) 'combined size floor'
+    $raster = Get-Plans (Join-Path $PSScriptRoot 'dynamics.abr')
+    $v = Read-Dynamics $raster[0]
+    Assert-Conversion ($v.PressureOpacity -eq 'true' -and $v.ScatterValue -eq '0.2' -and
+        ([xml]$v.SizeSensor).params.id -eq 'sensorslist') 'sampled tip dynamics'
+}
+
 function Assert-Rejected([scriptblock]$action, [type]$exception) {
     try { & $action } catch {
         if ($exception.IsInstanceOfType($_.Exception.GetBaseException())) { return }
@@ -75,6 +117,7 @@ try {
     $autoSet = "$directory\computed.bundle"
     Save-Selection $generated $autoSet $true
     $reader = $app.GetType('BrushViewer.KritaPreset').GetMethod('Read',$static)
+    Test-Dynamics
     $archive = [IO.Compression.ZipFile]::OpenRead($autoSet)
     try {
         Assert-Conversion (!($archive.Entries | Where-Object FullName -like 'brushes/*')) 'no synthetic GBR'

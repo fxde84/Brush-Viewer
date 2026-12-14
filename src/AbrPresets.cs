@@ -31,6 +31,7 @@ namespace BrushViewer
                 case "dualBrush": case "useDualBrush": case "useTexture": case "useTipDynamics":
                 case "opVr": case "prVr": case "usePaintDynamics":
                 case "useScatter": case "bothAxes": case "szVr": case "angleDynamics":
+                case "minimumDiameter": case "Mnm ": case "Cnt ":
                 case "scatterDynamics": case "jitter": case "bVTy": case "Intr":
                 case "Spcn": case "Dmtr": case "Angl": case "Rndn": case "Hrdn":
                     values[key] = values.ContainsKey(key) ? null : value;
@@ -203,14 +204,19 @@ namespace BrushViewer
             if (fields.Active("useScatter"))
             {
                 Flag(fields, "bothAxes", "AbrAxes");
-                Measure(fields.Child("scatterDynamics"), "jitter", "#Prc", "AbrScatterJitter", 0, 1000);
+                var scatter = fields.Child("scatterDynamics");
+                Unread |= !ReadVariation(scatter, "AbrScatterJitter", "AbrScatterControl", 1000);
+                if (fields.Get("Cnt ") is int)
+                    Settings.Add(new BrushSetting("AbrScatterCount", (int)fields.Get("Cnt "), "", "Cnt "));
             }
             Flag(fields, "useTipDynamics", "AbrDynamics");
             if (fields.Active("useTipDynamics"))
             {
                 var size = fields.Child("szVr");
-                Measure(size, "jitter", "#Prc", "AbrSizeJitter", 0, 100);
-                Measure(fields.Child("angleDynamics"), "jitter", "#Prc", "AbrAngleJitter", 0, 100);
+                Unread |= !ReadVariation(size, "AbrSizeJitter", "AbrSizeControl", 100);
+                Unread |= !ReadVariation(fields.Child("angleDynamics"), "AbrAngleJitter", "AbrAngleControl", 100);
+                if (!Measure(fields, "minimumDiameter", "#Prc", "AbrSizeMinimum", 0, 100) &&
+                    fields.Get("minimumDiameter") != null) Unread = true;
                 if (size != null && size.Kind == "brVr" && Object.Equals(size.Get("bVTy"), 2))
                     Settings.Add(new BrushSetting("AbrSizePressure", 1, null, "szVr/bVTy"));
             }
@@ -218,8 +224,11 @@ namespace BrushViewer
             if (fields.Active("usePaintDynamics"))
             {
                 var opacity = fields.Child("opVr");
-                Measure(opacity, "jitter", "#Prc", "AbrOpacityJitter", 0, 100);
-                Measure(fields.Child("prVr"), "jitter", "#Prc", "AbrFlowJitter", 0, 100);
+                Unread |= !ReadVariation(opacity, "AbrOpacityJitter", "AbrOpacityControl", 100);
+                if (opacity != null && opacity.Kind == "brVr" &&
+                    !Measure(opacity, "Mnm ", "#Prc", "AbrOpacityMinimum", 0, 100) &&
+                    opacity.Get("Mnm ") != null) Unread = true;
+                Unread |= !ReadVariation(fields.Child("prVr"), "AbrFlowJitter", "AbrFlowControl", 100);
                 if (opacity != null && opacity.Kind == "brVr" && Object.Equals(opacity.Get("bVTy"), 2))
                     Settings.Add(new BrushSetting("AbrOpacityPressure", 1, null, "opVr/bVTy"));
             }
@@ -228,6 +237,17 @@ namespace BrushViewer
                 Measure(dual.Child("Brsh"), "Spcn", "#Prc", "AbrSecondSpacing", 0, 1000);
                 Measure(dual.Child("Brsh"), "Dmtr", "#Pxl", "AbrSecondSize", 0, 100000);
             }
+        }
+
+        private bool ReadVariation(AbrFields variation, string label, string control, double maximum)
+        {
+            if (variation == null) return true;
+            if (variation.Kind != "brVr") return false;
+            bool valid = variation.Get("jitter") == null || Measure(variation, "jitter", "#Prc", label, 0, maximum);
+            object mode = variation.Get("bVTy");
+            if (mode is int && (int)mode != 0 && !((label == "AbrSizeJitter" || label == "AbrOpacityJitter") && (int)mode == 2))
+                Settings.Add(new BrushSetting(control, (int)mode, "", "brVr/bVTy"));
+            return valid && (mode == null || mode is int);
         }
 
         private bool Measure(AbrFields obj, string field, string unit, string label, double low, double high)

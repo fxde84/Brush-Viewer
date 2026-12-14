@@ -13,11 +13,30 @@ For raster tips a single KPP embeds a GBR tip. A bundle can share one GBR tip ac
 | Computed tip | Roundness sets the axis ratio. Hardness controls fade on both axes. Confirm this approximation before exporting. |
 | Spacing | Enabled values from 1 to 1,000% are divided by 100. Auto spacing stays off. Missing, disabled or unusable spacing gets an explicit 25% fallback. |
 | Diameter and angle | For raster tips, the longer side determines the scale. Original size and 0° are the defaults for missing or invalid values. Angles are converted to radians. Visual correspondence with Photoshop remains unverified. |
-| Pressure | Recognized size and opacity pressure controls use a linear approximation. Custom pressure curves, transfer details and jitter are omitted. |
-| Other settings | Secondary tips, textures, scattering and the roundness and hardness of raster tips are not transferred separately. Dual brushes paint with the primary tip alone. Unrecognized fields are flagged. |
+| Pressure | Recognized pen pressure drives size and opacity using a linear approximation with readable minima. Custom curves, opacity jitter and flow dynamics are omitted. |
+| Random variation per dab | FX approximates size and angle jitter and scatter across the path or along both axes. Scatter is capped at 500%. The count stays at one dab per step. |
+| Other settings | Secondary tips, textures and the roundness and hardness of raster tips are not transferred separately. Dual brushes paint with the primary tip alone. Unrecognized fields are flagged. |
 | Blocked presets | Missing and ambiguous image masks remain blocked. Computed tips require a diameter of 1 to 10,000 pixels, positive roundness, a valid angle and valid hardness. |
 
 **Kept** refers to the individual readable setting. Partial conversions require confirmation. The size limit for embedded masks is just under 12 MiB. Use a bundle for larger masks. The collection has a 512 MiB memory limit including repeated uses on import. Reopen any source that has changed by the time FX checks it on save.
+
+## Dynamics · local verification on 14 December 2026
+
+Krita 5.3.5 on Windows painted with all 217 presets from one bundle (190 sampled and 27 computed tips). At 64 px and full simulated pressure, every line from (512, 512) to (768, 512) produced visible alpha. Size jitter and angle jitter were each active in 183 presets. Scatter was above zero in 140. FX detected pressure control for size in 189 presets and opacity in 22.
+
+For isolated measurements, export `tests/motion.abr` as a bundle. In Krita, use `paintLine` from (128, 128) to (129, 128) at 64 px on a fresh transparent layer (256 × 256, RGBA/U8). Measure 32 strokes at full pressure per random setting. The table shows population standard deviations across those strokes. Diameter is four times the square root of the largest eigenvalue of the alpha-weighted coordinate covariance matrix. Angle follows the major axis of the ellipse.
+
+| Measurement | Off | Low | High |
+| --- | ---: | ---: | ---: |
+| Diameter (20 / 75%) | 0 px | 3.74 px | 13.14 px |
+| Angle (5 / 35%) | 0° | 5.17° | 35.32° |
+| Centroid Y (15 / 90%) | 0 px | 3.75 px | 18.61 px |
+
+At 10, 25, 50, 75 and 100% pressure, diameter with a 40% minimum increased to 27.93 / 33.68 / 43.26 / 52.83 / 62.42 px. Separately, peak alpha with a 30% minimum rose to 94 / 121 / 166 / 210 / 255. With effects disabled, diameter and alpha stayed constant. The ordering of the random settings held after restart.
+
+For combined size control, Krita multiplies two factors. Given minimum `m` and size jitter `j` (both 0 to 1), FX uses a random factor from `r = 1 − j × (1 − √m)` to 1. The pressure factor rises linearly from `m / r` to 1, starting at 0 for a zero minimum. This is an approximation. For `FXCombined`, mean diameter increased across all five pressure levels in the bundle before and after restart and in the standalone KPP (32 strokes per level each). Position and angle continued to vary.
+
+High scatter can put dabs outside the canvas. The 950% case verifies the 500% cap in the file. A physical stylus, manual import and direct comparison with Photoshop remain untested.
 
 ## Computed tips · local verification on 13 December 2026
 

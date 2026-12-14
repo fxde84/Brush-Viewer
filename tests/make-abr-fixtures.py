@@ -119,3 +119,39 @@ save("computed", desc(
     preset("FXIncomplete", "computedBrush", Dmtr=measure(64, b"#Pxl")),
     preset("FXMissing", Dmtr=measure(64, b"#Pxl"), Hrdn=measure(50), Angl=measure(0, b"#Ang"),
            Rndn=measure(100), sampledData=text("absent"))), b"")
+
+# Use a hard ellipse for independent size, rotation and centroid measurements.
+def dynamics_case(name, size=0, angle=0, scatter=0, pressure=False, opacity=False,
+                  diameter=0, alpha=0, axes=False, active=True, control=0):
+    def var(variation, mode=0, minimum=0):
+        return obj("brVr", jitter=measure(variation), bVTy=b"long" + integer(mode),
+                   **{"Mnm ": measure(minimum)})
+
+    def flag(on):
+        return b"bool" + bytes([int(on)])
+
+    tip = obj("computedBrush", Dmtr=measure(64, b"#Pxl"), Rndn=measure(40),
+              Hrdn=measure(100), Angl=measure(0, b"#Ang"), Spcn=measure(150))
+    return obj("brushPreset", **{"Nm  ": text(name)}, Brsh=tip,
+               useTipDynamics=flag(active), minimumDiameter=measure(diameter),
+               szVr=var(size, 2 if pressure else 0), angleDynamics=var(angle, control),
+               useScatter=flag(active), bothAxes=flag(axes), scatterDynamics=var(scatter),
+               usePaintDynamics=flag(active), opVr=var(0, 2 if opacity else 0, alpha))
+
+
+save("motion", desc(
+    dynamics_case("FXOff", 80, 45, 70, True, True, 40, 30, True, active=False),
+    dynamics_case("FXZero"),
+    dynamics_case("FXSizeLow", size=20),
+    dynamics_case("FXSizeHigh", size=75),
+    dynamics_case("FXAngleLow", angle=5),
+    dynamics_case("FXAngleHigh", angle=35),
+    dynamics_case("FXScatterLow", scatter=15),
+    dynamics_case("FXScatterHigh", scatter=90),
+    dynamics_case("FXBoth", scatter=90, axes=True),
+    dynamics_case("FXMinSize", pressure=True, diameter=40),
+    dynamics_case("FXMinOpacity", opacity=True, alpha=30),
+    dynamics_case("FXCombined", 50, 20, 40, True, True, 25, 30, True),
+    dynamics_case("FXClamp", scatter=950),
+    dynamics_case("FXInvalid", size=110, angle=-1, scatter=1100, diameter=-5, alpha=200),
+    dynamics_case("FXDirection", angle=10, control=6)), b"")

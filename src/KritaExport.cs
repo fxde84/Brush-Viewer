@@ -175,6 +175,52 @@ namespace BrushViewer
                     p.Diameter / Math.Max(p.Mask.Width, p.Mask.Height));
         }
 
+        private static string Sensor(string id, double floor, double ceiling, bool child = false)
+        {
+            return String.Format(CultureInfo.InvariantCulture,
+                "<{3} id=\"{0}\"><curve>0,{1:R};1,{2:R};</curve></{3}>",
+                id, floor, ceiling, child ? "ChildSensor" : "params");
+        }
+
+        private static void Dynamics(XmlWriter xml, KritaPlan p)
+        {
+            Param(xml, "FlowUseCurve", "false");
+            Param(xml, "PressureFlow", "false");
+            Param(xml, "PressureOpacity", XmlConvert.ToString(p.OpacityPressure));
+            Param(xml, "OpacityUseCurve", XmlConvert.ToString(p.OpacityPressure));
+            Param(xml, "OpacityUseSameCurve", "false");
+            Param(xml, "OpacitySensor", Sensor("pressure", p.OpacityFloor, 1), true);
+
+            bool size = p.SizePressure || p.SizeRandom > 0;
+            Param(xml, "PressureSize", XmlConvert.ToString(size));
+            Param(xml, "SizeUseCurve", XmlConvert.ToString(size));
+            Param(xml, "SizeUseSameCurve", "false");
+            string sensor = Sensor("pressure", p.SizeFloor, 1);
+            if (p.SizeRandom > 0)
+                sensor = p.SizePressure
+                    ? "<params id=\"sensorslist\">" + Sensor("pressure", p.SizeFloor, 1, true) +
+                      Sensor("fuzzy", 1 - p.SizeRandom, 1, true) + "</params>"
+                    : Sensor("fuzzy", 1 - p.SizeRandom, 1);
+            Param(xml, "SizeSensor", sensor, true);
+
+            if (p.Rotation > 0)
+            {
+                Param(xml, "PressureRotation", "true");
+                Param(xml, "RotationUseCurve", "true");
+                Param(xml, "RotationUseSameCurve", "false");
+                Param(xml, "RotationValue", "1");
+                Param(xml, "RotationSensor", Sensor("fuzzy", (1 - p.Rotation) / 2, (1 + p.Rotation) / 2), true);
+            }
+            if (p.Scatter > 0)
+            {
+                // Scatter already randomizes the offset. A second sensor would modulate it.
+                Param(xml, "PressureScatter", "true");
+                Param(xml, "ScatterUseCurve", "false");
+                Param(xml, "ScatterValue", XmlConvert.ToString(p.Scatter));
+                Param(xml, "Scattering/AxisX", XmlConvert.ToString(p.BothAxes));
+                Param(xml, "Scattering/AxisY", "true");
+            }
+        }
 
         private static byte[] Preset(KritaPlan p, string id, byte[] embedded)
         {
@@ -204,14 +250,7 @@ namespace BrushViewer
                 Param(xml, "FlowValue", "1");
                 Param(xml, "OpacityValue", "1");
                 // Krita can apply pressure to opacity or flow even when Pressure* is false.
-                Param(xml, "FlowUseCurve", "false");
-                Param(xml, "OpacityUseCurve", XmlConvert.ToString(p.OpacityPressure));
-                Param(xml, "SizeUseCurve", XmlConvert.ToString(p.SizePressure));
-                Param(xml, "PressureFlow", "false");
-                Param(xml, "PressureSize", XmlConvert.ToString(p.SizePressure));
-                Param(xml, "PressureOpacity", XmlConvert.ToString(p.OpacityPressure));
-                Param(xml, "SizeSensor", "<params id=\"pressure\"/>", true);
-                Param(xml, "OpacitySensor", "<params id=\"pressure\"/>", true);
+                Dynamics(xml, p);
                 xml.WriteEndElement();
             }
             if (Encoding.UTF8.GetByteCount(text.ToString()) > 16 * 1024 * 1024) throw Limit();
