@@ -15,10 +15,27 @@ For raster tips a single KPP embeds a GBR tip. A bundle can share one GBR tip ac
 | Diameter and angle | For raster tips, the longer side determines the scale. Original size and 0° are the defaults for missing or invalid values. Angles are converted to radians. Visual correspondence with Photoshop remains unverified. |
 | Pressure | Recognized pen pressure drives size and opacity using a linear approximation with readable minima. Custom curves, opacity jitter and flow dynamics are omitted. |
 | Random variation per dab | FX approximates size and angle jitter and scatter across the path or along both axes. Scatter is capped at 500%. The count stays at one dab per step. |
-| Other settings | Secondary tips, textures and the roundness and hardness of raster tips are not transferred separately. Dual brushes paint with the primary tip alone. Unrecognized fields are flagged. |
+| Other settings | Secondary tips and the roundness and hardness of raster tips are not transferred separately. Dual brushes paint with the primary tip alone. Unrecognized fields are flagged. |
 | Blocked presets | Missing and ambiguous image masks remain blocked. Computed tips require a diameter of 1 to 10,000 pixels, positive roundness, a valid angle and valid hardness. |
 
-**Kept** refers to the individual readable setting. Partial conversions require confirmation. The size limit for embedded masks is just under 12 MiB. Use a bundle for larger masks. The collection has a 512 MiB memory limit including repeated uses on import. Reopen any source that has changed by the time FX checks it on save.
+**Kept** refers to the individual readable setting. Partial conversions require confirmation. FX selects a bundle when the combined decoded mask and texture exceed just under 12 MiB. The collection has a 512 MiB memory limit. Masks count per use and shared bundle PNG patterns count once per resource. Reopen any source that has changed by the time FX checks it on save.
+
+## Textures · local verification on 15 December 2026
+
+FX matches pattern IDs within each ABR file. Names are display labels. In **Brush presets**, click the texture to inspect it. **PNG** saves the original tile with transparency. The preset's scale, inversion and depth apply when painting. The simulated main tip and FX stroke preview do not show the paper effect.
+
+FX supports 8-bit grayscale and RGB with optional transparency, uncompressed or PackBits encoded. Each pattern is limited to 16,384 pixels per side and 16,777,216 pixels overall. The same limits apply to the scaled tile. FX reports a fallback to 100% scale if the result exceeds them. Missing, damaged, ambiguous or unsupported patterns cannot be saved as PNG. FX reports the omitted texture before exporting a simplified preset.
+
+Scale, inversion and constant depth are approximate. FX uses Krita's Multiply, Subtract, Darken, Color Dodge, Color Burn, Hard Mix, Height and Linear Height modes. FX reports Multiply as the fallback for unknown modes. Dynamic depth control and other Photoshop options may differ. Both KPP and bundle exports include the PNG pattern. Multiple presets in a bundle can share one resource.
+
+| Check | Result |
+| --- | --- |
+| Six ABR files | All 118 active references resolved, including 100 on sampled tips and 18 on computed tips. 30 distinct IDs across 31 records. |
+| Original images | An independent Python reader compared all 31 patterns with the exported PNGs. Dimensions and every color and alpha value matched. |
+| Combined bundle | FX opened 217 presets and all 118 texture references without warnings. All 118 textures retained identical pixels on import. 62 presets required a bundle. Krita 5.3.5 on Windows painted a visible line with every preset. |
+| Controls | All 14 presets from `tests/paper.abr` produced identical alpha pixels as standalone KPPs, in the bundle and after restart. Separate resource folders contained no preinstalled test patterns. |
+
+For the control measurement, paint at 64 px and full simulated pressure on a blank RGBA/U8 layer from (512, 512) to (513, 512). On the center row from x = 488 to 535, alpha stayed at 255 with the texture off and at 0% depth. At 25% depth, values ranged from 199 to 247. At 100%, they ranged from 32 to 224. Doubling scale increased stripe spacing from 16 to 32 px. Inversion swapped light and dark areas. These measurements verify the effect in Krita. Direct comparison with Photoshop is pending.
 
 ## Dynamics · local verification on 14 December 2026
 

@@ -199,9 +199,10 @@ namespace BrushViewer
             var button = e.OriginalSource as Button;
             var resource = button == null ? null : button.DataContext as PresetResource;
             if (resource == null || !resource.Embedded) return;
-            if ((string)button.Tag == "InspectResource") { DetailWindow.Show(owner, resource.Tip); return; }
+            if ((string)button.Tag == "InspectResource") { DetailWindow.Show(owner, resource.Tip, resource.ResourceRole == "texture"); return; }
             var card = cards.SelectedItem as AbrBrush;
             string name = card == null ? resource.Tip.Name : card.Name;
+            if (card != null && resource.ResourceRole == "texture") name += " - " + AppText.Get("ConvertTexture");
             if (card != null && resource.ResourceRole == "dual/tip") name += " - " + AppText.Get("SutTip", 2);
             var dialog = Destination(AppText.Get("PcSavePng"), name, ".png");
             if (dialog.ShowDialog(owner) != true) return;

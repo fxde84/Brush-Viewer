@@ -588,6 +588,10 @@ namespace BrushViewer
             {
                 var native = loaded.Library as ProcreateLibrary;
                 if (native != null) presetView.Add(native);
+                var abr = loaded.Library as AbrLibrary;
+                if (abr != null)
+                    foreach (var paper in abr.Patterns.Values)
+                        if (paper != null && paper.ColorSource is AbrMask) ((AbrMask)paper.ColorSource).Report = ReportMaskError;
                 var source = loaded.Library as PresetLibrary;
                 if (native == null && source != null && source.Cards.Any())
                     presetView.Add(source.Cards, source.PreviewBytes);

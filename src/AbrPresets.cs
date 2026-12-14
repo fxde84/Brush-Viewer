@@ -27,6 +27,7 @@ namespace BrushViewer
             if ((nested != null && nested.Unread) || values.ContainsKey(key)) Unread = true;
             switch (key)
             {
+                case "textureScale": case "textureDepth": case "InvT": case "textureBlendMode":
                 case "Brsh": case "Nm  ": case "sampledData": case "Txtr": case "Idnt":
                 case "dualBrush": case "useDualBrush": case "useTexture": case "useTipDynamics":
                 case "opVr": case "prVr": case "usePaintDynamics":
@@ -59,6 +60,8 @@ namespace BrushViewer
     internal sealed class AbrLibrary : PresetLibrary
     {
         internal readonly Dictionary<BrushTip, int> SampleDepths = new Dictionary<BrushTip, int>();
+        internal readonly Dictionary<string, BrushTip> Patterns = new Dictionary<string, BrushTip>(StringComparer.Ordinal);
+        internal readonly HashSet<string> AmbiguousPatterns = new HashSet<string>(StringComparer.Ordinal);
         internal string Path, Hash, Version;
         public List<AbrBrush> Presets { get; private set; }
         internal AbrLibrary() { Presets = new List<AbrBrush>(); }
@@ -80,6 +83,16 @@ namespace BrushViewer
             {
                 foreach (var link in brush.Resources)
                 {
+                    if (link.ResourceRole == "texture")
+                    {
+                        BrushTip paper;
+                        if (link.ReferenceId == null || !Patterns.TryGetValue(link.ReferenceId, out paper))
+                            link.Problem = "AbrPattern";
+                        else if (paper == null)
+                            link.Problem = AmbiguousPatterns.Contains(link.ReferenceId) ? "AbrAmbiguous" : "AbrInvalidPattern";
+                        else { link.Tip = paper; link.Problem = null; }
+                        continue;
+                    }
                     if (link.Problem != null) continue;
                     BrushTip tip;
                     if (link.ReferenceId == null || !samples.TryGetValue(link.ReferenceId, out tip))
@@ -129,7 +142,7 @@ namespace BrushViewer
             bool texture = role == "texture";
             if (shape != null)
             {
-                reference = shape.Text(texture ? "Idnt" : "sampledData");
+                reference = texture && shape.Kind != "Ptrn" ? null : shape.Text(texture ? "Idnt" : "sampledData");
                 title = shape.Text("Nm  ");
                 if (texture) Problem = "AbrPattern";
                 else if (shape.Kind == "computedBrush") Problem = "AbrComputed";
@@ -159,6 +172,7 @@ namespace BrushViewer
     internal sealed class AbrBrush : PresetCard<AbrResource>
     {
         internal int Depth;
+        internal readonly string TextureBlend;
         internal readonly bool Unread, GeneratedName;
         private readonly AbrLibrary library;
         private readonly string identity;
@@ -200,6 +214,13 @@ namespace BrushViewer
             Measure(shape, "Angl", "#Ang", "AbrAngle", -360, 360);
             Measure(shape, "Rndn", "#Prc", "AbrRoundness", 0, 100);
             Measure(shape, "Hrdn", "#Prc", "AbrHardness", 0, 100);
+            if (fields.Active("useTexture"))
+            {
+                TextureBlend = fields.Get("textureBlendMode") as string;
+                if (!Measure(fields, "textureScale", "#Prc", "AbrTextureScale", 1, 1000)) Unread = true;
+                if (!Measure(fields, "textureDepth", "#Prc", "AbrTextureDepth", 0, 100)) Unread = true;
+                Flag(fields, "InvT", "AbrTextureInvert");
+            }
             Flag(fields, "useScatter", "AbrScatter");
             if (fields.Active("useScatter"))
             {

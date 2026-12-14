@@ -38,9 +38,11 @@ namespace BrushViewer
                         throw new IOException(AppText.Get("ConvertReload", Path.GetFileName(group.Key)));
                 }
             }
-            // Count per use, as the reader decodes shared resources for each preset.
-            if (plans.Length * 2 + 4 > BrushPack.MaxTips ||
-                plans.Sum(p => p.MaskBytes + 200 * 200 * 4) >= BrushPack.MaxBytes)
+            // Masks are charged per use. Bundle patterns are shared by the reader.
+            var papers = plans.Select(p => p.Paper).Where(t => t != null).Distinct().ToArray();
+            if ((!bundle && plans[0].EmbeddedBytes > MaxEmbedded) ||
+                plans.Length * 2 + papers.Length + 4 > BrushPack.MaxTips ||
+                papers.Sum(t => t.PixelBytes) + plans.Sum(p => p.MaskBytes + 200 * 200 * 4) >= BrushPack.MaxBytes)
                 throw Limit();
             BrushImages.SaveOutput(path, overwrite, output =>
             {
@@ -48,7 +50,9 @@ namespace BrushViewer
                 else
                 {
                     byte[] data = plans[0].Computed ? null : MaskData(plans[0].Mask);
-                    byte[] preset = Preset(plans[0], data == null ? null : Id(data), data);
+                    byte[] paper = plans[0].Paper == null ? null : PaperData(plans[0].Paper);
+                    byte[] preset = Preset(plans[0], data == null ? null : Id(data), data,
+                        paper == null ? null : Id(paper), paper);
                     output.Write(preset, 0, preset.Length);
                 }
                 token.ThrowIfCancellationRequested();
@@ -81,6 +85,17 @@ namespace BrushViewer
             using (var md5 = MD5.Create())
                 return BitConverter.ToString(md5.ComputeHash(data)).Replace("-", "").ToLowerInvariant();
         }
+
+        private static byte[] PaperData(BrushTip paper)
+        {
+            using (var stream = new MemoryStream())
+            {
+                BrushImages.WriteImage(paper, stream, BrushImageFormat.Png);
+                return stream.ToArray();
+            }
+        }
+
+        private static string PaperName(string id) { return "fx" + id + ".png"; }
 
         private static string FileName(string id) { return "fx" + id + ".gbr"; }
 
@@ -115,7 +130,20 @@ namespace BrushViewer
                                 Entry(xml, "brushes", file, id);
                             }
                         }
-                        var data = Preset(p, id, null);
+                        string paperId = null;
+                        if (p.Paper != null && !ids.TryGetValue(p.Paper, out paperId))
+                        {
+                            var bytes = PaperData(p.Paper);
+                            paperId = Id(bytes);
+                            ids.Add(p.Paper, paperId);
+                            string file = "patterns/" + PaperName(paperId);
+                            if (included.Add(file))
+                            {
+                                zip.Add(file, bytes, bytes.Length);
+                                Entry(xml, "patterns", file, paperId);
+                            }
+                        }
+                        var data = Preset(p, id, null, paperId, null);
                         string key = Id(data);
                         string member = "paintoppresets/fx" + key + ".kpp";
                         zip.Add(member, data, data.Length);
@@ -222,26 +250,52 @@ namespace BrushViewer
             }
         }
 
-        private static byte[] Preset(KritaPlan p, string id, byte[] embedded)
+        private static void Resource(XmlWriter xml, string type, string file, string name, string id, byte[] bytes)
         {
-            if (embedded != null && embedded.Length > 12 * 1024 * 1024) throw Limit();
+            xml.WriteStartElement("resource");
+            xml.WriteAttributeString("type", type);
+            xml.WriteAttributeString("filename", file);
+            xml.WriteAttributeString("name", name);
+            xml.WriteAttributeString("md5sum", id);
+            xml.WriteBase64(bytes, 0, bytes.Length);
+            xml.WriteEndElement();
+        }
+
+        private static void Texture(XmlWriter xml, KritaPlan p, string id)
+        {
+            const string prefix = "Texture/Pattern/";
+            Param(xml, prefix + "Enabled", "true");
+            // Preserve the untextured dab at zero depth instead of erasing it.
+            Param(xml, prefix + "UseSoftTexturing", "true");
+            Param(xml, prefix + "PatternFileName", PaperName(id), true);
+            Param(xml, prefix + "Name", PaperName(id), true);
+            Param(xml, prefix + "PatternMD5Sum", id, true);
+            Param(xml, prefix + "Scale", XmlConvert.ToString(p.PaperScale));
+            Param(xml, prefix + "Invert", XmlConvert.ToString(p.PaperInvert));
+            Param(xml, prefix + "TexturingMode", XmlConvert.ToString(p.PaperMode));
+            Param(xml, prefix + "Strength", XmlConvert.ToString(p.PaperStrength));
+            Param(xml, "PressureTexture/Strength/", "true");
+            Param(xml, "Texture/Strength/StrengthVersion", "2");
+            Param(xml, "Texture/Strength/UseCurve", "false");
+            Param(xml, "Texture/Strength/Value", XmlConvert.ToString(p.PaperStrength));
+        }
+
+        private static byte[] Preset(KritaPlan p, string id, byte[] embedded, string paperId, byte[] paper)
+        {
+            if ((embedded == null ? 0 : embedded.Length) + (paper == null ? 0 : paper.Length) > 12 * 1024 * 1024) throw Limit();
             var text = new StringBuilder();
             using (var xml = XmlWriter.Create(text, new XmlWriterSettings { OmitXmlDeclaration = true }))
             {
                 xml.WriteStartElement("Preset");
                 xml.WriteAttributeString("name", p.Name);
                 xml.WriteAttributeString("paintopid", "paintbrush");
-                xml.WriteAttributeString("embedded_resources", embedded == null ? "0" : "1");
-                if (embedded != null)
+                int count = (embedded == null ? 0 : 1) + (paper == null ? 0 : 1);
+                xml.WriteAttributeString("embedded_resources", XmlConvert.ToString(count));
+                if (count != 0)
                 {
                     xml.WriteStartElement("resources");
-                    xml.WriteStartElement("resource");
-                    xml.WriteAttributeString("type", "brushes");
-                    xml.WriteAttributeString("filename", FileName(id));
-                    xml.WriteAttributeString("name", MaskName(p.Mask));
-                    xml.WriteAttributeString("md5sum", id);
-                    xml.WriteBase64(embedded, 0, embedded.Length);
-                    xml.WriteEndElement();
+                    if (embedded != null) Resource(xml, "brushes", FileName(id), MaskName(p.Mask), id, embedded);
+                    if (paper != null) Resource(xml, "patterns", PaperName(paperId), PaperName(paperId), paperId, paper);
                     xml.WriteEndElement();
                 }
                 Param(xml, "paintop", "paintbrush", true);
@@ -251,6 +305,7 @@ namespace BrushViewer
                 Param(xml, "OpacityValue", "1");
                 // Krita can apply pressure to opacity or flow even when Pressure* is false.
                 Dynamics(xml, p);
+                if (paperId != null) Texture(xml, p, paperId);
                 xml.WriteEndElement();
             }
             if (Encoding.UTF8.GetByteCount(text.ToString()) > 16 * 1024 * 1024) throw Limit();

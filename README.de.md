@@ -75,11 +75,13 @@ Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als De
 
 ![Zwei Lasuren mit derselben Maske und die Einstellungen der ausgewählten Vorgabe](docs/screenshots/pinselvorgaben.png)
 
-1. Öffne eine moderne ABR-Datei. Unter **Pinselvorgaben** siehst du die gespeicherte Reihenfolge. Wähle eine Karte aus, um Spitzen, Musterverweise und lesbare Einstellungen wie Abstand und Winkel zu prüfen. Zeige mit der Maus auf einen Wert, um das Quellfeld zu sehen.
+1. Öffne eine moderne ABR-Datei. Unter **Pinselvorgaben** siehst du die gespeicherte Reihenfolge. Wähle eine Karte aus, um Spitzen, Texturen und lesbare Einstellungen wie Abstand und Winkel zu prüfen. Zeige mit der Maus auf einen Wert, um das Quellfeld zu sehen.
 2. **Spitzengalerie** zeigt jede gespeicherte Maske einmal. Du kannst sie in Originalgröße als PNG exportieren. Bei berechneten Rundformen zeigt die Karte eine gekennzeichnete Simulation. Es gibt keine gespeicherte Bildmaske für den PNG-Export.
 3. In **Meine Bibliothek** kannst du jede Vorgabe einzeln markieren und verschlagworten. Beim ersten Umstieg von v0.7.0 sichert FX die bisherige Bibliothek neben `library.json` als `library.json.pre-abr.bak`. Bei mehrdeutigen Treffern wähle den Eintrag **Bisherige Zuordnung offen**, prüfe unter **Zielvorgabe auswählen** die Vorschau und klicke auf **Zuordnungen übernehmen**. Bestehende Schlagwörter und Favoriten am Ziel bleiben erhalten.
 
 **Große ABR-Dateien.** FX prüft beim Öffnen die Masken und lädt die Bilder beim Blättern nach. Die Masken dürfen zusammen mehr als 512 MiB belegen. Über alle geöffneten Dateien hinweg zählen Spitzen und Vorgaben gemeinsam bis 20.000. Mit **Esc** kannst du den Import abbrechen. Lass die Datei am selben Ort. Wenn sie sich ändert, leere die Auswahl und öffne sie erneut. Bereits ins eigene Pack übernommene Spitzen bleiben erhalten. Für Packs und die Krita-Ausgabe gelten weiterhin eigene Grenzen.
+
+**Texturen im Entwicklungsstand.** Klicke neben der ausgewählten Vorgabe auf das Muster, um es zu vergrößern. Mit **PNG** speicherst du die unveränderte Kachel. Beim [Krita-Export](docs/krita-export.de.md) übernimmt FX das Muster und nähert Größe, Tiefe, Umkehrung und Mischmodus an. Für große Muster wählt FX ein Bundle. Fehlt das Muster, zeigt der Dialog die Einschränkung an.
 
 **Zurück zu v0.7.0.** Schließe FX und sichere die aktuelle `library.json` separat. Stelle die Bibliothek aus der Sicherung vor der Umstellung als `library.json` wieder her, bevor du die frühere EXE startest. Falls der Sicherungsname schon vergeben war, trägt die neue Sicherung einen eindeutigen Zusatz. In der alten Kopie fehlen später hinzugefügte Favoriten und Schlagwörter.
 

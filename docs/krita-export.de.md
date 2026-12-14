@@ -15,10 +15,27 @@ Bei Rasterspitzen enthält eine einzelne KPP die eingebettete GBR-Spitze. Ein Bu
 | Durchmesser und Winkel | Bei Rasterspitzen bestimmt die längere Kante den Maßstab. Ohne nutzbaren Wert gelten die Originalgröße und 0°. FX wandelt Winkel in Bogenmaß um. Die visuelle Entsprechung in Photoshop ist offen. |
 | Druck | Größe und Deckkraft folgen bei erkanntem Stiftdruck einer linearen Annäherung mit lesbarem Minimum. Eigene Druckkurven, Deckkraftzufall und Flussdynamik entfallen. |
 | Zufall pro Abdruck | FX nähert Größen- und Winkelvariation sowie Streuung quer zur Bahn oder auf beiden Achsen an. Streuung ist auf 500 % begrenzt. Die Anzahl bleibt bei einem Abdruck pro Schritt. |
-| Weitere Einstellungen | Zweitspitzen, Texturen sowie Rundheit und Härte von Rasterspitzen werden nicht separat übertragen. Bei aktiven Doppelpinseln malt nur die Hauptspitze. Unbekannte Felder bleiben als Unsicherheit ausgewiesen. |
+| Weitere Einstellungen | Zweitspitzen sowie Rundheit und Härte von Rasterspitzen werden nicht separat übertragen. Bei aktiven Doppelpinseln malt nur die Hauptspitze. Unbekannte Felder bleiben als Unsicherheit ausgewiesen. |
 | Gesperrte Vorgaben | Fehlende oder mehrdeutige Bildmasken bleiben gesperrt. Berechnete Spitzen brauchen Durchmesser (1 bis 10.000 Pixel), positive Rundheit, Winkel und Härte im gültigen Bereich. |
 
-**Übernommen** bezieht sich auf den jeweiligen lesbaren Wert. Für eingeschränkte Einträge ist eine Bestätigung erforderlich. Große eingebettete Masken über knapp 12 MiB brauchen ein Bundle. Für die Sammlung gilt das Speicherlimit von 512 MiB einschließlich wiederholter Verwendungen beim Einlesen. Ändert sich eine Quelldatei vor der Prüfung beim Speichern, muss sie neu geöffnet werden.
+**Übernommen** bezieht sich auf den jeweiligen lesbaren Wert. Für eingeschränkte Einträge ist eine Bestätigung erforderlich. Bei mehr als knapp 12 MiB für Maske und Textur zusammen (dekodierte Bilddaten) wählt FX ein Bundle. Für die Sammlung gilt ein Speicherlimit von 512 MiB. Masken zählen pro Verwendung, gemeinsam genutzte PNG-Muster im Bundle einmal pro Ressource. Ändert sich eine Quelldatei vor der Prüfung beim Speichern, muss sie neu geöffnet werden.
+
+## Texturen · lokale Prüfung vom 15. Dezember 2026
+
+FX ordnet Muster nur über die Kennung innerhalb derselben ABR-Datei zu. Namen dienen der Anzeige. Unter **Pinselvorgaben** öffnet ein Klick auf die Textur die Detailansicht. **PNG** speichert das Originalmuster einschließlich Transparenz. Größe, Umkehrung und Tiefe der Vorgabe werden erst beim Malen angewendet. Die simulierte Hauptspitze und die FX-Strichvorschau zeigen die Papierwirkung nicht.
+
+FX unterstützt 8-Bit-Graustufen und RGB mit optionaler Transparenz, unkomprimiert oder mit PackBits. Pro Muster gelten 16.384 Pixel je Achse und 16.777.216 Pixel insgesamt. Dieselben Grenzen gelten für die skalierte Kachel. Bei Überschreitung fällt die Skalierung auf ausgewiesene 100 % zurück. Fehlende, beschädigte, mehrdeutige oder nicht unterstützte Muster lassen sich nicht als PNG speichern. Vor dem vereinfachten Export zeigt FX die ausgelassene Textur an.
+
+Skalierung, Umkehrung und konstante Tiefe sind Annäherungen. FX verwendet die Krita-Modi Multiplizieren, Subtrahieren, Abdunkeln, Farbig abwedeln, Farbig nachbelichten, Hart mischen, Höhe und Lineare Höhe. Bei unbekanntem Modus zeigt FX Multiplizieren als Ersatz an. Dynamische Tiefensteuerung und weitere Photoshop-Optionen können abweichen. Für KPP und Bundle wird das Muster als PNG mitgeliefert. Im Bundle können mehrere Vorgaben dieselbe Ressource verwenden.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Sechs ABR-Dateien | Alle 118 aktiven Verweise aufgelöst, davon 100 bei Rasterspitzen und 18 bei berechneten Formen. 30 verschiedene Kennungen in 31 Datensätzen. |
+| Originalbilder | Ein unabhängiger Python-Leser verglich alle 31 Muster mit den exportierten PNGs. Maße und alle Farb- und Alphawerte stimmten überein. |
+| Gemeinsames Bundle | FX öffnete 217 Vorgaben und alle 118 Texturverweise ohne Warnungen. Alle 118 Texturen waren nach erneutem Einlesen pixelgleich. Für 62 Vorgaben war ein Bundle erforderlich. Krita 5.3.5 unter Windows zeichnete mit jeder Vorgabe eine sichtbare Linie. |
+| Kontrollen | Alle 14 Vorgaben aus `tests/paper.abr` lieferten dieselben Alphapixel als Einzel-KPP, im Bundle und nach einem Neustart. Getrennte Ressourcenordner enthielten vorab keine Testmuster. |
+
+Für die Kontrollmessung bei 64 px und vollem simuliertem Druck auf einer leeren RGBA/U8-Ebene von (512, 512) nach (513, 512) zeichnen. In der mittleren Zeile von x = 488 bis 535 blieb das Alpha bei deaktivierter Textur und bei 0 % Tiefe konstant 255. Bei 25 % Tiefe lagen die Werte zwischen 199 und 247, bei 100 % zwischen 32 und 224. Verdoppeln der Skalierung vergrößerte die Streifenperiode von 16 auf 32 px. Die Umkehrung vertauschte helle und dunkle Bereiche. Die Messung belegt die Wirkung in Krita. Ein direkter Vergleich mit Photoshop steht aus.
 
 ## Dynamik · lokale Prüfung vom 14. Dezember 2026
 

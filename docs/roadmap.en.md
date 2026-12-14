@@ -4,7 +4,7 @@
 
 First we close gaps in opening, managing and transferring brushes. Then we improve selection and comparison across large collections. The portable Windows app remains usable on its own.
 
-**14 December 2026** · [Latest download](https://github.com/fxde84/Brush-Viewer/releases/latest) · [v0.12.0 notes](v0.12.0.md#english)
+**15 December 2026** · [Latest download](https://github.com/fxde84/Brush-Viewer/releases/latest) · [v0.12.0 notes](v0.12.0.md#english)
 
 **Steps 3.1 through 3.2a** are implemented and have passed local tests. Three brushes were tried in Clip Studio Paint and ten previews were compared with Krita. Direct comparison in Photoshop and Procreate acceptance on iPad are pending. For **3.3a and 3.3a.1**, raster tips and computed shapes were tested locally in Krita on Windows. The numbers identify development steps. Releases are planned separately.
 
@@ -22,7 +22,7 @@ First we close gaps in opening, managing and transferring brushes. Then we impro
 | 3.3a.1 · Computed tips | [Implemented and tested locally](krita-export.en.md) | All 27 previously blocked shapes can be saved as native Krita tips. Krita painted with all 217 presets. Direct comparison with Photoshop is pending. |
 | Large ABR files | [Tested locally](abr-format-check.md) | Load masks on demand. Browse large collections, export individual tips at their original size and add them to packs. |
 | 3.3a.2 · Dynamics | [Implemented and tested locally](krita-export.en.md) | Size and angle jitter, scatter and pressure with minimum values measured in Krita. Physical stylus and Photoshop comparison pending. |
-| 3.3a.3 · Textures | Planned | Read and match Photoshop patterns and check their effect on strokes in Krita. |
+| 3.3a.3 · Textures | [Implemented and tested locally](krita-export.en.md) | Resolved 118 pattern references. Verified preview, PNG export and texture effects in Krita. Direct Photoshop comparison pending. |
 | 3.3a.4 · Dual brushes | Planned | Test the secondary tip as a mask, including combinations with a texture. |
 | 3.3a.5 · Final verification | Planned | Test menu import and restart in Krita, physical stylus input and direct comparison with Photoshop. List pending checks separately. |
 | 3.3b · Krita → Photoshop | Planned | Investigate modern ABR output and reverse conversion after the extensions to 3.3a. |
