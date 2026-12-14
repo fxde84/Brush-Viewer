@@ -4,7 +4,7 @@
 
 ## What reaches Krita
 
-For raster tips a single KPP embeds a GBR tip. A bundle can share one GBR tip across several presets. The development build also supports computed round and elliptical tips using Krita’s `auto_brush`. The 200 × 200 thumbnail illustrates the main tip. Krita’s Pixel Brush Engine generates the shape from its parameters.
+For raster tips a single KPP embeds a GBR tip. A bundle can share one GBR tip across several presets. From v0.10.0, FX also supports computed round and elliptical tips using Krita’s `auto_brush`. The 200 × 200 thumbnail illustrates the main tip. Krita’s Pixel Brush Engine generates the shape from its parameters.
 
 | Property | Result |
 | --- | --- |
@@ -21,7 +21,7 @@ For raster tips a single KPP embeds a GBR tip. A bundle can share one GBR tip ac
 
 ## Computed tips · local verification on 13 December 2026
 
-The development build adds 27 computed shapes to the 190 previously exportable presets. For all 27, the KPP diameter, roundness, angle, spacing and fade values derived from hardness matched the settings read from the source. A separate bundle of the original 190 presets remained byte-identical to the verified v0.9.0 output.
+Version 0.10.0 adds 27 computed shapes to the 190 previously exportable presets. For all 27, the KPP diameter, roundness, angle, spacing and fade values derived from hardness matched the settings read from the source. A separate bundle of the original 190 presets remained byte-identical to the verified v0.9.0 output.
 
 Krita 5.3.5 on Windows loaded all 217 presets from one bundle and the 27 new shapes as individual KPP files in a separate resource folder. Krita reported the expected diameters for the 27 shapes. After switching to 64 pixels, every preset produced visible opacity on its own blank layer. For each of the 27 shapes the alpha checksums for both the dab and the line matched between the single file and the bundle. Repeating the test after restart produced identical results.
 

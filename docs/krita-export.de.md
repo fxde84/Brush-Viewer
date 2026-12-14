@@ -4,7 +4,7 @@
 
 ## Was in Krita ankommt
 
-Bei Rasterspitzen enthält eine einzelne KPP die eingebettete GBR-Spitze. Ein Bundle kann mehrere Vorgaben mit derselben GBR-Spitze verbinden. Der Entwicklungsstand unterstützt zusätzlich berechnete runde oder elliptische Spitzen über Kritas `auto_brush`. Die 200 × 200 Pixel große Vorschau illustriert die Hauptspitze. Kritas Pixelpinsel berechnet die Form selbst aus den Parametern.
+Bei Rasterspitzen enthält eine einzelne KPP die eingebettete GBR-Spitze. Ein Bundle kann mehrere Vorgaben mit derselben GBR-Spitze verbinden. Ab v0.10.0 unterstützt FX zusätzlich berechnete runde oder elliptische Spitzen über Kritas `auto_brush`. Die 200 × 200 Pixel große Vorschau illustriert die Hauptspitze. Kritas Pixelpinsel berechnet die Form selbst aus den Parametern.
 
 | Eigenschaft | Ergebnis |
 | --- | --- |
@@ -21,7 +21,7 @@ Bei Rasterspitzen enthält eine einzelne KPP die eingebettete GBR-Spitze. Ein Bu
 
 ## Berechnete Spitzen · lokale Prüfung vom 13. Dezember 2026
 
-Der Entwicklungsstand ergänzt die 190 bisher exportierbaren Vorgaben um 27 berechnete Formen. Bei allen 27 stimmten Durchmesser, Rundheit, Winkel, Abstand und die aus der Härte abgeleiteten Werte im KPP mit den erkannten Quelldaten überein. Das separate Bundle der bisherigen 190 Vorgaben blieb bytegleich mit der geprüften Ausgabe von v0.9.0.
+v0.10.0 ergänzt die 190 bisher exportierbaren Vorgaben um 27 berechnete Formen. Bei allen 27 stimmten Durchmesser, Rundheit, Winkel, Abstand und die aus der Härte abgeleiteten Werte im KPP mit den erkannten Quelldaten überein. Das separate Bundle der bisherigen 190 Vorgaben blieb bytegleich mit der geprüften Ausgabe von v0.9.0.
 
 Krita 5.3.5 unter Windows lud alle 217 Vorgaben aus einem gemeinsamen Bundle und die 27 neuen Formen zusätzlich als einzelne KPP-Dateien in einem getrennten Ressourcenordner. Die gemeldeten Durchmesser der 27 Formen entsprachen den Ausgabewerten. Nach dem Wechsel auf 64 Pixel erzeugte jede Vorgabe auf einer eigenen leeren Ebene sichtbare Deckkraft. Für jede der 27 Formen stimmten die Alpha-Prüfsummen für Einzeldatei und Bundle bei Abdruck und Linie überein. Die Wiederholung nach Neustart ergab dieselben Werte.
 

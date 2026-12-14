@@ -4,9 +4,9 @@
 
 Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinseln. Danach erweitern wir die Auswahl und den Vergleich großer Sammlungen. Die portable Windows-App bleibt eigenständig nutzbar.
 
-**Stand vom 13. Dezember 2026** · [Aktueller Download](https://github.com/fxde84/Brush-Viewer/releases/latest) · [Hinweise zu v0.9.0](v0.9.0.md#deutsch)
+**Stand vom 14. Dezember 2026** · [Aktueller Download](https://github.com/fxde84/Brush-Viewer/releases/latest) · [Hinweise zu v0.10.0](v0.10.0.md#deutsch)
 
-**3.1 bis 3.2a** sind umgesetzt und lokal geprüft. In Clip Studio Paint wurden drei Pinsel praktisch erprobt. Mit Krita wurden zehn Vorschauen verglichen. Ein direkter Vergleich in Photoshop und die iPad-Abnahme für Procreate stehen aus. Für **3.3a** wurde die Ausgabe von Photoshop-Vorgaben in Krita unter Windows lokal geprüft. Die Nummern bezeichnen Arbeitsschritte. Die Zuordnung zu Releases erfolgt separat.
+**3.1 bis 3.2a** sind umgesetzt und lokal geprüft. In Clip Studio Paint wurden drei Pinsel praktisch erprobt. Mit Krita wurden zehn Vorschauen verglichen. Ein direkter Vergleich in Photoshop und die iPad-Abnahme für Procreate stehen aus. Für **3.3a und 3.3a.1** wurden Rasterspitzen und berechnete Formen in Krita unter Windows lokal geprüft. Die Nummern bezeichnen Arbeitsschritte. Die Zuordnung zu Releases erfolgt separat.
 
 ## Reihenfolge und Abnahme
 
