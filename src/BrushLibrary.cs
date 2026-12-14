@@ -2,6 +2,11 @@ using System.Collections.Generic;
 
 namespace BrushViewer
 {
+    internal interface IMaskSource
+    {
+        byte[] Pixels();
+    }
+
     public sealed class BrushTip
     {
         public string Name { get; set; }
@@ -9,7 +14,21 @@ namespace BrushViewer
         public int Height { get; set; }
         // A mask uses Alpha. A color stamp stores four straight (unpremultiplied)
         // bytes per pixel in Bgra, including its original alpha channel.
-        public byte[] Alpha { get; set; }
+        private byte[] alpha;
+        internal IMaskSource MaskSource;
+        public byte[] Alpha
+        {
+            get { return MaskSource == null ? alpha : MaskSource.Pixels(); }
+            set { MaskSource = null; alpha = value; }
+        }
+        internal long ResidentBytes { get { return MaskSource == null ? (Bgra ?? alpha).LongLength : 0; } }
+        internal long PixelBytes { get { return MaskSource == null ? ResidentBytes : (long)Width * Height; } }
+
+        internal BrushTip Snapshot()
+        {
+            return MaskSource == null ? this : new BrushTip { Name = Name, Width = Width, Height = Height,
+                Spacing = Spacing, Alpha = Alpha };
+        }
         public byte[] Bgra { get; set; }
         public int Spacing { get; set; }
 

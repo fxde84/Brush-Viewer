@@ -44,6 +44,7 @@ namespace BrushViewer
         {
             get
             {
+                if (Tip.MaskSource != null) return AbrMask.Thumbnail(Tip, 260);
                 var existing = thumbnail == null ? null : thumbnail.Target as BitmapSource;
                 if (existing != null) return existing;
                 var image = BrushImages.Render(Tip, 260, Colors.Black);
@@ -275,6 +276,7 @@ namespace BrushViewer
             Window.Closed += delegate
             {
                 closed = true;
+                AbrMask.Clear();
                 ++previewRevision;
                 if (batchCancel != null) batchCancel.Cancel();
                 if (updateCheckCancel != null) updateCheckCancel.Cancel();
@@ -462,7 +464,8 @@ namespace BrushViewer
             }
         }
 
-        private static ImportBatch ReadFiles(string[] paths, HashSet<string> existingPaths, int totalTips, long totalBytes)
+        private static ImportBatch ReadFiles(string[] paths, HashSet<string> existingPaths, int totalTips, long totalBytes,
+            CancellationToken token = default(CancellationToken), IProgress<int> progress = null)
         {
             var batch = new ImportBatch();
             foreach (string path in paths.Select(Path.GetFullPath).Distinct(StringComparer.OrdinalIgnoreCase))
@@ -470,13 +473,17 @@ namespace BrushViewer
                 if (existingPaths.Contains(path) && !IsPngPath(path)) continue;
                 try
                 {
-                    var library = BrushFiles.Read(path);
-                    long bytes = library.Brushes.Sum(tip => (tip.Bgra ?? tip.Alpha).LongLength);
+                    token.ThrowIfCancellationRequested();
+                    var library = BrushFiles.Read(path, token, progress);
+                    token.ThrowIfCancellationRequested();
+                    long bytes = library.Brushes.Sum(tip => tip.ResidentBytes);
                     var source = library as PresetLibrary;
                     int count = library.Brushes.Count;
                     if (source != null) { bytes += source.PreviewBytes; count += source.Cards.Count(); }
-                    if (totalBytes + bytes > BrushPack.MaxBytes || totalTips + count > BrushPack.MaxTips)
-                        throw new InvalidDataException(AppText.Get("LibraryCapacity"));
+                    if (totalTips + count > BrushPack.MaxTips)
+                        throw new InvalidDataException(AppText.Get("LibraryCount"));
+                    if (totalBytes + bytes > BrushPack.MaxBytes)
+                        throw new InvalidDataException(AppText.Get("LibraryMemory"));
                     var loaded = new LoadedLibrary(path, library);
                     if (loaded.IsPng)
                     {
@@ -495,6 +502,7 @@ namespace BrushViewer
                 }
                 catch (Exception ex)
                 {
+                    token.ThrowIfCancellationRequested();
                     batch.Warnings.Add(new ImportNote(path, ex.Message));
                 }
             }
@@ -506,12 +514,19 @@ namespace BrushViewer
             if (busy || paths == null || paths.Length == 0) return;
             SetBusy(true);
             Status(AppText.Get("ReadingBrushes"));
+            var cancel = batchCancel = new CancellationTokenSource();
+            Get<Button>("CancelButton").Visibility = Visibility.Visible;
             try
             {
                 var existingPaths = new HashSet<string>(sourcePaths, StringComparer.OrdinalIgnoreCase);
                 int existingTips = entries.Count + presetView.Count;
-                long existingBytes = presetView.PreviewBytes + entries.Sum(entry => (entry.Tip.Bgra ?? entry.Tip.Alpha).LongLength);
-                var batch = await Task.Run(() => ReadFiles(paths, existingPaths, existingTips, existingBytes));
+                long existingBytes = presetView.PreviewBytes + entries.Sum(entry => entry.Tip.ResidentBytes);
+                var progress = new Progress<int>(n =>
+                {
+                    if (!closed && batchCancel == cancel) Status(AppText.Get("AbrProgress", n));
+                });
+                var batch = await Task.Run(() => ReadFiles(paths, existingPaths, existingTips, existingBytes, cancel.Token, progress));
+                cancel.Token.ThrowIfCancellationRequested();
                 if (closed) return;
                 if (batch.PngSample != null)
                 {
@@ -537,15 +552,26 @@ namespace BrushViewer
                     Status(AppText.Get("FilesAlreadyLoaded"));
                     return;
                 }
+                cancel.Token.ThrowIfCancellationRequested();
                 AppendLibraries(batch, existingPaths);
             }
+            catch (OperationCanceledException) { if (!closed) Status(AppText.Get("ImportCanceled")); }
             catch (Exception ex)
             {
                 if (closed) return;
                 Status(AppText.Get("OpenFailed"));
                 MessageBox.Show(Window, ex.Message, AppText.Get("OpenBrushFiles"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
-            finally { if (!closed) SetBusy(false); }
+            finally
+            {
+                batchCancel = null;
+                cancel.Dispose();
+                if (!closed)
+                {
+                    Get<Button>("CancelButton").Visibility = Visibility.Collapsed;
+                    SetBusy(false);
+                }
+            }
         }
 
         private void AppendLibraries(ImportBatch batch, HashSet<string> existingPaths)
@@ -570,6 +596,8 @@ namespace BrushViewer
                 for (int i = 0; i < loaded.Library.Brushes.Count; i++)
                 {
                     var entry = new BrushEntry(loaded.Library.Brushes[i], i, frameDigits, loaded.Path, multiple, loaded.SourceVariant);
+                    var mask = entry.Tip.MaskSource as AbrMask;
+                    if (mask != null) mask.Report = ReportMaskError;
                     entry.PropertyChanged += OnEntryChanged;
                     entries.Add(entry);
                 }
@@ -584,10 +612,19 @@ namespace BrushViewer
                 AppText.Get(added == 1 ? "TipAdded" : "TipsAdded", added));
         }
 
+        private void ReportMaskError(string message)
+        {
+            Window.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (!closed && entries.Count != 0) Status(AppText.Get("PreviewError", message));
+            }));
+        }
+
         private void ClearLibrary()
         {
             if (busy) return;
             foreach (var entry in entries) entry.PropertyChanged -= OnEntryChanged;
+            AbrMask.Clear();
             entries.Clear();
             sourcePaths.Clear();
             presetView.Clear();
@@ -741,17 +778,43 @@ namespace BrushViewer
             UpdateExportScope();
         }
 
-        private void AddToPack(IEnumerable<BrushEntry> tips)
+        private async void AddToPack(IEnumerable<BrushEntry> tips)
         {
             if (busy) return;
             try
             {
-                int added = pack.Add(tips);
+                var items = pack.Prepare(tips);
+                if (items.Length > 1 && items.Any(item => item.Tip.MaskSource != null))
+                {
+                    var cancel = batchCancel = new CancellationTokenSource();
+                    SetBusy(true);
+                    Get<Button>("CancelButton").Visibility = Visibility.Visible;
+                    Status(AppText.Get("ReadingBrushes"));
+                    try
+                    {
+                        await Task.Run(() => BrushPack.Resolve(items, cancel.Token));
+                        cancel.Token.ThrowIfCancellationRequested();
+                    }
+                    finally
+                    {
+                        batchCancel = null;
+                        cancel.Dispose();
+                        if (!closed)
+                        {
+                            Get<Button>("CancelButton").Visibility = Visibility.Collapsed;
+                            SetBusy(false);
+                        }
+                    }
+                }
+                else BrushPack.Resolve(items, CancellationToken.None);
+                int added = pack.Append(items);
                 Status(added == 0 ? AppText.Get("AlreadyInPack") :
                     AppText.Get(added == 1 ? "TipAddedToPack" : "TipsAddedToPack", added));
             }
-            catch (InvalidOperationException ex)
+            catch (OperationCanceledException) { if (!closed) Status(AppText.Get("ImportCanceled")); }
+            catch (Exception ex)
             {
+                if (closed) return;
                 MessageBox.Show(Window, ex.Message, AppText.Get("OwnBrushPack"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
@@ -780,7 +843,7 @@ namespace BrushViewer
             int revision = ++previewRevision;
             var entry = selected;
             bool stroke = strokeMode.IsChecked == true;
-            preview.Source = entry == null || stroke ? null : entry.Thumb;
+            preview.Source = entry == null || stroke || entry.Tip.MaskSource != null ? null : entry.Thumb;
             if (entry == null) return;
             await previewWorker.WaitAsync();
             try
@@ -827,7 +890,7 @@ namespace BrushViewer
                 bool loaded = png ? entries.Any(e => String.Equals(e.SourcePath, path, StringComparison.OrdinalIgnoreCase)
                     && e.SourceVariant == "Color") : paths.Contains(path);
                 int count = entries.Count + presetView.Count;
-                long bytes = presetView.PreviewBytes + entries.Sum(e => (e.Tip.Bgra ?? e.Tip.Alpha).LongLength);
+                long bytes = presetView.PreviewBytes + entries.Sum(e => e.Tip.ResidentBytes);
                 var batch = await Task.Run(() =>
                 {
                     using (var input = File.OpenRead(path))
@@ -1231,6 +1294,7 @@ namespace BrushViewer
 
         private async void OnKeyDown(object sender, KeyEventArgs e)
         {
+            if (e.Key == Key.Escape && batchCancel != null) { batchCancel.Cancel(); e.Handled = true; return; }
             if (Keyboard.Modifiers == ModifierKeys.Control)
             {
                 if (e.Key == Key.O) OpenDialog();

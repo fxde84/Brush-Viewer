@@ -13,10 +13,10 @@ namespace BrushViewer
 {
     public sealed class PackItem : INotifyPropertyChanged
     {
-        private readonly BrushEntry entry;
+        private BrushEntry entry;
         internal string Key { get; private set; }
         internal BrushTip Tip { get; private set; }
-        internal long ByteCount { get { return (Tip.Bgra ?? Tip.Alpha).LongLength; } }
+        internal long ByteCount { get { return Tip.PixelBytes; } }
         internal LinkedListNode<PackItem> PixelNode { get; set; }
         internal string PixelKey { get; set; }
         internal PackItem PixelPeer
@@ -66,6 +66,13 @@ namespace BrushViewer
             string identity = entry.SourcePath.ToUpperInvariant() + "\0" + entry.Index.ToString(CultureInfo.InvariantCulture) + "\0" + entry.SourceVariant;
             using (var hash = SHA256.Create())
                 return Convert.ToBase64String(hash.ComputeHash(Encoding.UTF8.GetBytes(identity)));
+        }
+
+        internal void Detach()
+        {
+            if (Tip.MaskSource == null) return;
+            Tip = Tip.Snapshot();
+            entry = new BrushEntry(Tip, entry.Index);
         }
 
         internal void Rename(string name)
@@ -135,7 +142,7 @@ namespace BrushViewer
 
         private void AddItem(PackItem item)
         {
-            item.PixelKey = PixelKey(item.Tip);
+            if (item.PixelKey == null) item.PixelKey = PixelKey(item.Tip);
             LinkedList<PackItem> group;
             if (!pixelGroups.TryGetValue(item.PixelKey, out group))
             {
@@ -152,12 +159,35 @@ namespace BrushViewer
 
         internal int Add(IEnumerable<BrushEntry> entries)
         {
+            var items = Prepare(entries);
+            Resolve(items, System.Threading.CancellationToken.None);
+            return Append(items);
+        }
+
+        internal PackItem[] Prepare(IEnumerable<BrushEntry> entries)
+        {
             var pending = new HashSet<string>(StringComparer.Ordinal);
             var additions = entries.Select(entry => new PackItem(entry))
                 .Where(item => !keys.Contains(item.Key) && pending.Add(item.Key)).ToArray();
             long addedBytes = additions.Sum(item => item.ByteCount);
             if (Items.Count + additions.Length > MaxTips || bytes + addedBytes > MaxBytes)
                 throw new InvalidOperationException(AppText.Get("PackCapacity"));
+            return additions;
+        }
+
+        // Resolve every source before mutating the pack.
+        internal static void Resolve(PackItem[] additions, System.Threading.CancellationToken token)
+        {
+            foreach (var item in additions)
+            {
+                token.ThrowIfCancellationRequested();
+                item.Detach();
+                item.PixelKey = PixelKey(item.Tip);
+            }
+        }
+
+        internal int Append(PackItem[] additions)
+        {
             foreach (var item in additions) AddItem(item);
             IsDirty |= additions.Length > 0;
             return additions.Length;

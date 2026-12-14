@@ -33,7 +33,7 @@ namespace BrushViewer
                     throw new IOException(AppText.Get("ConvertBlocked"));
                 using (var file = File.OpenRead(group.Key))
                 {
-                    string hash = BrushFiles.Fingerprint(file);
+                    string hash = BrushFiles.Fingerprint(file, token);
                     if (group.Any(p => p.Brush.Fingerprint != hash))
                         throw new IOException(AppText.Get("ConvertReload", Path.GetFileName(group.Key)));
                 }

@@ -92,11 +92,16 @@ namespace BrushViewer
                 {
                     brush.Depth = SampleDepths[primary.Tip];
                     if (named.Add(primary.Tip)) primary.Tip.Name = brush.Name;
+                    if (primary.Tip.MaskSource != null)
+                    {
+                        brush.LoadPreview = () => AbrMask.Thumbnail(primary.Tip, 96);
+                        continue;
+                    }
                     BitmapSource preview;
                     if (!previews.TryGetValue(primary.Tip, out preview))
                     {
                         if (PreviewBytes + Math.Min(96, primary.Tip.Width) * Math.Min(96, primary.Tip.Height) * 4 > available)
-                            throw new System.IO.InvalidDataException(AppText.Get("LibraryCapacity"));
+                            throw new System.IO.InvalidDataException(AppText.Get("AbrPreviewMemory"));
                         preview = BrushImages.Render(primary.Tip, 96, Colors.Black);
                         previews.Add(primary.Tip, preview);
                         PreviewBytes += preview.PixelWidth * preview.PixelHeight * 4L;
@@ -105,10 +110,9 @@ namespace BrushViewer
                 }
                 else if (primary.Problem == "AbrComputed")
                 {
-                    if (PreviewBytes + 80 * 80 * 4 > available)
-                        throw new System.IO.InvalidDataException(AppText.Get("LibraryCapacity"));
-                    brush.Preview = brush.Simulate();
-                    if (brush.Preview != null) PreviewBytes += 80 * 80 * 4;
+                    var key = new object();
+                    brush.LoadPreview = () => AbrMask.Previews.Get(key, () => brush.Simulate(),
+                        image => image == null ? 0 : image.PixelWidth * image.PixelHeight * 4L);
                 }
             }
         }

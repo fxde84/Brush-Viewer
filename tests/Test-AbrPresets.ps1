@@ -62,7 +62,19 @@ function Read-AbrCatalog {
 try {
     $lib = Read-AbrExample shared
     Assert-Abr ($lib.Presets.Count -eq 2 -and $lib.Brushes.Count -eq 1) 'two cards, one mask'
+    # File-backed masks and their previews must not consume the resident image budget.
+    $readFiles = [BrushViewer.Workbench].GetMethod('ReadFiles',$static)
+    $files = [string[]]@((Join-Path $PSScriptRoot 'shared.abr'),(Join-Path $PSScriptRoot 'procedural.abr'))
+    $paths = [Collections.Generic.HashSet[string]]::new()
+    $none = [Threading.CancellationToken]::None
+    foreach ($count in 19994,19995,19996) {
+        $batch = $readFiles.Invoke($null,@($files,$paths,$count,([long]512MB),$none,$null))
+        $expected = if ($count -gt 19995) { 1 } else { 2 }
+        Assert-Abr ($batch.Libraries.Count -eq $expected) "combined entry count at $count"
+    }
+    Assert-Abr ($batch.Warnings.Count -eq 1 -and $batch.Warnings[0].Message -notmatch '512') 'separate entry warning'
     $a,$b = $lib.Presets
+    Assert-Abr ($a.Preview -and [object]::ReferenceEquals($a.Preview,$b.Preview)) 'shared preview cache'
     Assert-Abr ($a.Name -ceq 'Lasur breit' -and $b.Name -ceq 'Sprenkel fein') 'descriptor order'
     Assert-Abr ([object]::ReferenceEquals($a.Resources[0].Tip,$b.Resources[0].Tip)) 'shared bitmap'
     Assert-Abr ($a.Settings[0].Display -ceq '10 %' -and $b.Settings[0].Display -ceq '85 %' -and
@@ -77,6 +89,10 @@ try {
         ($wet.Settings.Origin -contains 'szVr/bVTy') -and ($wet.Settings.Origin -contains 'opVr/bVTy')) 'source spacing and pressure controls'
     $png = Join-Path $directory 'Mask.png'
     [BrushViewer.BrushImages]::Save($wet.Resources[0].Tip,$png,'Png',$false)
+    $mixed = [string[]]@($files[0],$png)
+    $batch = $readFiles.Invoke($null,@($mixed,$paths,0,([long]512MB),$none,$null))
+    Assert-Abr ($batch.Libraries.Count -eq 1 -and $batch.Warnings.Count -eq 1 -and
+        $batch.Warnings[0].Message -match '512') 'separate resident memory warning'
     $saved = [BrushViewer.BrushFiles]::Read($png).Brushes[0]
     Assert-Abr ($saved.Width -eq 2 -and $saved.Height -eq 2 -and ($saved.Bgra[3,7,11,15] -join ',') -ceq '0,1,150,255') 'PNG alpha at original size'
     $pngHash = (Get-FileHash -LiteralPath $png).Hash

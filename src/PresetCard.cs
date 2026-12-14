@@ -54,7 +54,13 @@ namespace BrushViewer
         public string Name { get; internal set; }
         public virtual string Source { get { return System.IO.Path.GetFileName(SourcePath); } }
         public abstract string SourcePath { get; }
-        public BitmapSource Preview { get; internal set; }
+        private BitmapSource preview;
+        internal System.Func<BitmapSource> LoadPreview;
+        public BitmapSource Preview
+        {
+            get { return LoadPreview == null ? preview : LoadPreview(); }
+            internal set { preview = value; }
+        }
         internal abstract string Fingerprint { get; }
         internal abstract string Identity { get; }
         public abstract bool CanJoinSet { get; }
@@ -66,6 +72,6 @@ namespace BrushViewer
         internal abstract string ReferenceId { get; }
         public BrushTip Tip { get; internal set; }
         public bool Embedded { get { return Tip != null; } }
-        public BitmapSource Thumbnail { get { return Tip == null ? null : BrushImages.Render(Tip, 80, Colors.Black); } }
+        public BitmapSource Thumbnail { get { return Tip == null ? null : Tip.MaskSource == null ? BrushImages.Render(Tip, 80, Colors.Black) : AbrMask.Thumbnail(Tip, 80); } }
     }
 }

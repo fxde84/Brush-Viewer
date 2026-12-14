@@ -15,8 +15,8 @@
       "en": "Open individual SUT files from Clip Studio Paint, KPP presets, and BUNDLE archives from Krita, as well as brushes from Photoshop, GIMP, and Procreate."
     },
     {
-      "de": "Vergleiche bei Photoshop-Vorgaben lesbare Einstellungen wie Abstand und Winkel. Vergib getrennte Favoriten und Schlagwörter, auch wenn mehrere Vorgaben dieselbe Maske verwenden.",
-      "en": "Compare available Photoshop preset settings such as spacing and angle. You can mark presets as favorites and tag them separately even when they share a mask."
+      "de": "Durchsuche große ABR-Dateien und vergleiche Einstellungen wie Abstand und Winkel. Vergib getrennte Favoriten und Schlagwörter, auch wenn mehrere Vorgaben dieselbe Maske verwenden.",
+      "en": "Browse large ABR files and compare settings such as spacing and angle. You can mark presets as favorites and tag them separately even when they share a mask."
     },
     {
       "de": "Speichere Photoshop-Pinsel als Krita-Einzelpinsel (.kpp) oder Sammlung (.bundle). Neben Rasterspitzen unterstützt FX auch berechnete runde und elliptische Spitzen.",

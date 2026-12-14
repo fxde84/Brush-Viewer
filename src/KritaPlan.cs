@@ -31,7 +31,7 @@ namespace BrushViewer
         internal readonly BrushTip Mask;
         internal readonly double Spacing, Diameter, Angle, Ratio, Fade;
         internal readonly bool Computed;
-        internal long MaskBytes { get { return Mask == null ? 0 : Mask.Alpha.LongLength; } }
+        internal long MaskBytes { get { return Mask == null ? 0 : Mask.PixelBytes; } }
         internal readonly bool SizePressure, OpacityPressure;
         internal readonly List<ConversionField> Fields = new List<ConversionField>();
         public string Name { get; private set; }
@@ -102,7 +102,7 @@ namespace BrushViewer
                 }
                 int edge = Math.Max(Mask.Width, Mask.Height);
                 string size = Mask.Width + " × " + Mask.Height + " px";
-                if (edge > GimpBrushes.MaxGimpAxis || Mask.Alpha == null || Mask.Bgra != null)
+                if (edge > GimpBrushes.MaxGimpAxis || (Mask.MaskSource == null && Mask.Alpha == null) || Mask.Bgra != null)
                 {
                     Add("ConvertTip", size, AppText.Get("ConvertLimit"), Transfer.Blocked);
                     return;
