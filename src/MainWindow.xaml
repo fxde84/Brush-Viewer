@@ -126,7 +126,7 @@
           <Grid Margin="1">
             <Grid.RowDefinitions><RowDefinition Height="121"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
             <Border Background="{DynamicResource Paper}" CornerRadius="7,7,0,0">
-              <Image Source="{Binding Thumb}" Margin="14,8" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+              <Image Source="{Binding Thumb, IsAsync=True}" Margin="14,8" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
             </Border>
             <Border x:Name="Caption" Grid.Row="1" CornerRadius="0,0,7,7" Padding="10,7,10,8">
               <StackPanel>

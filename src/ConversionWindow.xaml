@@ -77,7 +77,7 @@
         <DockPanel Grid.Column="1">
           <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" DataContext="{Binding SelectedItem, ElementName=Rows}">
             <Border Width="62" Height="62" Background="{DynamicResource Paper}" CornerRadius="6" Margin="0,0,12,0">
-              <Image Source="{Binding Image}" Margin="4"/>
+              <Image Source="{Binding Image, IsAsync=True}" Margin="4"/>
             </Border>
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>

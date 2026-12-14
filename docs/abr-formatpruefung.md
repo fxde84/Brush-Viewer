@@ -2,6 +2,12 @@
 
 [English](abr-format-check.md) · **Deutsch** · [Anleitung](../README.de.md)
 
+## Große ABR-Dateien · 14. Dezember 2026
+
+FX prüft beim Öffnen einer Datei die Maskenköpfe und die PackBits-Läufe. Der Index enthält die Positionen und Prüfsummen der Bildblöcke. Beim Blättern teilen sich alle geöffneten ABR-Dateien bis zu 96 MiB für Masken und 48 MiB für Vorschauen. Der Prozess braucht zusätzlich Speicher für Fenster, aktive Bilder und Ausgaben. Es entsteht kein dauerhafter Bildcache.
+
+[TestAbr.cs](../tests/TestAbr.cs) erzeugt komprimierte Sammlungen mit 512 MiB minus einem Byte, genau 512 MiB, einem Byte darüber sowie 1 und 2 GiB entpackter Bilddaten. Die lokale Prüfung umfasst gezielte Zugriffe, ungültige Lauflängen, Abbruch, Speicherfreigabe, fehlende oder veränderte Dateien und die Übernahme ins Pack. [Test-AbrPresets.ps1](../tests/Test-AbrPresets.ps1) prüft mehrere Quellen und die getrennten Grenzen für Einträge und dauerhaft geladene Bilder. Die Grenze für eigene Packs bleibt bestehen.
+
 ## Prüfung unter Windows · 12. Dezember 2026
 
 Sechs echte ABR-6.2-Dateien lieferten 217 Vorgaben und 105 Masken. In Datei A verwenden drei Vorgaben dieselbe Maske mit 1 %, 50 % und 60 % Abstand. Die Übersicht zählt jedes gespeicherte Maskenbild einmal. Die letzte Spalte zählt aktive Doppelpinsel einschließlich berechneter zweiter Spitzen.

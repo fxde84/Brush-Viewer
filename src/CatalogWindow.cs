@@ -276,7 +276,7 @@ namespace BrushViewer
             try
             {
                 if (request != previewRevision) return;
-                var preview = await Task.Run(() => Preview(brush));
+                var preview = await Task.Run(() => IndexedPreview(brush));
                 if (request == previewRevision) image.Source = preview;
             }
             catch (Exception ex)
@@ -286,6 +286,29 @@ namespace BrushViewer
             finally { previewWorker.Release(); }
         }
 
+        // Used only under previewWorker. Reuse the most recent index across selections.
+        private AbrLibrary previewIndex;
+        private long previewStamp;
+        private BitmapSource IndexedPreview(CatalogBrush brush)
+        {
+            if (!String.Equals(Path.GetExtension(brush.PathLabel), ".abr", StringComparison.OrdinalIgnoreCase))
+                return Preview(brush);
+            using (var input = File.OpenRead(brush.PathLabel))
+            {
+                long stamp = File.GetLastWriteTimeUtc(brush.PathLabel).Ticks;
+                if (previewIndex == null || previewIndex.Path != brush.PathLabel ||
+                    previewIndex.Hash != brush.Source.Fingerprint || stamp != previewStamp || input.Length != brush.Source.Length)
+                {
+                    var index = (AbrLibrary)AbrReader.Read(brush.PathLabel);
+                    if (index.Hash == null) index.Hash = BrushFiles.Fingerprint(input);
+                    if (index.Hash != brush.Source.Fingerprint) throw new IOException(AppText.Get("CatalogStale"));
+                    previewIndex = index;
+                    previewStamp = stamp;
+                }
+                return PreviewFromLibrary(previewIndex, brush);
+            }
+        }
+
         private static BitmapSource Preview(CatalogBrush brush)
         {
             using (var input = File.OpenRead(brush.PathLabel))
@@ -293,16 +316,20 @@ namespace BrushViewer
                 if (BrushFiles.Fingerprint(input) != brush.Source.Fingerprint) throw new IOException(AppText.Get("CatalogStale"));
                 if (String.Equals(Path.GetExtension(brush.PathLabel), ".bundle", StringComparison.OrdinalIgnoreCase))
                     return KritaReader.BundlePreview(input, brush.Index);
-                var library = BrushFiles.Read(brush.PathLabel);
-                var presets = library as PresetLibrary;
-                if (presets != null && presets.Cards.Any())
-                {
-                    var card = presets.Cards.ElementAt(brush.Index);
-                    if (card.Identity != brush.Identity) throw new IOException(AppText.Get("CatalogStale"));
-                    return card.Preview;
-                }
-                return BrushImages.Render(library.Brushes[brush.Index], 210, Colors.Black);
+                return PreviewFromLibrary(BrushFiles.Read(brush.PathLabel), brush);
             }
+        }
+
+        private static BitmapSource PreviewFromLibrary(BrushLibrary library, CatalogBrush brush)
+        {
+            var presets = library as PresetLibrary;
+            if (presets != null && presets.Cards.Any())
+            {
+                var card = presets.Cards.ElementAt(brush.Index);
+                if (card.Identity != brush.Identity) throw new IOException(AppText.Get("CatalogStale"));
+                return card.Preview;
+            }
+            return BrushImages.Render(library.Brushes[brush.Index], 210, Colors.Black);
         }
 
         private void Open()

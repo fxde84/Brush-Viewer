@@ -14,6 +14,7 @@ namespace BrushViewer
         // The returned image is frozen so the caller may render thumbnails off the UI thread.
         public static BitmapSource Render(BrushTip tip, int maxEdge, Color ink)
         {
+            if (tip != null) tip = tip.Snapshot();
             Validate(tip);
             if (maxEdge < 0) throw new ArgumentOutOfRangeException("maxEdge");
 
@@ -120,6 +121,7 @@ namespace BrushViewer
 
         private static BitmapSource WithWhiteBackground(BrushTip tip)
         {
+            if (tip != null) tip = tip.Snapshot();
             Validate(tip);
             if (tip.Bgra != null)
             {

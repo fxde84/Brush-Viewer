@@ -20,6 +20,7 @@ First we close gaps in opening, managing and transferring brushes. Then we impro
 | 3.3 · Native output formats | In progress | Define which settings survive each conversion. Show differences before saving and verify the result in the target application. |
 | 3.3a · Photoshop → Krita | [Released in v0.9.0](krita-export.en.md) | KPP and bundle output with a conversion report. Krita loaded and painted with 190 simplified presets. 27 computed main tips stayed blocked in v0.9.0. |
 | 3.3a.1 · Computed tips | [Implemented and tested locally](krita-export.en.md) | All 27 previously blocked shapes can be saved as native Krita tips. Krita painted with all 217 presets. Direct comparison with Photoshop is pending. |
+| Large ABR files | [Tested locally](abr-format-check.md) | Load masks on demand. Browse large collections, export individual tips at their original size and add them to packs. |
 | 3.3a.2 · Dynamics | Planned | Transfer size and angle jitter, scatter and pressure response and measure their effect on strokes. |
 | 3.3a.3 · Textures | Planned | Read and match Photoshop patterns and check their effect on strokes in Krita. |
 | 3.3a.4 · Dual brushes | Planned | Test the secondary tip as a mask, including combinations with a texture. |

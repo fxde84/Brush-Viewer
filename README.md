@@ -81,6 +81,8 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 
 ### Open Photoshop presets (v0.8.0 and later)
 
+**Large ABR files.** FX checks the masks when you open the file and loads images as you browse. The decoded masks can exceed 512 MiB in total. The combined limit across open files is 20,000 tips and presets. Press **Esc** to cancel import. Keep the file in place. If it changes, clear the selection and reopen it. Tips already added to your pack remain available. Pack and Krita output limits still apply.
+
 ![Two washes sharing a mask and the settings for the selected preset](docs/screenshots/pinselvorgaben-en.png)
 
 1. Open a modern ABR file. **Brush presets** lists presets in file order. Select a card to inspect tips, pattern references and available settings such as spacing and angle. Hover over a value to see its source field.
@@ -180,7 +182,7 @@ For PhotoCraft, open **My Pack**, choose **OpenRaster (.ora)** under **Pack form
 
 - **ABR import.** Reads embedded raster tips from ABR 1 and 2, and from ABR 6, 7, 9 and 10 with subversions 1 and 2. Supports raw and PackBits-compressed 1-, 8- and 16-bit masks. Image export converts 16-bit masks to 8-bit opacity. Shared masks appear once in the gallery. ABR 1 and 2 and files without readable presets still open in the tip gallery. Import notes identify skipped entries.
 - **GBR and GIH.** GBR 1 and 2 support masks and RGBA tips. The viewer converts CinePaint GBR 3 with format identifier 18 to 8-bit opacity. GIH tips appear in file order. Exporting one preserves its position in the filename, for example `002 - Blatt.webp`. The viewer writes GBR 2 with up to 255 UTF-8 bytes for the brush name. Spacing defaults to 25% when the source omits it. [GBR specification](https://developer.gimp.org/core/standards/gbr/) · [GIH specification](https://developer.gimp.org/core/standards/gih/)
-- **Resolution.** Each tip can have up to 16,384 pixels per side and 64 mebipixels in total. GBR and GIH allow up to 10,000 pixels per side. Upscaling interpolates pixels from the source image. Import accepts up to 512 MiB of decoded image data per collection.
+- **Resolution.** Each tip can have up to 16,384 pixels per side and 64 mebipixels in total. GBR and GIH allow up to 10,000 pixels per side. Upscaling interpolates pixels from the source image. Import allows up to 512 MiB of resident image data. FX loads ABR masks on demand.
 - **Filenames.** Batch export adds a numbered suffix when a filename is already in use. ZIP packs number entries in pack order.
 
 </details>

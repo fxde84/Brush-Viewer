@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 
 namespace BrushViewer
 {
@@ -14,25 +15,35 @@ namespace BrushViewer
 
         public static BrushLibrary Read(string path)
         {
-            using (var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+            return Read(path, CancellationToken.None);
+        }
+
+        internal static BrushLibrary Read(string path, CancellationToken token, IProgress<int> progress = null)
+        {
+            path = Path.GetFullPath(path);
+            using (var stream = File.OpenRead(path))
             {
-                var library = (AbrLibrary)Read(stream);
-                if (library.Presets.Count != 0)
-                {
-                    library.Path = path;
-                    library.Hash = BrushFiles.Fingerprint(stream);
-                }
+                var state = new ImportState { Path = path, Length = stream.Length,
+                    Modified = File.GetLastWriteTimeUtc(path).Ticks, Token = token, Progress = progress };
+                var library = (AbrLibrary)Read(stream, state);
+                library.Path = path;
+                if (library.Presets.Count != 0) library.Hash = BrushFiles.Fingerprint(stream, token);
                 return library;
             }
         }
 
+        // A caller-owned stream cannot be reopened after Read returns.
         public static BrushLibrary Read(Stream stream)
+        {
+            return Read(stream, new ImportState());
+        }
+
+        private static BrushLibrary Read(Stream stream, ImportState state)
         {
             if (stream == null) throw new ArgumentNullException("stream");
             if (!stream.CanRead || !stream.CanSeek)
                 throw new ArgumentException(AppText.Get("AbrReadableStream"), "stream");
             var input = new Input(stream, stream.Length);
-            var state = new ImportState();
             int major = input.UInt16();
             int second = input.UInt16();
             state.Library.Version = major < 6 ? major.ToString() : major + "." + second;
@@ -48,6 +59,7 @@ namespace BrushViewer
             }
             else
                 throw new InvalidDataException(AppText.Get("AbrVersion", major));
+            state.Token.ThrowIfCancellationRequested();
             return state.Finish();
         }
 
@@ -57,7 +69,10 @@ namespace BrushViewer
             public readonly List<string> Ids = new List<string>();
             public readonly Dictionary<string, string> Names = new Dictionary<string, string>(StringComparer.Ordinal);
 
-            public long PixelCount;
+            public long PixelCount, Length, Modified;
+            public string Path;
+            public CancellationToken Token;
+            public IProgress<int> Progress;
             public int MetadataValues;
             public int Entries;
             public int Procedural;
@@ -102,6 +117,7 @@ namespace BrushViewer
                     state.Warn(AppText.Get("AbrPrematureEnd", i + 1, ex.Message));
                     break;
                 }
+                state.Token.ThrowIfCancellationRequested();
                 if (++state.Entries > MaxEntries) { state.Warn(AppText.Get("AbrEntryLimit")); break; }
                 try
                 {
@@ -163,6 +179,7 @@ namespace BrushViewer
         {
             while (section.Remaining > 0)
             {
+                state.Token.ThrowIfCancellationRequested();
                 if (++state.Entries > MaxEntries) { state.Warn(AppText.Get("AbrEntryLimit")); return; }
                 long size = section.UInt32();
                 Input entry = section.Block(size);
@@ -191,42 +208,80 @@ namespace BrushViewer
                 throw new InvalidDataException(AppText.Get("AbrBitDepth", depth));
             if (compression != 0 && compression != 1)
                 throw new InvalidDataException(AppText.Get("AbrCompression", compression));
-            byte[] alpha = ReadPixels(entry, (int)width, (int)height, depth, compression);
+            int w = (int)width, h = (int)height;
             var sample = new BrushTip
             {
                 Name = String.IsNullOrWhiteSpace(name) ? AppText.Get("AbrFallbackName", state.Entries) : name,
-                Width = (int)width, Height = (int)height, Alpha = alpha, Spacing = spacing
+                Width = w, Height = h, Spacing = spacing
             };
+            if (state.Path == null)
+            {
+                sample.Alpha = ReadPixels(entry, w, h, depth, compression);
+                state.PixelCount += sample.PixelBytes;
+            }
+            else
+            {
+                long start = entry.Position;
+                long end = start + entry.Remaining;
+                int[] lengths = CheckRows(entry, w, h, depth, compression);
+                if (lengths != null)
+                {
+                    // Validate runs without allocating the expanded mask. A damaged sample
+                    // must still produce an import warning before catalog reconciliation.
+                    byte[] row = new byte[System.Linq.Enumerable.Max(lengths)];
+                    foreach (int length in lengths)
+                    {
+                        state.Token.ThrowIfCancellationRequested();
+                        entry.Read(row, 0, length);
+                        DecodeRow(row, length, null, 0, (w * depth + 7) / 8);
+                    }
+                }
+                entry.Finish();
+                string digest = entry.Digest(start, state.Token);
+                string path = state.Path;
+                sample.MaskSource = new AbrMask(path, state.Length, state.Modified, state.Entries, stream =>
+                {
+                    stream.Position = end;
+                    var block = new Input(stream, end);
+                    if (block.Digest(start) != digest) throw AbrMask.Changed(path);
+                    stream.Position = start;
+                    return ReadPixels(block, w, h, depth, compression);
+                });
+            }
             state.Library.Brushes.Add(sample);
             state.Library.SampleDepths.Add(sample, depth);
             state.Ids.Add(id);
-            state.PixelCount += alpha.Length;
+            if (state.Progress != null && state.Ids.Count % 64 == 0) state.Progress.Report(state.Ids.Count);
         }
 
-        private static byte[] ReadPixels(Input entry, int width, int height, int depth, int compression)
+        private static int[] CheckRows(Input entry, int width, int height, int depth, int compression)
         {
             int stride = (width * depth + 7) / 8;
             int[] lengths = null;
-            byte[] packed = null;
             if (compression == 0)
                 entry.Require((long)height * stride);
             else
             {
                 entry.Require(height * 2);
                 lengths = new int[height];
-                int largest = 0;
                 long total = 0;
                 for (int y = 0; y < height; y++)
                 {
                     lengths[y] = entry.UInt16();
                     if (lengths[y] < ((stride + 127) / 128) * 2)
                         throw new InvalidDataException(AppText.Get("AbrPackBitsShort"));
-                    largest = Math.Max(largest, lengths[y]);
                     total += lengths[y];
                 }
                 entry.Require(total);
-                packed = new byte[largest];
             }
+            return lengths;
+        }
+
+        private static byte[] ReadPixels(Input entry, int width, int height, int depth, int compression)
+        {
+            int stride = (width * depth + 7) / 8;
+            int[] lengths = CheckRows(entry, width, height, depth, compression);
+            byte[] packed = lengths == null ? null : new byte[System.Linq.Enumerable.Max(lengths)];
 
             var alpha = new byte[width * height];
             if (compression == 0 && depth == 8)
@@ -283,7 +338,12 @@ namespace BrushViewer
                 int count = header < 128 ? header + 1 : 257 - header;
                 if (count > end - position || (header < 128 ? count : 1) > length - input)
                     throw new InvalidDataException(AppText.Get("AbrPackBitsRun"));
-                if (header < 128)
+                if (output == null)
+                {
+                    input += header < 128 ? count : 1;
+                    position += count;
+                }
+                else if (header < 128)
                 {
                     Buffer.BlockCopy(packed, input, output, position, count);
                     input += count;
@@ -356,16 +416,17 @@ namespace BrushViewer
                 return single ? BitConverter.ToSingle(bytes, 0) : BitConverter.ToDouble(bytes, 0);
             }
 
-            // Include even unrecognized settings in the identity. No dependency on list position.
-            public string Digest(long start)
+            // Hash the exact block bytes, including any unrecognized settings.
+            public string Digest(long start, CancellationToken token = default(CancellationToken))
             {
                 long length = Position - start;
                 stream.Position = start;
-                using (var hash = SHA256.Create())
+                using (var hash = new SHA256CryptoServiceProvider())
                 {
                     var block = new byte[Math.Min(length, 8192)];
                     while (length > 0)
                     {
+                        token.ThrowIfCancellationRequested();
                         int n = (int)Math.Min(length, block.Length);
                         Read(block, 0, n);
                         hash.TransformBlock(block, 0, n, block, 0);
@@ -410,6 +471,7 @@ namespace BrushViewer
 
             private void Count(int depth)
             {
+                state.Token.ThrowIfCancellationRequested();
                 if (depth > 48 || ++state.MetadataValues > 1000000) throw new InvalidDataException(AppText.Get("AbrMetadataDepth"));
             }
 

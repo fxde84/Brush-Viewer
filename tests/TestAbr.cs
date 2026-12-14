@@ -74,6 +74,7 @@ internal static class TestAbr
             CheckRejected(temporary, "Unknown version");
             Console.WriteLine("OK: 4 legacy, 8 modern multi-sample, 1 high-depth, 1 binary, 1 mixed and 2 rejected ABR files.");
 
+            CheckIndexed(temporary);
             foreach (string path in paths)
             {
                 var library = AbrReader.Read(path);
@@ -115,6 +116,90 @@ internal static class TestAbr
         catch (InvalidDataException) { }
         catch (EndOfStreamException) { }
         catch (NotSupportedException) { }
+    }
+
+    // Each run represents 128 pixels. Two GiB of logical pixels fit into
+    // about 33 MiB on disk and no expanded array is needed to build the fixture.
+    private static byte[] Solid(int width, int height, byte value)
+    {
+        return Bytes(w => {
+            w.Write((byte)0);
+            w.Write(new byte[264]);
+            Big32(w, 0); Big32(w, 0); Big32(w, height); Big32(w, width);
+            Big16(w, 8);
+            int runs = width % 128 == 0 ? width / 128 : 0;
+            w.Write((byte)(runs == 0 ? 0 : 1));
+            if (runs == 0) { w.Write(new byte[width * height]); return; }
+            for (int y = 0; y < height; y++) Big16(w, 2 * runs);
+            for (int i = 0; i < height * runs; i++) { w.Write((byte)129); w.Write(value); }
+        });
+    }
+
+    private static void CheckIndexed(string file)
+    {
+        AbrMask.Clear();
+        var solid = Solid(4096, 4096, 37);
+        long limit = BrushPack.MaxBytes;
+        foreach (long delta in new long[] { -1, 0, 1, limit, 3 * limit })
+        {
+            var samples = Enumerable.Repeat(solid, (int)((limit + delta) >> 24)).ToList();
+            if (delta == -1)
+            {
+                samples.Add(Solid(4096, 4095, 37));
+                samples.Add(Solid(4095, 1, 0));
+            }
+            if (delta == 1) samples.Add(Solid(1, 1, 0));
+            File.WriteAllBytes(file, Modern(10, 2, samples.ToArray()));
+            var lib = AbrReader.Read(file);
+            Check(lib.Warnings.Count == 0 && lib.Brushes.Count == samples.Count, "complete large index");
+            Check(lib.Brushes.Sum(t => t.PixelBytes) == limit + delta &&
+                lib.Brushes.Sum(t => t.ResidentBytes) == 0 && AbrMask.Originals.Bytes == 0, "lazy budget");
+            if (delta == 3 * limit)
+            {
+                var entries = lib.Brushes.Select((tip, index) => new BrushEntry(tip, index, 0, file, false, null));
+                try { new BrushPack().Add(entries); throw new Exception("Oversized pack accepted"); }
+                catch (InvalidOperationException) { }
+                Check(AbrMask.Originals.Bytes == 0, "pack limit before allocation");
+                foreach (int i in new int[] { 127, 64, 0 })
+                    Check(lib.Brushes[i].Alpha[16777215] == 37, "random access");
+                var pack = new BrushPack();
+                pack.Add(entries.Take(1));
+                var cached = lib.Brushes[0];
+                var stamp = File.GetLastWriteTimeUtc(file);
+                using (var output = File.Open(file, FileMode.Open, FileAccess.Write, FileShare.None))
+                {
+                    output.Position = output.Length - 1 - ((4 - solid.Length % 4) % 4);
+                    output.WriteByte(46);
+                }
+                File.SetLastWriteTimeUtc(file, stamp.AddMinutes(1));
+                try { var stale = cached.Alpha; throw new Exception("Stale cache"); }
+                catch (IOException) { }
+                File.SetLastWriteTimeUtc(file, stamp);
+                AbrMask.Clear();
+                try { var changed = lib.Brushes.Last().Alpha; throw new Exception("Changed block"); }
+                catch (IOException) { }
+                File.Delete(file);
+                try { var missing = cached.Alpha; throw new Exception("Missing source"); }
+                catch (IOException) { }
+                Check(pack.Items[0].Tip.Alpha[0] == 37, "pack survives missing source");
+            }
+        }
+        var invalid = (byte[])Packed.Clone();
+        invalid[5] = 129;
+        File.WriteAllBytes(file, Modern(10, 2, Sample(2, 8, 1, invalid), Sample(2, 8, 0, Pixels)));
+        var partial = AbrReader.Read(file);
+        Check(partial.Warnings.Count == 1 && partial.Brushes.Count == 1, "damaged PackBits run");
+        CheckMask(partial.Brushes[0], Pixels);
+        try { AbrReader.Read(file, new System.Threading.CancellationToken(true)); throw new Exception("Cancellation"); }
+        catch (OperationCanceledException) { }
+        var cache = new AbrCache<byte[]>(8);
+        int reads = 0;
+        Func<byte[]> load = () => { reads++; return new byte[4]; };
+        foreach (int key in new[] { 1, 2, 1, 3, 1, 2 }) cache.Get(key, load, b => b.Length);
+        Check(reads == 4 && cache.Bytes == 8, "least recently used eviction");
+        cache.Clear();
+        Check(cache.Bytes == 0, "cache release");
+        Console.WriteLine("OK: indexed ABR up to 2 GiB, corruption, source changes, cancellation, pack and cache.");
     }
 
     private static byte[] Legacy(int version, bool compressed)

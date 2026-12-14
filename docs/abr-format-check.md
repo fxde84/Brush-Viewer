@@ -2,6 +2,12 @@
 
 **English** · [Deutsch](abr-formatpruefung.md) · [Guide](../README.md)
 
+## Large ABR files · 14 December 2026
+
+FX checks mask headers and PackBits runs when opening a file. The index records offsets and checksums for the image blocks. All open ABR files share up to 96 MiB for masks and 48 MiB for previews. Windows, active images and output require additional memory. FX does not keep a persistent image cache.
+
+[TestAbr.cs](../tests/TestAbr.cs) generates compressed collections that expand to one byte below 512 MiB, exactly 512 MiB, one byte above it, 1 GiB and 2 GiB. Local checks cover random access, invalid runs, cancellation, cache release, missing or modified files and adding tips to a pack. [Test-AbrPresets.ps1](../tests/Test-AbrPresets.ps1) checks multiple sources and separate limits for entry count and resident images. The pack size limit still applies.
+
 ## Windows verification · 12 December 2026
 
 Six real ABR 6.2 files yielded 217 presets and 105 masks. In file A, three presets shared a mask at 1%, 50% and 60% spacing. Each stored mask counts once. The last column counts active dual brushes including computed secondary tips.

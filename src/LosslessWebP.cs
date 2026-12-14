@@ -12,6 +12,7 @@ namespace BrushViewer
     {
         public static void Write(Stream output, BrushTip tip)
         {
+            if (tip != null) tip = tip.Snapshot();
             if (output == null) throw new ArgumentNullException("output");
             if (tip == null) throw new ArgumentNullException("tip");
             if (tip.Width < 1 || tip.Width > 16384 || tip.Height < 1 || tip.Height > 16384)

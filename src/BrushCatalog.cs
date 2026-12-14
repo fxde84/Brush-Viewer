@@ -84,7 +84,12 @@ namespace BrushViewer
 
         internal static CatalogSource Read(string path, FileStream input)
         {
-            var library = BrushFiles.Read(path);
+            return ReadSource(path, input, CancellationToken.None);
+        }
+
+        internal static CatalogSource ReadSource(string path, FileStream input, CancellationToken token)
+        {
+            var library = BrushFiles.Read(path, token);
             var presets = library as PresetLibrary;
             var first = presets == null ? null : presets.Cards.FirstOrDefault();
             var source = new CatalogSource
@@ -92,17 +97,22 @@ namespace BrushViewer
                 Path = path, Length = input.Length, Modified = File.GetLastWriteTimeUtc(path).Ticks,
                 AbrIndexVersion = library is AbrLibrary ? 1 : 0,
                 incompleteAbr = library is AbrLibrary && library.Warnings.Count != 0,
-                Fingerprint = first == null ? BrushFiles.Fingerprint(input) : first.Fingerprint
+                Fingerprint = first == null ? BrushFiles.Fingerprint(input, token) : first.Fingerprint
             };
             if (first == null)
             {
-                foreach (var tip in library.Brushes) source.Add(tip.Name, TipIdentity(tip));
+                foreach (var tip in library.Brushes)
+                {
+                    token.ThrowIfCancellationRequested();
+                    source.Add(tip.Name, TipIdentity(tip));
+                }
             }
             else
             {
                 var masks = new Dictionary<BrushTip, string>();
                 foreach (var brush in presets.Cards)
                 {
+                    token.ThrowIfCancellationRequested();
                     var item = source.Add(brush.Name, brush.Identity);
                     if (!item.IsAbrPreset) continue;
                     var tip = brush.Links.First().Tip;
@@ -293,7 +303,7 @@ namespace BrushViewer
                     changed = true;
                     using (var input = File.OpenRead(path))
                     {
-                        var source = CatalogSource.Read(path, input);
+                        var source = CatalogSource.ReadSource(path, input, token);
                         if (old == null) added.Add(source);
                         else source.Restore(old);
                         next.Add(source);
@@ -301,7 +311,7 @@ namespace BrushViewer
                 }
                 catch (Exception ex)
                 {
-                    if (ex is OutOfMemoryException) throw;
+                    if (ex is OutOfMemoryException || ex is OperationCanceledException) throw;
                     errors.Add(path + " · " + ex.Message);
                     if (old == null) continue;
                     changed = true;

@@ -24,7 +24,11 @@ namespace BrushViewer
         public static void Show(Window owner, BrushTip tip)
         {
             if (tip == null) throw new ArgumentNullException("tip");
-            new DetailWindow(owner, tip).ShowDialog();
+            try { new DetailWindow(owner, tip.Snapshot()).ShowDialog(); }
+            catch (Exception ex)
+            {
+                MessageBox.Show(owner, ex.Message, Program.AppName, MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private DetailWindow(Window owner, BrushTip tip)
