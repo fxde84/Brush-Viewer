@@ -31,6 +31,28 @@ namespace BrushViewer
         internal readonly BrushTip Mask;
         internal readonly double Spacing, Diameter, Angle, Ratio, Fade;
         internal readonly bool Computed;
+        internal readonly BrushTip Paper;
+        internal readonly double PaperScale, PaperStrength;
+        internal readonly bool PaperInvert;
+        internal readonly int PaperMode;
+        internal long EmbeddedBytes { get { return MaskBytes + (Paper == null ? 0 : Paper.PixelBytes); } }
+
+        // Krita TexturingMode values. Unmatched modes use multiply.
+        private static int TextureMode(string mode)
+        {
+            switch (mode)
+            {
+                case "Mltp": return 0;
+                case "Sbtr": return 1;
+                case "Drkn": return 4;
+                case "CDdg": return 6;
+                case "CBrn": return 7;
+                case "hardMix": return 10;
+                case "Hght": return 14;
+                case "linearHeight": return 15;
+                default: return -1;
+            }
+        }
         internal long MaskBytes { get { return Mask == null ? 0 : Mask.PixelBytes; } }
         internal readonly bool SizePressure, OpacityPressure, BothAxes;
         internal readonly double Scatter, Rotation, SizeRandom, SizeFloor, OpacityFloor;
@@ -146,6 +168,25 @@ namespace BrushViewer
             SizeRandom = Percent(settings, "AbrSizeJitter") * (1 - (SizePressure ? Math.Sqrt(minimum) : minimum));
             SizeFloor = SizePressure && minimum > 0 ? Math.Min(1, minimum / (1 - SizeRandom)) : 0;
             OpacityFloor = OpacityPressure ? Percent(settings, "AbrOpacityMinimum") : 0;
+            var texture = brush.Resources.FirstOrDefault(r => r.ResourceRole == "texture");
+            if (texture != null && texture.Embedded)
+            {
+                Paper = texture.Tip;
+                PaperScale = settings.ContainsKey("AbrTextureScale") ? Percent(settings, "AbrTextureScale") : 1;
+                // Bound the scaled tile as well as the decoded source.
+                if (Math.Ceiling(Paper.Width * PaperScale) * Math.Ceiling(Paper.Height * PaperScale) > AbrReader.MaxPatternPixels ||
+                    Math.Max(Paper.Width, Paper.Height) * PaperScale > BrushScaling.MaxEdge)
+                    PaperScale = 1;
+                PaperStrength = settings.ContainsKey("AbrTextureDepth") ? Percent(settings, "AbrTextureDepth") : 1;
+                PaperInvert = settings.ContainsKey("AbrTextureInvert") && settings["AbrTextureInvert"].Value != 0;
+                int mode = TextureMode(brush.TextureBlend);
+                PaperMode = Math.Max(0, mode);
+                Add("ConvertTexture", texture.Detail, AppText.Get("ConvertPaper"), Transfer.Approximate);
+                Add("AbrTextureMode", brush.TextureBlend ?? "—", AppText.Get("TextureMode" + PaperMode),
+                    mode < 0 ? Transfer.Unknown : Transfer.Approximate);
+                if (!settings.ContainsKey("AbrTextureScale")) Add("AbrTextureScale", "—", "100 %", Transfer.Unknown);
+                if (!settings.ContainsKey("AbrTextureDepth")) Add("AbrTextureDepth", "—", "100 %", Transfer.Unknown);
+            }
             foreach (var s in brush.Settings)
             {
                 if (Computed && (s.Key == "AbrRoundness" || s.Key == "AbrHardness")) continue;
@@ -175,6 +216,14 @@ namespace BrushViewer
                             Add(s.Key, s.Display, AppText.Get(random ? (pressure ? "ConvertCombined" : "ConvertRandom") : "ConvertLinear"), Transfer.Approximate);
                         else Add(s.Key, s.Display, AppText.Get("SettingOff"), s.Value == 0 ? Transfer.Kept : Transfer.Omitted);
                         break;
+                    case "AbrTextureScale":
+                        Add(s.Key, s.Display, Paper == null ? "—" : PaperScale == s.Value / 100 ? s.Display :
+                            "100 % · " + AppText.Get("SettingFallback"), Paper == null ? Transfer.Omitted : Transfer.Approximate);
+                        break;
+                    case "AbrTextureDepth": case "AbrTextureInvert":
+                        Add(s.Key, s.Display, Paper == null ? "—" : s.Display,
+                            Paper == null ? Transfer.Omitted : Transfer.Approximate);
+                        break;
                     case "AbrScatterCount":
                         Add(s.Key, s.Display, "1", s.Value == 1 ? Transfer.Kept : Transfer.Omitted);
                         break;
@@ -188,7 +237,7 @@ namespace BrushViewer
                         break;
                 }
             }
-            foreach (var r in brush.Resources.Skip(1))
+            foreach (var r in brush.Resources.Skip(1).Where(r => r.ResourceRole != "texture" || Paper == null))
                 Add(r.ResourceRole == "texture" ? "ConvertTexture" : "ConvertDual", r.Detail,
                     AppText.Get("ConvertPrimaryOnly"), Transfer.Omitted);
         }

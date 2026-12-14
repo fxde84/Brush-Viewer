@@ -7,7 +7,7 @@ using System.Threading;
 
 namespace BrushViewer
 {
-    public static class AbrReader
+    public static partial class AbrReader
     {
         private const long MaxLibraryPixels = 512L * 1024 * 1024;
         private const int MaxTipPixels = 64 * 1024 * 1024;
@@ -74,7 +74,7 @@ namespace BrushViewer
             public CancellationToken Token;
             public IProgress<int> Progress;
             public int MetadataValues;
-            public int Entries;
+            public int Entries, PatternCount;
             public int Procedural;
             private int warningCount;
 
@@ -160,6 +160,8 @@ namespace BrushViewer
                 {
                     if (key == "samp")
                         ReadSamples(section, minor, state);
+                    else if (key == "patt")
+                        ReadPatterns(section, state);
                     else if (key == "desc")
                         new Descriptors(section, state).Read();
                 }
@@ -524,7 +526,9 @@ namespace BrushViewer
                     case "UnFl": case "UntF":
                         string unit = input.Ascii(4);
                         return new AbrMeasure(unit, input.Number(type == "UnFl"));
-                    case "enum": input.Key(); input.Key(); break;
+                    case "enum":
+                        string kind = input.Key(), value = input.Key();
+                        return kind == "BlnM" ? value : null;
                     case "type": case "GlbC": input.Unicode(); input.Key(); break;
                     case "tdta": case "alis": case "Pth ": input.Skip(input.UInt32()); break;
                     default: throw new InvalidDataException(AppText.Get("AbrMetadataType", type));

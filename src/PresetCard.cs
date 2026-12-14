@@ -72,6 +72,6 @@ namespace BrushViewer
         internal abstract string ReferenceId { get; }
         public BrushTip Tip { get; internal set; }
         public bool Embedded { get { return Tip != null; } }
-        public BitmapSource Thumbnail { get { return Tip == null ? null : Tip.MaskSource == null ? BrushImages.Render(Tip, 80, Colors.Black) : AbrMask.Thumbnail(Tip, 80); } }
+        public BitmapSource Thumbnail { get { return Tip == null ? null : Tip.MaskSource == null && Tip.ColorSource == null ? BrushImages.Render(Tip, 80, Colors.Black) : AbrMask.Thumbnail(Tip, 80); } }
     }
 }

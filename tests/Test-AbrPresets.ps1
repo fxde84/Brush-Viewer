@@ -36,6 +36,46 @@ function Read-AbrExample([string] $name) {
     [BrushViewer.AbrReader]::Read((Join-Path $PSScriptRoot "$name.abr"))
 }
 
+function Test-Paper {
+    $lib = Read-AbrExample paper
+    $rows = $lib.Presets
+    $gray = $rows[1].Resources[1]
+    $rgb = $rows[6].Resources[1]
+    Assert-Abr ($rows.Count -eq 14 -and $rows[0].Resources.Count -eq 1 -and $lib.Brushes.Count -eq 1) 'inactive paper and gallery'
+    Assert-Abr ($gray.Embedded -and $gray.Thumbnail.PixelWidth -eq 16 -and
+        [object]::ReferenceEquals($gray.Tip,$rows[2].Resources[1].Tip)) 'shared paper preview'
+    Assert-Abr (($gray.Tip.Bgra[0..3] -join ',') -eq '32,32,32,255') 'grayscale'
+    $pixels = $rgb.Tip.Bgra
+    for ($i=0; $i -lt 256; $i++) {
+        $green = if ($i % 16 -lt 4) { 32 } elseif ($i % 16 -lt 8) { 128 } else { 224 }
+        Assert-Abr (($pixels[(4*$i)..(4*$i+3)] -join ',') -eq "77,$green,$i,192") 'RGB PackBits with alpha'
+    }
+    $image = "$directory\paper.png"
+    [BrushViewer.BrushImages]::Save($rgb.Tip,$image,'Png',$false)
+    $stream = [IO.File]::OpenRead($image)
+    try { $png = [Windows.Media.Imaging.BitmapFrame]::Create($stream,'PreservePixelFormat','OnLoad') }
+    finally { $stream.Dispose() }
+    $copy = [byte[]]::new(1024)
+    $png.CopyPixels($copy,64,0)
+    Assert-Abr ($png.PixelWidth -eq 16 -and $png.PixelHeight -eq 16 -and
+        [Convert]::ToBase64String($copy) -ceq [Convert]::ToBase64String($pixels)) 'lossless PNG'
+    $other = Read-AbrExample paper-other
+    Assert-Abr ($other.Presets[0].Resources[1].Tip.Bgra[0] -eq 224 -and $gray.Tip.Bgra[0] -eq 32) 'same name and ID in different sources'
+    $broken = Read-AbrExample paper-errors
+    Assert-Abr ($broken.Presets.Count -eq 5 -and $broken.Presets[4].Resources[1].Embedded) 'recover next record'
+    foreach ($row in $broken.Presets[0..3]) {
+        Assert-Abr (!$row.Resources[1].Embedded -and !$row.Resources[1].Thumbnail) 'missing, ambiguous, damaged, oversized'
+    }
+    $changed = "$directory\paper.abr"
+    Copy-Item (Join-Path $PSScriptRoot 'paper.abr') $changed
+    $stale = [BrushViewer.AbrReader]::Read($changed).Presets[1].Resources[1].Tip
+    [IO.File]::AppendAllText($changed,'changed')
+    $failed = $false
+    try { [BrushViewer.BrushImages]::Save($stale,"$directory\stale.png",'Png',$false) }
+    catch { $failed = $_.Exception.GetBaseException() -is [IO.IOException] }
+    Assert-Abr ($failed -and !(Test-Path "$directory\stale.png")) 'changed source'
+}
+
 function New-OldCatalog([string] $name) {
     [IO.File]::Copy((Join-Path $PSScriptRoot "$name.abr"),$path,$true)
     $lib = [BrushViewer.AbrReader]::Read($path)
@@ -60,6 +100,7 @@ function Read-AbrCatalog {
 }
 
 try {
+    Test-Paper
     $lib = Read-AbrExample shared
     Assert-Abr ($lib.Presets.Count -eq 2 -and $lib.Brushes.Count -eq 1) 'two cards, one mask'
     # File-backed masks and their previews must not consume the resident image budget.

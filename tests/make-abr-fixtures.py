@@ -155,3 +155,55 @@ save("motion", desc(
     dynamics_case("FXClamp", scatter=950),
     dynamics_case("FXInvalid", size=110, angle=-1, scatter=1100, diameter=-5, alpha=200),
     dynamics_case("FXDirection", angle=10, control=6)), b"")
+
+# Paper textures. An asymmetric repeat makes inversion and scale measurable.
+def pattern(uid, planes, packed=False, width=16, height=16):
+    mode = 1 if len(planes) <= 2 else 3
+    rect = struct.pack(">iiii", 0, 0, height, width)
+    data = rect + integer(24)
+    for i in range(26):
+        index = mode if i == 25 else i
+        if (i >= mode and i != 25) or index >= len(planes):
+            data += integer(0)
+            continue
+        pixels = planes[index]
+        if packed:
+            pixels = struct.pack(">H", width + 1) * height + b"".join(
+                bytes([width - 1]) + pixels[y:y+width] for y in range(0, len(pixels), width))
+        channel = integer(8) + rect + struct.pack(">HB", 8, packed) + pixels
+        data += integer(1) + integer(len(channel)) + channel
+    return block(struct.pack(">IIHH", 1, mode, height, width) + text("Paper")[4:] +
+                 bytes([len(uid)]) + uid.encode("ascii") + integer(3) + integer(len(data)) + data)
+
+
+def textured(name, uid="paper", scale=100, depth=100, mode="Mltp",
+             invert=False, active=True, sampled=False):
+    fields = dict(sampledData=text("shared")) if sampled else dict(Rndn=measure(100), Hrdn=measure(100))
+    shape = obj("sampledBrush" if sampled else "computedBrush", Dmtr=measure(64, b"#Pxl"),
+                Angl=measure(0, b"#Ang"), Spcn=measure(150), **fields)
+    return obj("brushPreset", **{"Nm  ": text(name)}, Brsh=shape, useTexture=b"bool"+bytes([active]),
+               Txtr=obj("Ptrn", **{"Nm  ": text("Paper")}, Idnt=text(uid)),
+               textureScale=measure(scale), textureDepth=measure(depth), InvT=b"bool"+bytes([invert]),
+               textureBlendMode=b"enum"+key("BlnM")+key(mode))
+
+
+def paper_file(name, items, records):
+    save(name, desc(*items), shared)
+    with Path(__file__).with_name(name + ".abr").open("ab") as output:
+        output.write(b"8BIMpatt" + block(records))
+
+
+stripes = bytes([32]*4 + [128]*4 + [224]*8) * 16
+paper = pattern("paper", [stripes])
+rgb = pattern("rgb", [bytes(range(256)), stripes, bytes([77])*256, bytes([192])*256], True)
+paper_file("paper", [
+    textured("FXPlain", active=False), textured("FXPaper"), textured("FXDouble", scale=200),
+    textured("FXWeak", depth=25), textured("FXReverse", invert=True), textured("FXZero", depth=0),
+    textured("FXColor", uid="rgb", sampled=True),
+    *[textured("FX"+mode, mode=mode) for mode in ("Hght", "linearHeight", "CBrn", "CDdg", "Drkn", "Sbtr", "hardMix")]
+], paper + rgb)
+paper_file("paper-other", [textured("FXOther")], pattern("paper", [stripes[::-1]]))
+paper_file("paper-errors", [textured("FX"+uid, uid=uid) for uid in
+           ("missing", "paper", "broken", "huge", "valid")],
+           paper + paper + pattern("broken", [stripes[:-1]], True) +
+           pattern("huge", [b""], width=65535) + pattern("valid", [stripes]))

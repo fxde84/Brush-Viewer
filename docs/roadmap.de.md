@@ -4,7 +4,7 @@
 
 Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinseln. Danach erweitern wir die Auswahl und den Vergleich großer Sammlungen. Die portable Windows-App bleibt eigenständig nutzbar.
 
-**Stand vom 14. Dezember 2026** · [Aktueller Download](https://github.com/fxde84/Brush-Viewer/releases/latest) · [Hinweise zu v0.12.0](v0.12.0.md#deutsch)
+**Stand vom 15. Dezember 2026** · [Aktueller Download](https://github.com/fxde84/Brush-Viewer/releases/latest) · [Hinweise zu v0.12.0](v0.12.0.md#deutsch)
 
 **3.1 bis 3.2a** sind umgesetzt und lokal geprüft. In Clip Studio Paint wurden drei Pinsel praktisch erprobt. Mit Krita wurden zehn Vorschauen verglichen. Ein direkter Vergleich in Photoshop und die iPad-Abnahme für Procreate stehen aus. Für **3.3a und 3.3a.1** wurden Rasterspitzen und berechnete Formen in Krita unter Windows lokal geprüft. Die Nummern bezeichnen Arbeitsschritte. Die Zuordnung zu Releases erfolgt separat.
 
@@ -22,7 +22,7 @@ Wir schließen zuerst Lücken beim Öffnen, Verwalten und Übertragen von Pinsel
 | 3.3a.1 · Berechnete Spitzen | [Umgesetzt und lokal geprüft](krita-export.de.md) | Alle 27 zuvor gesperrten Formen lassen sich als native Krita-Spitzen speichern. Krita zeichnete mit allen 217 Vorgaben. Die Strichwirkung in Photoshop bleibt zu vergleichen. |
 | Große ABR-Dateien | [Lokal geprüft](abr-formatpruefung.md) | Masken bei Bedarf laden. Große Sammlungen durchblättern, einzelne Spitzen in Originalgröße exportieren und in eigene Packs übernehmen. |
 | 3.3a.2 · Dynamik | [Umgesetzt und lokal geprüft](krita-export.de.md) | Größen- und Winkelvariation, Streuung und Druck mit Mindestwerten in Krita gemessen. Physischer Stift und Photoshop-Vergleich offen. |
-| 3.3a.3 · Texturen | Geplant | Photoshop-Muster lesen, zuordnen und in Krita mit ihrem Einfluss auf den Strich prüfen. |
+| 3.3a.3 · Texturen | [Umgesetzt und lokal geprüft](krita-export.de.md) | 118 Musterverweise aufgelöst. Vorschau, PNG-Export und Texturwirkung in Krita geprüft. Direkter Photoshop-Vergleich offen. |
 | 3.3a.4 · Doppelpinsel | Geplant | Die zweite Spitze als Maske prüfen, auch zusammen mit einer Textur. |
 | 3.3a.5 · Gesamtabnahme | Geplant | Menüimport und Neustart in Krita, physischer Stift und direkter Vergleich mit Photoshop. Offene Prüfungen separat ausweisen. |
 | 3.3b · Krita → Photoshop | Geplant | Nach der Erweiterung von 3.3a die moderne ABR-Ausgabe und die Gegenrichtung untersuchen. |

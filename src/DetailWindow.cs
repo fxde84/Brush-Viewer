@@ -21,10 +21,15 @@ namespace BrushViewer
         private readonly BitmapPalette alphaPalette;
         private double zoom, scaleX, scaleY, originX, originY;
 
-        public static void Show(Window owner, BrushTip tip)
+        public static void Show(Window owner, BrushTip tip, bool texture = false)
         {
             if (tip == null) throw new ArgumentNullException("tip");
-            try { new DetailWindow(owner, tip.Snapshot()).ShowDialog(); }
+            try
+            {
+                var dialog = new DetailWindow(owner, tip.Snapshot());
+                if (texture) dialog.Title = AppText.Get("ConvertTexture") + " · " + Program.AppName;
+                dialog.ShowDialog();
+            }
             catch (Exception ex)
             {
                 MessageBox.Show(owner, ex.Message, Program.AppName, MessageBoxButton.OK, MessageBoxImage.Warning);

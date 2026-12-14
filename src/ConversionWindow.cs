@@ -94,7 +94,7 @@ namespace BrushViewer
         {
             var selected = plans.Where(p => p.Include).ToArray();
             int limited = selected.Count(p => p.Limited);
-            bool large = selected.Length == 1 && selected[0].MaskBytes > KritaExport.MaxEmbedded;
+            bool large = selected.Length == 1 && selected[0].EmbeddedBytes > KritaExport.MaxEmbedded;
             single.IsEnabled = selected.Length == 1 && !large;
             if (!single.IsEnabled) Get<RadioButton>("Bundle").IsChecked = true;
             Get<TextBlock>("Notice").Text = (large ? AppText.Get("ConvertTooBig") + " " : "") + AppText.Get("ConvertNotice");

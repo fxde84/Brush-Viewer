@@ -85,9 +85,11 @@ Opening the library checks for new, modified and missing files. **Refresh** also
 
 ![Two washes sharing a mask and the settings for the selected preset](docs/screenshots/pinselvorgaben-en.png)
 
-1. Open a modern ABR file. **Brush presets** lists presets in file order. Select a card to inspect tips, pattern references and available settings such as spacing and angle. Hover over a value to see its source field.
+1. Open a modern ABR file. **Brush presets** lists presets in file order. Select a card to inspect tips, textures and available settings such as spacing and angle. Hover over a value to see its source field.
 2. **Tip gallery** shows each stored mask once. You can export the original dimensions as PNG. Computed round tips have a labeled simulation on the card. They have no stored image mask for PNG export.
 3. Use **My library** to favorite and tag each preset independently. When you first upgrade from v0.7.0, FX saves a backup next to `library.json` as `library.json.pre-abr.bak`. For ambiguous matches select the **Previous assignment unresolved** row, check the preview under **Choose target preset** and click **Merge assignments**. Existing tags and favorites on the target are preserved.
+
+**Textures in the development build.** Click the pattern next to the selected preset to zoom in. Choose **PNG** to save the unmodified tile. [Krita export](docs/krita-export.en.md) includes the pattern and approximates scale, depth, inversion and blend mode. FX selects a bundle for large patterns. Missing patterns are reported in the dialog.
 
 **Returning to v0.7.0.** Close FX and save the current `library.json` separately. Restore the pre-migration backup as `library.json` before starting the previous EXE. The backup has a unique suffix if the original filename was already in use. The earlier copy excludes any favorites and tags added later.
 

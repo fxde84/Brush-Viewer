@@ -57,7 +57,7 @@ namespace BrushViewer
         }
     }
 
-    internal sealed class AbrMask : IMaskSource
+    internal sealed class AbrMask : IPixelSource
     {
         internal static readonly AbrCache<byte[]> Originals = new AbrCache<byte[]>(96L << 20);
         internal static readonly AbrCache<BitmapSource> Previews = new AbrCache<BitmapSource>(48L << 20);
@@ -108,7 +108,7 @@ namespace BrushViewer
 
         internal static BitmapSource Thumbnail(BrushTip tip, int edge)
         {
-            var mask = (AbrMask)tip.MaskSource;
+            var mask = (AbrMask)(tip.ColorSource ?? tip.MaskSource);
             try
             {
                 mask.Check();

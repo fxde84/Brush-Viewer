@@ -73,6 +73,8 @@ namespace BrushViewer
         private const string Pattern = "Texture/Pattern/";
         private readonly KritaLibrary library = new KritaLibrary();
         private KritaBundle bundle;
+        // A shared pattern has one gallery image, but each preset keeps its own link.
+        private readonly Dictionary<string, BrushTip> papers = new Dictionary<string, BrushTip>(StringComparer.Ordinal);
         private long remaining = BrushPack.MaxBytes;
 
         internal static BrushLibrary Read(string path)
@@ -251,6 +253,7 @@ namespace BrushViewer
 
         private void Resolve(KritaBrush brush, XmlElement preset, KritaResource reference, string file, string hash, string inline)
         {
+            string paperKey = null;
             string folder = reference.Texture ? "patterns" : "brushes";
             string name = reference.File = Leaf(file);
             byte[] data;
@@ -283,6 +286,17 @@ namespace BrushViewer
                     string key = bundle == null ? null : bundle.Find(folder, file, hash, out problem);
                     if (key == null) { reference.Problem = problem; return; }
                     name = reference.File = Leaf(key);
+                    if (reference.Texture && key.EndsWith(".png", StringComparison.OrdinalIgnoreCase) && hash.Length == 32)
+                    {
+                        paperKey = hash + "/" + key;
+                        BrushTip shared;
+                        if (papers.TryGetValue(paperKey, out shared))
+                        {
+                            reference.Tip = shared;
+                            brush.Resources.Add(reference);
+                            return;
+                        }
+                    }
                     data = bundle.Read(key, 128 * MiB);
                 }
                 KritaBundle.Verify(data, hash);
@@ -298,6 +312,7 @@ namespace BrushViewer
                     item = new KritaResource { Mask = reference.Mask, Texture = reference.Texture, File = reference.File, Index = i + 1 };
                 frame.Name = brush.Name + " · " + item.Label;
                 item.Tip = frame;
+                if (paperKey != null) papers[paperKey] = frame;
                 brush.Resources.Add(item);
                 library.Brushes.Add(frame);
                 remaining -= (frame.Bgra ?? frame.Alpha).LongLength;

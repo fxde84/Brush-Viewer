@@ -74,6 +74,50 @@ function Test-Dynamics {
         ([xml]$v.SizeSensor).params.id -eq 'sensorslist') 'sampled tip dynamics'
 }
 
+function Test-Textures {
+    $items = Get-Plans (Join-Path $PSScriptRoot 'paper.abr')
+    $other = Get-Plans (Join-Path $PSScriptRoot 'paper-other.abr')
+    $bundle = "$directory\paper.bundle"
+    Save-Selection ($items + $other) $bundle $true
+    $archive = [IO.Compression.ZipFile]::OpenRead($bundle)
+    try {
+        Assert-Conversion (@($archive.Entries | Where-Object FullName -like 'patterns/*.png').Count -eq 3) 'unique pattern resources across sources'
+    } finally { $archive.Dispose() }
+    $loadPreset = $app.GetType('BrushViewer.KritaReader').GetMethod('Read',$static)
+    $lib = $loadPreset.Invoke($null,@($bundle))
+    Assert-Conversion ($lib.Presets.Count -eq 15 -and !$lib.Warnings.Count) 'paper bundle'
+    $first = $lib.Presets[1].Resources[-1].Tip
+    Assert-Conversion ($first.Bgra[0] -eq 32 -and $lib.Presets[-1].Resources[-1].Tip.Bgra[0] -eq 224 -and
+        [object]::ReferenceEquals($first,$lib.Presets[2].Resources[-1].Tip)) 'link by content and share decoded pattern'
+    $modes = 0,0,0,0,0,0,0,14,15,7,6,4,1,10
+    for ($i=0; $i -lt $items.Count; $i++) {
+        $params = Read-Dynamics $items[$i]
+        if ($i -eq 0) {
+            Assert-Conversion (!$params.ContainsKey('Texture/Pattern/Enabled')) 'inactive texture'
+            continue
+        }
+        Assert-Conversion ($params.'Texture/Pattern/Enabled' -eq 'true' -and
+            $params.'Texture/Pattern/UseSoftTexturing' -eq 'true' -and
+            $params.'Texture/Pattern/TexturingMode' -ceq [string]$modes[$i] -and
+            ($params.'Texture/Pattern/Invert' -eq 'true') -eq ($i -eq 4)) 'texture mode and inversion'
+        if ($i -eq 2) { Assert-Conversion ($params.'Texture/Pattern/Scale' -eq '2') 'texture scale' }
+        if ($i -eq 3) { Assert-Conversion ($params.'Texture/Strength/Value' -eq '0.25') 'texture depth' }
+        if ($i -eq 5) { Assert-Conversion ($params.'Texture/Strength/Value' -eq '0') 'zero depth' }
+        $single = $loadPreset.Invoke($null,@("$directory\motion.kpp"))
+        $paper = $single.Presets[0].Resources[-1]
+        Assert-Conversion ($paper.Embedded -and $paper.Tip.Width -eq 16 -and
+            [Convert]::ToBase64String($paper.Tip.Bgra) -ceq
+            [Convert]::ToBase64String($lib.Presets[$i].Resources[-1].Tip.Bgra)) 'KPP and bundle pixels'
+        if ($i -eq 6) { Assert-Conversion ($single.Brushes.Count -eq 2) 'GBR and PNG in one preset' }
+    }
+    $bad = Get-Plans (Join-Path $PSScriptRoot 'paper-errors.abr')
+    foreach ($item in $bad[0..3]) {
+        $params = Read-Dynamics $item
+        Assert-Conversion ($item.Limited -and $fields.GetValue($item).Status -contains 'Ausgelassen' -and
+            !$params.ContainsKey('Texture/Pattern/Enabled')) 'report omitted pattern'
+    }
+}
+
 function Assert-Rejected([scriptblock]$action, [type]$exception) {
     try { & $action } catch {
         if ($exception.IsInstanceOfType($_.Exception.GetBaseException())) { return }
@@ -118,6 +162,7 @@ try {
     Save-Selection $generated $autoSet $true
     $reader = $app.GetType('BrushViewer.KritaPreset').GetMethod('Read',$static)
     Test-Dynamics
+    Test-Textures
     $archive = [IO.Compression.ZipFile]::OpenRead($autoSet)
     try {
         Assert-Conversion (!($archive.Entries | Where-Object FullName -like 'brushes/*')) 'no synthetic GBR'
@@ -228,7 +273,7 @@ try {
             $bench = $constructor.Invoke(@("$directory\appearance.txt"))
             $main = $bench.Window
             $main.Show()
-            $load = $bench.OpenFilesAsync([string[]]@($source))
+            $load = $bench.OpenFilesAsync([string[]]@($source,(Join-Path $PSScriptRoot 'paper.abr')))
             $clock = [Diagnostics.Stopwatch]::StartNew()
             while (!$load.IsCompleted -and $clock.Elapsed.TotalSeconds -lt 12) {
                 $dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle,[Action]{})
@@ -236,6 +281,11 @@ try {
             Assert-Conversion ($load.IsCompleted -and !$load.IsFaulted) 'load'
             $view = $main.FindName('ProcreateHost').Content
             Assert-Conversion ($view.FindName('Convert').IsVisible) 'conversion action'
+            $view.FindName('Search').Text = 'FXPaper'
+            $main.UpdateLayout()
+            $resources = $view.FindName('ResourcesList')
+            Assert-Conversion ($resources.Items.Count -eq 2 -and $resources.Items[1].Embedded -and
+                $resources.Items[1].Thumbnail.PixelWidth -eq 16) 'paper in preset view'
             $view.FindName('Search').Text = 'no such preset'
             Assert-Conversion (!$view.FindName('Convert').IsVisible) 'empty filter'
             $view.FindName('Search').Clear()
@@ -298,6 +348,21 @@ try {
             Invoke-Click $window.FindName('None')
             Assert-Conversion (!$button.IsEnabled -and !$window.FindName('Accept').IsChecked) 'reset'
             $window.Close()
+            $papers = Get-Plans (Join-Path $PSScriptRoot 'paper.abr')
+            $paperDialog = $type.GetConstructors($flags)[0].Invoke(@($main,$papers,1,[Action[string]]{}))
+            $paperWindow = $type.GetField('window',$flags).GetValue($paperDialog)
+            $paperWindow.Show()
+            $paperWindow.UpdateLayout()
+            $included = if ($lang -eq 'de') { 'Eingebettetes Muster' } else { 'Included pattern' }
+            Assert-Conversion ($paperWindow.FindName('Details').Items.Target -contains $included) 'localized texture'
+            $dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle,[Action]{})
+            $clock.Restart()
+            while ($clock.ElapsedMilliseconds -lt 100 -and $ScreenshotFolder) {
+                $dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle,[Action]{})
+                Start-Sleep -Milliseconds 10
+            }
+            Save-Dialog $paperWindow "paper-$lang-$theme.png"
+            $paperWindow.Close()
             $main.Close()
             "OK $lang $theme"
         }
