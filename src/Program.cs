@@ -6,9 +6,9 @@ using System.Windows;
 [assembly: AssemblyTitle(BrushViewer.Program.AppName)]
 [assembly: AssemblyProduct(BrushViewer.Program.AppName)]
 [assembly: AssemblyDescription("View, resize and assemble brush tips into custom packs")]
-[assembly: AssemblyVersion("0.11.0.0")]
-[assembly: AssemblyFileVersion("0.11.0.0")]
-[assembly: AssemblyInformationalVersion("0.11.0")]
+[assembly: AssemblyVersion("0.12.0.0")]
+[assembly: AssemblyFileVersion("0.12.0.0")]
+[assembly: AssemblyInformationalVersion("0.12.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")]
 
 namespace BrushViewer

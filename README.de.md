@@ -6,7 +6,7 @@
 
 ## Download
 
-[Neu in v0.11.0 und Hinweise zum Umstieg](docs/v0.11.0.md#deutsch)
+[Neu in v0.12.0 und Hinweise zum Umstieg](docs/v0.12.0.md#deutsch)
 
 **[FX Brush Viewer für Windows herunterladen](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases)
 
@@ -18,7 +18,7 @@ In v0.5.1 und v0.6.0 führt **Download öffnen** im Hinweis beim Start zur Seite
 
 ### Version und Updates ab v0.7.0
 
-**Umstieg auf v0.11.0.** Ab v0.7.0 kannst du das Update direkt in der App installieren, sobald es auf GitHub verfügbar ist. Bei älteren Versionen schließt du die App, sicherst die bisherige EXE und ersetzt sie durch den [aktuellen Windows-Download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Prüfe vor dem Wechsel die Versionsnummer unter [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases).
+**Umstieg auf v0.12.0.** Ab v0.7.0 kannst du das Update direkt in der App installieren, sobald es auf GitHub verfügbar ist. Bei älteren Versionen schließt du die App, sicherst die bisherige EXE und ersetzt sie durch den [aktuellen Windows-Download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Prüfe vor dem Wechsel die Versionsnummer unter [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases).
 
 Unten rechts zeigt **Über** die laufende Version an. Klicke darauf, um **Über FX Brush Viewer** zu öffnen. Dort findest du die neueste stabile Version, die Versionshistorie, GitHub und die MIT-Lizenz. Die Historie und die Lizenz sind auch offline verfügbar. **Nach Updates suchen** wiederholt die GitHub-Abfrage und meldet Verbindungsfehler.
 
@@ -30,11 +30,11 @@ Der Ordner muss beschreibbar sein. Fehlt eine prüfbare EXE oder funktioniert de
 
 ![Über FX Brush Viewer mit laufender Version, Update-Suche und Versionshistorie](docs/screenshots/ueber.png)
 
-*Beispiel mit simulierter Update-Antwort für v0.11.0. Die neueste stabile Version richtet sich nach dem letzten GitHub-Release.*
+*Beispiel mit simulierter Update-Antwort für v0.12.0. Die neueste stabile Version richtet sich nach dem letzten GitHub-Release.*
 
 ## Atelier-Oberfläche
 
-Beide Galerieansichten zeigen dieselbe ABR-Sammlung in FX Brush Viewer v0.11.0.
+Beide Galerieansichten zeigen dieselbe ABR-Sammlung in FX Brush Viewer v0.12.0.
 
 ### Hell
 
@@ -94,7 +94,7 @@ Unter **Über** siehst du deine Version. Ab v0.9.0 kannst du Rasterspitzen über
 3. Vergleiche die Werte für Photoshop und Krita. Bei einem Doppelpinsel bleibt nur die Hauptspitze erhalten. Unten siehst du für alle angehakten Vorgaben, wie viele Werte angenähert, ausgelassen oder nicht erkannt wurden. Halte den Mauszeiger über die Zahlen, um die betroffenen Eigenschaften zu sehen. Bestätige die Einschränkungen für die gesamte Auswahl. Änderst du die Auswahl, musst du sie erneut bestätigen.
 4. Speichere eine einzelne Vorgabe als `.kpp` oder eine Sammlung als `.bundle`. Importiere in Krita die KPP über die Ressourcenverwaltung oder das Bundle über **Einstellungen → Ressourcenbibliotheken verwalten**. Wähle die Vorgabe im Pinselmenü und zeichne einen Probestrich.
 
-**Dynamik im Entwicklungsstand.** FX nähert Größen- und Winkelvariation sowie Streuung bis 500 % an. Bei Stiftdruck berücksichtigt FX lesbare Mindestwerte für Größe und Deckkraft. Der Farbfluss bleibt konstant. Prüfe die Wirkung in Krita mit leichtem und kräftigem Druck.
+**Dynamik ab v0.12.0.** FX nähert Größen- und Winkelvariation sowie Streuung bis 500 % an. Bei Stiftdruck berücksichtigt FX lesbare Mindestwerte für Größe und Deckkraft. Der Farbfluss bleibt konstant. Prüfe die Wirkung in Krita mit leichtem und kräftigem Druck.
 
 **Berechnete Spitzen.** In Krita kannst du die Form bearbeiten. FX überträgt Durchmesser, Rundheit, Winkel und Abstand. Die Härte wird angenähert. Prüfe deshalb den Rand des Abdrucks mit einem Probestrich. Fehlen notwendige Formwerte oder ist eine Bildmaske nicht eindeutig zugeordnet, bleibt die Vorgabe gesperrt.
 
