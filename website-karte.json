@@ -122,8 +122,8 @@
         "en": "Will my Photoshop brush look the same in Krita?"
       },
       "antwort": {
-        "de": "Der Strich kann abweichen. Ab v0.10.0 kannst du auch berechnete runde und elliptische Spitzen in Krita weiterbearbeiten. FX nähert die Härte und Druckverläufe an. Der Entwicklungsstand berücksichtigt auch Mindestwerte, Größen- und Winkelvariation sowie Streuung bis 500 %. Zweitspitzen und Texturen entfallen. Prüfe das Ergebnis mit einem Probestrich.",
-        "en": "The stroke may look different. Starting with v0.10.0, you can edit computed round and elliptical tips in Krita. FX approximates hardness and pressure response. The development build also accounts for minimum values, size and angle jitter and scatter up to 500%. Secondary tips and textures are omitted. Try a test stroke to check the result."
+        "de": "Der Strich kann abweichen. Ab v0.10.0 kannst du auch berechnete runde und elliptische Spitzen in Krita weiterbearbeiten. FX nähert die Härte und Druckverläufe an. Ab v0.12.0 berücksichtigt FX auch Mindestwerte, Größen- und Winkelvariation sowie Streuung bis 500 %. Zweitspitzen und Texturen entfallen. Prüfe das Ergebnis mit einem Probestrich.",
+        "en": "The stroke may look different. Starting with v0.10.0, you can edit computed round and elliptical tips in Krita. FX approximates hardness and pressure response. From v0.12.0, FX also accounts for minimum values, size and angle jitter and scatter up to 500%. Secondary tips and textures are omitted. Try a test stroke to check the result."
       }
     },
     {
