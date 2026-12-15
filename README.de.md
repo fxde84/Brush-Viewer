@@ -6,7 +6,7 @@
 
 ## Download
 
-[Neu in v0.12.0 und Hinweise zum Umstieg](docs/v0.12.0.md#deutsch)
+[Neu in v0.13.0 und Hinweise zum Umstieg](docs/v0.13.0.md#deutsch)
 
 **[FX Brush Viewer für Windows herunterladen](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe)** · [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases)
 
@@ -18,7 +18,7 @@ In v0.5.1 und v0.6.0 führt **Download öffnen** im Hinweis beim Start zur Seite
 
 ### Version und Updates ab v0.7.0
 
-**Umstieg auf v0.12.0.** Ab v0.7.0 kannst du das Update direkt in der App installieren, sobald es auf GitHub verfügbar ist. Bei älteren Versionen schließt du die App, sicherst die bisherige EXE und ersetzt sie durch den [aktuellen Windows-Download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Prüfe vor dem Wechsel die Versionsnummer unter [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases).
+**Umstieg auf v0.13.0.** Ab v0.7.0 kannst du das Update direkt in der App installieren, sobald es auf GitHub verfügbar ist. Bei älteren Versionen schließt du die App, sicherst die bisherige EXE und ersetzt sie durch den [aktuellen Windows-Download](https://github.com/fxde84/Brush-Viewer/releases/latest/download/FX-Brush-Viewer.exe). Prüfe vor dem Wechsel die Versionsnummer unter [Alle Releases](https://github.com/fxde84/Brush-Viewer/releases).
 
 Unten rechts zeigt **Über** die laufende Version an. Klicke darauf, um **Über FX Brush Viewer** zu öffnen. Dort findest du die neueste stabile Version, die Versionshistorie, GitHub und die MIT-Lizenz. Die Historie und die Lizenz sind auch offline verfügbar. **Nach Updates suchen** wiederholt die GitHub-Abfrage und meldet Verbindungsfehler.
 
@@ -30,11 +30,11 @@ Der Ordner muss beschreibbar sein. Fehlt eine prüfbare EXE oder funktioniert de
 
 ![Über FX Brush Viewer mit laufender Version, Update-Suche und Versionshistorie](docs/screenshots/ueber.png)
 
-*Beispiel mit simulierter Update-Antwort für v0.12.0. Die neueste stabile Version richtet sich nach dem letzten GitHub-Release.*
+*Beispiel mit simulierter Update-Antwort für v0.13.0. Die neueste stabile Version richtet sich nach dem letzten GitHub-Release.*
 
 ## Atelier-Oberfläche
 
-Beide Galerieansichten zeigen dieselbe ABR-Sammlung in FX Brush Viewer v0.12.0.
+Beide Galerieansichten zeigen dieselbe ABR-Sammlung in FX Brush Viewer v0.13.0.
 
 ### Hell
 
@@ -81,7 +81,9 @@ Beim PNG-Import kannst du Farbe und Transparenz behalten, die Transparenz als De
 
 **Große ABR-Dateien.** FX prüft beim Öffnen die Masken und lädt die Bilder beim Blättern nach. Die Masken dürfen zusammen mehr als 512 MiB belegen. Über alle geöffneten Dateien hinweg zählen Spitzen und Vorgaben gemeinsam bis 20.000. Mit **Esc** kannst du den Import abbrechen. Lass die Datei am selben Ort. Wenn sie sich ändert, leere die Auswahl und öffne sie erneut. Bereits ins eigene Pack übernommene Spitzen bleiben erhalten. Für Packs und die Krita-Ausgabe gelten weiterhin eigene Grenzen.
 
-**Texturen im Entwicklungsstand.** Klicke neben der ausgewählten Vorgabe auf das Muster, um es zu vergrößern. Mit **PNG** speicherst du die unveränderte Kachel. Beim [Krita-Export](docs/krita-export.de.md) übernimmt FX das Muster und nähert Größe, Tiefe, Umkehrung und Mischmodus an. Für große Muster wählt FX ein Bundle. Fehlt das Muster, zeigt der Dialog die Einschränkung an.
+**Texturen ab v0.13.0.** Klicke neben der ausgewählten Vorgabe auf das Muster, um es zu vergrößern. Mit **PNG** speicherst du die unveränderte Kachel. Beim [Krita-Export](docs/krita-export.de.md) übernimmt FX das Muster und nähert Größe, Tiefe, Umkehrung und Mischmodus an. Für große Muster wählt FX ein Bundle. Fehlt das Muster, zeigt der Dialog die Einschränkung an.
+
+![Pinselspitze und Leinwandtextur mit getrenntem PNG-Export](docs/screenshots/textur-de.png)
 
 **Zurück zu v0.7.0.** Schließe FX und sichere die aktuelle `library.json` separat. Stelle die Bibliothek aus der Sicherung vor der Umstellung als `library.json` wieder her, bevor du die frühere EXE startest. Falls der Sicherungsname schon vergeben war, trägt die neue Sicherung einen eindeutigen Zusatz. In der alten Kopie fehlen später hinzugefügte Favoriten und Schlagwörter.
 
