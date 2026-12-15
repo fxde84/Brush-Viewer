@@ -47,7 +47,7 @@ namespace BrushViewer
                     MessageBox.Show(window, reader.ReadToEnd(), AppText.Get("LicenseTitle"));
             };
 
-            foreach (var version in new[] { "0.12.0", "0.11.0", "0.10.0", "0.9.0", "0.8.0", "0.7.0", "0.6.0", "0.5.1", "0.5.0", "0.4.1", "0.4.0", "0.3.0", "0.1.1" })
+            foreach (var version in new[] { "0.13.0", "0.12.0", "0.11.0", "0.10.0", "0.9.0", "0.8.0", "0.7.0", "0.6.0", "0.5.1", "0.5.0", "0.4.1", "0.4.0", "0.3.0", "0.1.1" })
                 AddEntry("v" + version, "Changes" + version.Replace(".", ""));
             window.Loaded += async delegate { await DisplayAsync(startup ?? refresh()); };
         }
