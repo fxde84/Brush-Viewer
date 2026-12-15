@@ -20,6 +20,44 @@ For raster tips a single KPP embeds a GBR tip. A bundle can share one GBR tip ac
 
 **Kept** refers to the individual readable setting. Partial conversions require confirmation. FX selects a bundle when the combined decoded masks and texture exceed just under 12 MiB. The collection has a 512 MiB memory limit. Masks count per use and shared bundle PNG patterns count once per resource. Reopen any source that has changed by the time FX checks it on save.
 
+## 3.3a.5 · Comparison with v0.14.0
+
+**Technical testing in Krita is complete.** Direct comparison with Photoshop, a fully manual import and physical pen input remain pending. The measurements show how the brushes behave in Krita. They cannot establish equivalence with Photoshop.
+
+![Seven Krita brushes showing dabs, lines, curves, pressure ramps and repeated strokes](screenshots/krita-strokes-en.png)
+
+The chart displays sections of measured alpha channels as black on white at the same scale. **FXMinSize** changes size and **FXMinOpacity** changes opacity. The only difference between **FXMltp** and **FXDualPaper** is the added paper texture.
+
+### Import and restart
+
+On 15 December 2026 on Windows, the [released executable](https://github.com/fxde84/Brush-Viewer/releases/tag/v0.14.0) exported a bundle of 217 presets from six collections. Another 81 synthetic cases produced one KPP and a bundle containing 74 presets. The six blocked cases had a missing primary mask or invalid shape parameters. FX reopened all three files without resource warnings.
+
+An automated dialog test in Krita 5.3.5 used a fresh resource profile. It opened Manage Resources for the KPP and Manage Resource Libraries for the two bundles, using the Qt file chooser. The number of test presets increased from 0 to 1, then to 75 and finally to 292. After restart, all 292 could be selected and verified by filename.
+
+**High scatter remains an edge case.** 216 of the 217 collection brushes deposited paint on the first attempt. One dual brush needed eight attempts to reach an alpha sum of 255 across the entire layer, equivalent to just one fully opaque pixel. Try exporting without the second tip if strokes are blank. The dual brush section below reports the earlier comparison with the mask off.
+
+### Measurements
+
+Each test started on its own transparent 768 × 512 px RGBA/U8 layer with a 64 px brush. A line from (256, 256) to (257, 256) represents a single dab. The straight line ends at (512, 256). The quadratic curve has the same endpoints as the straight line and a control point at (384, 96). Simulated pressure is 100% except for the ramp from 10 to 100%. The repeated stroke draws two lines on the same layer. Alpha sum adds all opacity values from 0 to 255. Coverage counts pixels with nonzero opacity.
+
+| Property | Result |
+| --- | --- |
+| Shape | The principal axes of FXTurn and FXBack measured +30.03° and −30.03°. Both axis ratios measured 0.494 against a target of 0.50. The calculation weights pixel positions by opacity. |
+| Size | FXMinSize covered 3,846 pixels on the straight line and 3,254 on the pressure ramp. |
+| Opacity | FXMinOpacity covered 3,846 pixels in both cases. Alpha sum fell from 918,852 to 558,490. FXOff stayed at 918,852. |
+| Distribution | FXSpace50 placed eight dabs along the line. Random controls vary position, shape or orientation. The single dab for FXClamp from dual.abr was blank on the second run. |
+| Texture | FXPaper repeated its stripes every 16 px. A second pass increased the line’s alpha sum from 1,426,350 to 1,782,330. |
+| Combination | Adding a texture to the dual brush reduced the curve’s alpha sum from 3,573,931 to 2,735,056. |
+
+All 75 controls went through the five tests twice, with a restart between runs. For 61 presets without random controls, all 305 alpha channels matched by SHA-256. For 14 randomized presets, 69 of 70 measurements differed. Distributions across multiple strokes are more informative for these brushes than individual checksums.
+
+### Repeat the tests
+
+1. After building, run `powershell.exe -STA -NoProfile -ExecutionPolicy Bypass -File tests/Export-KritaChecks.ps1` from the project directory. To use the released version, add `-Executable` with its path. The [export script](../tests/Export-KritaChecks.ps1) writes both synthetic files to `dist/krita-checks`. For another export, choose a new folder with `-Destination`.
+2. In a clean Krita test profile, import `fxSingle.kpp` through **Manage Resources** and `Controls.bundle` through **Manage Resource Libraries**. Restart Krita. All 75 control presets should be available. In particular, check the texture of FXDualPaper from the individual file.
+3. Open and run [krita-strokes.py](../tests/krita-strokes.py) in Krita’s Scripter. The script selects the test brushes in sequence and prints the temporary folder containing `results.csv`. The CSV contains 375 rows of measurements and checksums. Restart and repeat. These controls do not require the 217 collection presets.
+4. For the pending physical pen test, draw three slow strokes each with FXMinSize and FXMinOpacity, increasing pressure from light to firm. Record the device, driver and pressure curve. For the Photoshop comparison, use the same source presets and paths, save transparent original strokes and assess shape, opacity, distribution and texture separately.
+
 ## Dual brushes · local verification on 15 December 2026
 
 **Use second tip as a mask** applies to the current preset. The preview still shows the main tip. FX writes both tips to the KPP or bundle. The second tip scales with the first and retains separate angle and spacing settings. Computed masks use roundness and approximate hardness. For unresolved tips, invalid shapes or unknown modes, FX offers the main tip with a warning. A readable texture remains active even without the mask.
