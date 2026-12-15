@@ -15,10 +15,37 @@ For raster tips a single KPP embeds a GBR tip. A bundle can share one GBR tip ac
 | Diameter and angle | For raster tips, the longer side determines the scale. Original size and 0° are the defaults for missing or invalid values. Angles are converted to radians. Visual correspondence with Photoshop remains unverified. |
 | Pressure | Recognized pen pressure drives size and opacity using a linear approximation with readable minima. Custom curves, opacity jitter and flow dynamics are omitted. |
 | Random variation per dab | FX approximates size and angle jitter and scatter across the path or along both axes. Scatter is capped at 500%. The count stays at one dab per step. |
-| Other settings | Secondary tips and the roundness and hardness of raster tips are not transferred separately. Dual brushes paint with the primary tip alone. Unrecognized fields are flagged. |
-| Blocked presets | Missing and ambiguous image masks remain blocked. Computed tips require a diameter of 1 to 10,000 pixels, positive roundness, a valid angle and valid hardness. |
+| Other settings | Raster roundness and hardness are not transferred separately. Unrecognized fields are flagged. |
+| Blocked presets | Missing and ambiguous main masks remain blocked. Computed tips require a diameter of 1 to 10,000 pixels, positive roundness, a valid angle and valid hardness. |
 
-**Kept** refers to the individual readable setting. Partial conversions require confirmation. FX selects a bundle when the combined decoded mask and texture exceed just under 12 MiB. The collection has a 512 MiB memory limit. Masks count per use and shared bundle PNG patterns count once per resource. Reopen any source that has changed by the time FX checks it on save.
+**Kept** refers to the individual readable setting. Partial conversions require confirmation. FX selects a bundle when the combined decoded masks and texture exceed just under 12 MiB. The collection has a 512 MiB memory limit. Masks count per use and shared bundle PNG patterns count once per resource. Reopen any source that has changed by the time FX checks it on save.
+
+## Dual brushes · local verification on 15 December 2026
+
+**Use second tip as a mask** applies to the current preset. The preview still shows the main tip. FX writes both tips to the KPP or bundle. The second tip scales with the first and retains separate angle and spacing settings. Computed masks use roundness and approximate hardness. For unresolved tips, invalid shapes or unknown modes, FX offers the main tip with a warning. A readable texture remains active even without the mask.
+
+Krita’s [masked brush](https://docs.krita.org/en/reference_manual/brushes/brush_settings/masked_brush.html) uses Wash mode. Paint buildup and opacity can differ. FX limits secondary scatter to 500% and transfers the axis selection. Random flipping is approximated horizontally. For multiple dabs FX divides spacing by the mean count with a 1% spacing floor. Count jitter therefore affects average density. Individual dab groups and additional controls are omitted. High scatter can prevent the tips from overlapping. Try longer strokes or turn off the mask.
+
+Six ABR files supplied 142 active dual brushes with 126 raster masks and 16 computed masks. 84 also use a texture. Column n counts presets per mode. α is the sum of 8-bit alpha values for each control dab in [dual.abr](../tests/dual.abr). Krita 5.3.5 on Windows drew on a blank RGBA/U8 layer at 64 px and full simulated pressure from (512, 512) to (513, 512).
+
+| ABR | Krita | n | α |
+| --- | --- | ---: | ---: |
+| `Mltp` | `multiply` | 2 | 209554 |
+| `Drkn` | `darken` | 8 | 247566 |
+| `Ovrl` | `overlay` | 6 | 418170 |
+| `CBrn` | `burn` | 29 | 288392 |
+| `linearBurn` | `linear_burn` | 5 | 172126 |
+| `hardMix` | `hard_mix_photoshop` | 88 | 423300 |
+| `linearHeight` | `hard_mix_softer_photoshop` * | 4 | 439020 |
+
+\* Krita 5.3.5 supports linear height only for textures. FX uses a clamped linear ramp as a labeled fallback for the mask. This leaves the texture available for the paper pattern.
+
+- The baseline α was 467816, compared with 279830 for texture alone, 209554 for the multiply mask alone and 119926 for both.
+- At 10, 25, 50, 75 and 100% pressure, α remained constant without pressure control. With opacity pressure enabled, α increased from 21098 to 209554. The second tip had no additional pressure curve.
+- Sets of 32 dabs showed both mirror orientations and variation in scatter. On a 256 px stroke, α increased from 2948304 to 3223388 with three dabs per interval instead of one.
+- 36 deterministic samples matched pixel for pixel between KPP, bundle and bundle after restart. FX reopened all 217 presets without resource warnings. Drawing tests used isolated resource folders. Menu import, a physical pen and comparison with Photoshop remain pending.
+
+**High-scatter limitation.** At 64 px with a 256 px stroke, 216 of 217 presets deposited paint within 32 attempts. After restart the remaining preset produced an alpha sum of only 255 on attempt 20. In a separate check of that dual brush (hard mix, small secondary tip, scatter on both tips), 62 of 64 strokes were blank. All 64 strokes painted with the mask off. Export without the mask for this combination.
 
 ## Textures · local verification on 15 December 2026
 

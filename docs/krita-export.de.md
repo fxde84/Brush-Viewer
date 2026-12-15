@@ -15,10 +15,37 @@ Bei Rasterspitzen enthält eine einzelne KPP die eingebettete GBR-Spitze. Ein Bu
 | Durchmesser und Winkel | Bei Rasterspitzen bestimmt die längere Kante den Maßstab. Ohne nutzbaren Wert gelten die Originalgröße und 0°. FX wandelt Winkel in Bogenmaß um. Die visuelle Entsprechung in Photoshop ist offen. |
 | Druck | Größe und Deckkraft folgen bei erkanntem Stiftdruck einer linearen Annäherung mit lesbarem Minimum. Eigene Druckkurven, Deckkraftzufall und Flussdynamik entfallen. |
 | Zufall pro Abdruck | FX nähert Größen- und Winkelvariation sowie Streuung quer zur Bahn oder auf beiden Achsen an. Streuung ist auf 500 % begrenzt. Die Anzahl bleibt bei einem Abdruck pro Schritt. |
-| Weitere Einstellungen | Zweitspitzen sowie Rundheit und Härte von Rasterspitzen werden nicht separat übertragen. Bei aktiven Doppelpinseln malt nur die Hauptspitze. Unbekannte Felder bleiben als Unsicherheit ausgewiesen. |
-| Gesperrte Vorgaben | Fehlende oder mehrdeutige Bildmasken bleiben gesperrt. Berechnete Spitzen brauchen Durchmesser (1 bis 10.000 Pixel), positive Rundheit, Winkel und Härte im gültigen Bereich. |
+| Weitere Einstellungen | Rundheit und Härte von Rasterspitzen werden nicht separat übertragen. Unbekannte Felder bleiben als Unsicherheit ausgewiesen. |
+| Gesperrte Vorgaben | Fehlende oder mehrdeutige Hauptmasken bleiben gesperrt. Berechnete Spitzen brauchen Durchmesser (1 bis 10.000 Pixel), positive Rundheit, Winkel und Härte im gültigen Bereich. |
 
-**Übernommen** bezieht sich auf den jeweiligen lesbaren Wert. Für eingeschränkte Einträge ist eine Bestätigung erforderlich. Bei mehr als knapp 12 MiB für Maske und Textur zusammen (dekodierte Bilddaten) wählt FX ein Bundle. Für die Sammlung gilt ein Speicherlimit von 512 MiB. Masken zählen pro Verwendung, gemeinsam genutzte PNG-Muster im Bundle einmal pro Ressource. Ändert sich eine Quelldatei vor der Prüfung beim Speichern, muss sie neu geöffnet werden.
+**Übernommen** bezieht sich auf den jeweiligen lesbaren Wert. Für eingeschränkte Einträge ist eine Bestätigung erforderlich. Bei mehr als knapp 12 MiB für beide Masken und Textur zusammen (dekodierte Bilddaten) wählt FX ein Bundle. Für die Sammlung gilt ein Speicherlimit von 512 MiB. Masken zählen pro Verwendung, gemeinsam genutzte PNG-Muster im Bundle einmal pro Ressource. Ändert sich eine Quelldatei vor der Prüfung beim Speichern, muss sie neu geöffnet werden.
+
+## Doppelpinsel · lokale Prüfung vom 15. Dezember 2026
+
+**Zweite Spitze als Maske verwenden** gilt für die aktuelle Vorgabe. Die Vorschau zeigt weiterhin die Hauptspitze. FX schreibt beide Spitzen in die KPP oder ins Bundle. Die zweite Spitze folgt der Größe der ersten. Ihr Winkel und Abstand werden getrennt gespeichert. Berechnete Masken verwenden Rundheit und angenäherte Härte. Bei fehlender Zuordnung, ungültiger Form oder unbekanntem Modus bietet FX die Hauptspitze mit Verlusthinweis an. Eine lesbare Textur bleibt auch ohne Maske aktiv.
+
+Kritas [Maskenpinsel](https://docs.krita.org/en/reference_manual/brushes/brush_settings/masked_brush.html) arbeitet im Modus Wash. Farbauftrag und Deckkraft können abweichen. FX begrenzt die Streuung der zweiten Spitze auf 500 % und übernimmt die Achsenwahl. Zufälliges Spiegeln wird horizontal angenähert. Für mehrere Abdrücke teilt FX den Abstand durch die mittlere Anzahl und begrenzt ihn auf mindestens 1 %. Zufall bei der Anzahl beeinflusst damit die mittlere Dichte. Einzelne Abdruckgruppen und zusätzliche Steuerungen werden nicht nachgebildet. Bei hoher Streuung können sich die beiden Spitzen verfehlen. Prüfe längere Striche und schalte bei Bedarf die Maske aus.
+
+Aus sechs ABR-Dateien stammen 142 aktive Doppelpinsel mit 126 Rastermasken und 16 berechneten Masken. 84 enthalten zusätzlich eine Textur. Die Spalte n zählt die Vorgaben je Modus. α ist die Summe der 8-Bit-Deckkraftwerte des jeweiligen Kontrollabdrucks aus [dual.abr](../tests/dual.abr). Krita 5.3.5 unter Windows zeichnete auf einer leeren RGBA/U8-Ebene bei 64 px und vollem simuliertem Druck von (512, 512) nach (513, 512).
+
+| ABR | Krita | n | α |
+| --- | --- | ---: | ---: |
+| `Mltp` | `multiply` | 2 | 209554 |
+| `Drkn` | `darken` | 8 | 247566 |
+| `Ovrl` | `overlay` | 6 | 418170 |
+| `CBrn` | `burn` | 29 | 288392 |
+| `linearBurn` | `linear_burn` | 5 | 172126 |
+| `hardMix` | `hard_mix_photoshop` | 88 | 423300 |
+| `linearHeight` | `hard_mix_softer_photoshop` * | 4 | 439020 |
+
+\* Lineare Höhe ist in Krita 5.3.5 nur für die Textur verfügbar. Für die Maskenwirkung verwendet FX einen als Ersatz ausgewiesenen linearen Übergang mit begrenzten Werten. Die Textur bleibt frei für das Papiermuster.
+
+- Ohne Maske und Textur betrug α 467816, nur mit Textur 279830, nur mit der multiplizierenden Maske 209554 und mit beiden 119926.
+- Bei 10, 25, 50, 75 und 100 % Druck blieb α ohne Drucksteuerung konstant. Mit Deckkraftsteuerung stieg α von 21098 auf 209554. Die zweite Spitze erhielt keine zusätzliche Druckkurve.
+- Je 32 Abdrücke zeigten beide Spiegelrichtungen und unterschiedliche Streuungen. Bei 256 px Strichlänge stieg α mit drei statt einem Abdruck pro Intervall von 2948304 auf 3223388.
+- 36 deterministische Messungen stimmten pixelgenau zwischen KPP, Bundle und Bundle nach Neustart überein. Alle 217 Vorgaben ließen sich in FX ohne Ressourcenwarnung wieder öffnen. Die Zeichenprobe verwendete isolierte Ressourcenordner. Menüimport, physischer Stift und Vergleich mit Photoshop stehen aus.
+
+**Grenzfall bei starker Streuung.** Bei 64 px und 256 px Strichlänge hinterließen 216 von 217 Vorgaben innerhalb von 32 Versuchen Farbe. Nach dem Neustart erreichte die übrige Vorgabe im 20. Versuch nur einen Alpha-Summenwert von 255. Bei einer Gegenprobe mit diesem Doppelpinsel (Hart mischen, kleine zweite Spitze, Streuung beider Spitzen) blieben 62 von 64 Strichen leer. Ohne Maske zeichneten alle 64 Striche. Für diese Kombination empfiehlt sich der Export ohne Maske.
 
 ## Texturen · lokale Prüfung vom 15. Dezember 2026
 

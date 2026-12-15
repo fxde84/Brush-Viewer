@@ -29,6 +29,7 @@ namespace BrushViewer
             {
                 case "textureScale": case "textureDepth": case "InvT": case "textureBlendMode":
                 case "Brsh": case "Nm  ": case "sampledData": case "Txtr": case "Idnt":
+                case "BlnM": case "Flip": case "flipX": case "flipY": case "countDynamics":
                 case "dualBrush": case "useDualBrush": case "useTexture": case "useTipDynamics":
                 case "opVr": case "prVr": case "usePaintDynamics":
                 case "useScatter": case "bothAxes": case "szVr": case "angleDynamics":
@@ -172,7 +173,7 @@ namespace BrushViewer
     internal sealed class AbrBrush : PresetCard<AbrResource>
     {
         internal int Depth;
-        internal readonly string TextureBlend;
+        internal readonly string TextureBlend, DualBlend;
         internal readonly bool Unread, GeneratedName;
         private readonly AbrLibrary library;
         private readonly string identity;
@@ -255,8 +256,31 @@ namespace BrushViewer
             }
             if (dual != null && dual.Active("useDualBrush"))
             {
-                Measure(dual.Child("Brsh"), "Spcn", "#Prc", "AbrSecondSpacing", 0, 1000);
-                Measure(dual.Child("Brsh"), "Dmtr", "#Pxl", "AbrSecondSize", 0, 100000);
+                DualBlend = dual.Text("BlnM");
+                var second = dual.Child("Brsh");
+                Measure(second, "Spcn", "#Prc", "AbrSecondSpacing", 0, 1000);
+                Measure(second, "Dmtr", "#Pxl", "AbrSecondSize", 0, 100000);
+                Measure(second, "Angl", "#Ang", "AbrSecondAngle", -360, 360);
+                Measure(second, "Rndn", "#Prc", "AbrSecondRoundness", 0, 100);
+                Measure(second, "Hrdn", "#Prc", "AbrSecondHardness", 0, 100);
+                Flag(second, "Intr", "AbrSecondInterval");
+                Flag(second, "flipX", "AbrSecondX");
+                Flag(second, "flipY", "AbrSecondY");
+                Flag(dual, "Flip", "AbrSecondFlip");
+                if (dual.Active("useScatter"))
+                {
+                    Flag(dual, "bothAxes", "AbrSecondAxes");
+                    Unread |= !ReadVariation(dual.Child("scatterDynamics"), "AbrSecondScatter", "AbrSecondScatterControl", 1000);
+                    Unread |= !ReadVariation(dual.Child("countDynamics"), "AbrSecondJitter", "AbrSecondCountControl", 100);
+                    object count = dual.Get("Cnt ");
+                    if (count is double || count is int)
+                    {
+                        double n = Convert.ToDouble(count);
+                        if (n >= 1 && n <= 16 && n == Math.Truncate(n))
+                            Settings.Add(new BrushSetting("AbrSecondCount", n, "", "dualBrush/Cnt "));
+                        else Unread = true;
+                    }
+                }
             }
         }
 

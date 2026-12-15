@@ -39,9 +39,23 @@ namespace BrushViewer
             first.Include = initial >= 0 && first.Available;
             single.IsChecked = true;
             rows.ItemsSource = plans;
+            var mask = Get<CheckBox>("UseMask");
+            mask.Click += delegate
+            {
+                int index = rows.SelectedIndex;
+                if (index < 0 || !plans[index].CanMask) return;
+                plans[index] = plans[index].WithMask(mask.IsChecked == true);
+                rows.Items.Refresh();
+                rows.SelectedIndex = index;
+                rows.ScrollIntoView(plans[index]);
+                Update();
+            };
             rows.SelectionChanged += delegate
             {
                 var current = rows.SelectedItem as KritaPlan;
+                mask.Visibility = current != null && current.CanMask ? Visibility.Visible : Visibility.Collapsed;
+                mask.IsChecked = current != null && current.Second != null;
+                UpdateNotice();
                 Get<ItemsControl>("Details").ItemsSource = current == null ? null : current.Fields;
                 Get<ScrollViewer>("Scroll").ScrollToTop();
             };
@@ -90,6 +104,14 @@ namespace BrushViewer
             Update();
         }
 
+        private bool largeSelection;
+
+        private void UpdateNotice()
+        {
+            Get<TextBlock>("Notice").Text = (largeSelection ? AppText.Get("ConvertTooBig") + " " : "") +
+                AppText.Get(Get<CheckBox>("UseMask").IsChecked == true ? "ConvertMaskNotice" : "ConvertNotice");
+        }
+
         private void Update(bool changed = true)
         {
             var selected = plans.Where(p => p.Include).ToArray();
@@ -97,7 +119,8 @@ namespace BrushViewer
             bool large = selected.Length == 1 && selected[0].EmbeddedBytes > KritaExport.MaxEmbedded;
             single.IsEnabled = selected.Length == 1 && !large;
             if (!single.IsEnabled) Get<RadioButton>("Bundle").IsChecked = true;
-            Get<TextBlock>("Notice").Text = (large ? AppText.Get("ConvertTooBig") + " " : "") + AppText.Get("ConvertNotice");
+            largeSelection = large;
+            UpdateNotice();
             Get<TextBlock>("Summary").Text = AppText.Get("ConvertSummary", selected.Length, limited, plans.Count(p => !p.Available));
             if (changed)
             {

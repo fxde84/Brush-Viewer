@@ -41,7 +41,7 @@ namespace BrushViewer
             // Masks are charged per use. Bundle patterns are shared by the reader.
             var papers = plans.Select(p => p.Paper).Where(t => t != null).Distinct().ToArray();
             if ((!bundle && plans[0].EmbeddedBytes > MaxEmbedded) ||
-                plans.Length * 2 + papers.Length + 4 > BrushPack.MaxTips ||
+                plans.Length * 2 + plans.Count(p => p.Second != null) + papers.Length + 4 > BrushPack.MaxTips ||
                 papers.Sum(t => t.PixelBytes) + plans.Sum(p => p.MaskBytes + 200 * 200 * 4) >= BrushPack.MaxBytes)
                 throw Limit();
             BrushImages.SaveOutput(path, overwrite, output =>
@@ -50,8 +50,12 @@ namespace BrushViewer
                 else
                 {
                     byte[] data = plans[0].Computed ? null : MaskData(plans[0].Mask);
+                    var second = plans[0].SecondTip;
+                    byte[] extra = second == null ? null : second == plans[0].Mask ? data : MaskData(second);
+                    string secondId = extra == null ? null : Id(extra);
+                    string primaryId = data == null ? null : Id(data);
                     byte[] paper = plans[0].Paper == null ? null : PaperData(plans[0].Paper);
-                    byte[] preset = Preset(plans[0], data == null ? null : Id(data), data,
+                    byte[] preset = Preset(plans[0], primaryId, data, secondId, secondId == primaryId ? null : extra,
                         paper == null ? null : Id(paper), paper);
                     output.Write(preset, 0, preset.Length);
                 }
@@ -117,17 +121,17 @@ namespace BrushViewer
                     foreach (var p in plans)
                     {
                         token.ThrowIfCancellationRequested();
-                        string id = null;
-                        if (!p.Computed && !ids.TryGetValue(p.Mask, out id))
+                        foreach (var tip in new[] { p.Mask, p.SecondTip })
                         {
-                            var bytes = MaskData(p.Mask);
-                            id = Id(bytes);
-                            ids.Add(p.Mask, id);
-                            if (included.Add(id))
+                            if (tip == null || ids.ContainsKey(tip)) continue;
+                            var bytes = MaskData(tip);
+                            string brushId = Id(bytes);
+                            ids.Add(tip, brushId);
+                            if (included.Add(brushId))
                             {
-                                string file = "brushes/" + FileName(id);
+                                string file = "brushes/" + FileName(brushId);
                                 zip.Add(file, bytes, bytes.Length);
-                                Entry(xml, "brushes", file, id);
+                                Entry(xml, "brushes", file, brushId);
                             }
                         }
                         string paperId = null;
@@ -143,7 +147,8 @@ namespace BrushViewer
                                 Entry(xml, "patterns", file, paperId);
                             }
                         }
-                        var data = Preset(p, id, null, paperId, null);
+                        var data = Preset(p, p.Mask == null ? null : ids[p.Mask], null,
+                            p.SecondTip == null ? null : ids[p.SecondTip], null, paperId, null);
                         string key = Id(data);
                         string member = "paintoppresets/fx" + key + ".kpp";
                         zip.Add(member, data, data.Length);
@@ -183,10 +188,11 @@ namespace BrushViewer
             xml.WriteEndElement();
         }
 
-        private static string BrushDefinition(KritaPlan p, string id)
+        private static string BrushDefinition(BrushTip tip, string id, double angle, double spacing,
+            double diameter, double ratio, double fade)
         {
-            double radians = p.Angle * Math.PI / 180;
-            if (p.Computed)
+            double radians = angle * Math.PI / 180;
+            if (tip == null)
             {
                 // Both fade axes follow ABR hardness. The two engines use different edge profiles.
                 return String.Format(CultureInfo.InvariantCulture,
@@ -194,13 +200,13 @@ namespace BrushViewer
                     "autoSpacingCoeff=\"1\" randomness=\"0\" density=\"1\" BrushVersion=\"2\">" +
                     "<MaskGenerator type=\"circle\" id=\"default\" spikes=\"2\" antialiasEdges=\"1\" " +
                     "diameter=\"{2:R}\" ratio=\"{3:R}\" hfade=\"{4:R}\" vfade=\"{4:R}\"/></Brush>",
-                    p.Spacing / 100, radians, p.Diameter, p.Ratio, p.Fade);
+                    spacing / 100, radians, diameter, ratio, fade);
             }
             return String.Format(CultureInfo.InvariantCulture,
                     "<Brush type=\"gbr_brush\" filename=\"{0}\" md5sum=\"{1}\" spacing=\"{2:R}\" angle=\"{3:R}\" scale=\"{4:R}\" " +
                     "useAutoSpacing=\"0\" autoSpacingCoeff=\"1\" brushApplication=\"0\" BrushVersion=\"2\" ColorAsMask=\"1\"/>",
-                    FileName(id), id, p.Spacing / 100, radians,
-                    p.Diameter / Math.Max(p.Mask.Width, p.Mask.Height));
+                    FileName(id), id, spacing / 100, radians,
+                    diameter / Math.Max(tip.Width, tip.Height));
         }
 
         private static string Sensor(string id, double floor, double ceiling, bool child = false)
@@ -250,6 +256,44 @@ namespace BrushViewer
             }
         }
 
+        private static void Masking(XmlWriter xml, KritaPlan p, string id)
+        {
+            var m = p.Second;
+            const string prefix = "MaskingBrush/Preset/";
+            Param(xml, "PaintOpAction", "2"); // Wash
+            Param(xml, "MaskingBrush/Enabled", "true");
+            Param(xml, "MaskingBrush/MaskingCompositeOp", m.Mode, true);
+            Param(xml, "MaskingBrush/UseMasterSize", "true");
+            Param(xml, "MaskingBrush/MasterSizeCoeff", XmlConvert.ToString(m.Diameter / p.Diameter));
+            Param(xml, prefix + "paintop", "paintbrush", true);
+            Param(xml, prefix + "brush_definition", BrushDefinition(m.Tip, id, m.Angle, m.Spacing,
+                m.Diameter, m.Ratio, m.Fade), true);
+            foreach (string option in new[] { "Opacity", "Flow", "Size" })
+            {
+                Param(xml, prefix + option + "Value", "1");
+                Param(xml, prefix + "Pressure" + option, "false");
+                Param(xml, prefix + option + "UseCurve", "false");
+            }
+            if (m.Scatter > 0)
+            {
+                Param(xml, prefix + "PressureScatter", "true");
+                Param(xml, prefix + "ScatterUseCurve", "false");
+                Param(xml, prefix + "ScatterValue", XmlConvert.ToString(m.Scatter));
+                Param(xml, prefix + "Scattering/AxisX", XmlConvert.ToString(m.BothAxes));
+                Param(xml, prefix + "Scattering/AxisY", "true");
+            }
+            if (m.Flip || m.X || m.Y)
+            {
+                Param(xml, prefix + "PressureMirror", "true");
+                Param(xml, prefix + "HorizontalMirrorEnabled", XmlConvert.ToString(m.Flip || m.X));
+                Param(xml, prefix + "VerticalMirrorEnabled", XmlConvert.ToString(!m.Flip && m.Y));
+                Param(xml, prefix + "MirrorValue", "1");
+                Param(xml, prefix + "MirrorUseCurve", XmlConvert.ToString(m.Flip));
+                Param(xml, prefix + "MirrorUseSameCurve", "false");
+                if (m.Flip) Param(xml, prefix + "MirrorSensor", Sensor("fuzzy", 0, 1), true);
+            }
+        }
+
         private static void Resource(XmlWriter xml, string type, string file, string name, string id, byte[] bytes)
         {
             xml.WriteStartElement("resource");
@@ -280,7 +324,8 @@ namespace BrushViewer
             Param(xml, "Texture/Strength/Value", XmlConvert.ToString(p.PaperStrength));
         }
 
-        private static byte[] Preset(KritaPlan p, string id, byte[] embedded, string paperId, byte[] paper)
+        private static byte[] Preset(KritaPlan p, string id, byte[] embedded,
+            string secondId, byte[] extra, string paperId, byte[] paper)
         {
             if ((embedded == null ? 0 : embedded.Length) + (paper == null ? 0 : paper.Length) > 12 * 1024 * 1024) throw Limit();
             var text = new StringBuilder();
@@ -289,22 +334,24 @@ namespace BrushViewer
                 xml.WriteStartElement("Preset");
                 xml.WriteAttributeString("name", p.Name);
                 xml.WriteAttributeString("paintopid", "paintbrush");
-                int count = (embedded == null ? 0 : 1) + (paper == null ? 0 : 1);
+                int count = (extra == null ? 0 : 1) + (embedded == null ? 0 : 1) + (paper == null ? 0 : 1);
                 xml.WriteAttributeString("embedded_resources", XmlConvert.ToString(count));
                 if (count != 0)
                 {
                     xml.WriteStartElement("resources");
                     if (embedded != null) Resource(xml, "brushes", FileName(id), MaskName(p.Mask), id, embedded);
+                    if (extra != null) Resource(xml, "brushes", FileName(secondId), MaskName(p.SecondTip), secondId, extra);
                     if (paper != null) Resource(xml, "patterns", PaperName(paperId), PaperName(paperId), paperId, paper);
                     xml.WriteEndElement();
                 }
                 Param(xml, "paintop", "paintbrush", true);
-                Param(xml, "brush_definition", BrushDefinition(p, id), true);
+                Param(xml, "brush_definition", BrushDefinition(p.Mask, id, p.Angle, p.Spacing, p.Diameter, p.Ratio, p.Fade), true);
                 Param(xml, "SizeValue", "1");
                 Param(xml, "FlowValue", "1");
                 Param(xml, "OpacityValue", "1");
                 // Krita can apply pressure to opacity or flow even when Pressure* is false.
                 Dynamics(xml, p);
+                if (p.Second != null) Masking(xml, p, secondId);
                 if (paperId != null) Texture(xml, p, paperId);
                 xml.WriteEndElement();
             }
