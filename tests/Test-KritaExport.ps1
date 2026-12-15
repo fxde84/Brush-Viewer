@@ -74,6 +74,65 @@ function Test-Dynamics {
         ([xml]$v.SizeSensor).params.id -eq 'sensorslist') 'sampled tip dynamics'
 }
 
+function Test-Dual {
+    $items = Get-Plans (Join-Path $PSScriptRoot 'dual.abr')
+    $bundle = "$directory\\dual.bundle"
+    Save-Selection $items $bundle $true
+    $loadPreset = $app.GetType('BrushViewer.KritaReader').GetMethod('Read',$static)
+    $lib = $loadPreset.Invoke($null,@($bundle))
+    Assert-Conversion ($lib.Presets.Count -eq 25 -and !$lib.Warnings.Count) 'dual bundle'
+    $archive = [IO.Compression.ZipFile]::OpenRead($bundle)
+    try {
+        Assert-Conversion (@($archive.Entries | Where-Object FullName -like 'brushes/*.gbr').Count -eq 2) 'shared secondary resources'
+    } finally { $archive.Dispose() }
+    $m = foreach ($item in $items) { Read-Dynamics $item }
+    $used = $planType.GetProperty('MaskBytes',$flags)
+    $embedded = $planType.GetProperty('EmbeddedBytes',$flags)
+    Assert-Conversion ($used.GetValue($items[13]) -eq 8192 -and $embedded.GetValue($items[13]) -eq 4096 -and
+        $embedded.GetValue($items[12]) -eq 9216) 'per-use mask budget and single-file deduplication'
+    $modes = 'multiply','darken','overlay','burn','linear_burn','hard_mix_photoshop','hard_mix_softer_photoshop'
+    $prefix = 'MaskingBrush/Preset/'
+    for ($i=0; $i -lt 7; $i++) {
+        $v = $m[$i]
+        Assert-Conversion ($v.'MaskingBrush/Enabled' -eq 'true' -and $v.PaintOpAction -eq '2' -and
+            $v.'MaskingBrush/MaskingCompositeOp' -ceq $modes[$i] -and $v.'MaskingBrush/UseMasterSize' -eq 'true' -and
+            $v.'MaskingBrush/MasterSizeCoeff' -eq '0.75' -and $v.brush_definition -ceq $m[7].brush_definition -and
+            $v[$prefix+'FlowUseCurve'] -eq 'false' -and $v[$prefix+'OpacityUseCurve'] -eq 'false') "mask mode $i"
+    }
+    Assert-Conversion ($fields.GetValue($items[6]).Source -like '*linearHeight*' -and
+        $fields.GetValue($items[6]).Target -like 'Ersatz *') 'explicit linear height approximation'
+    foreach ($i in 7,8,22,23,24) {
+        Assert-Conversion (!$m[$i].ContainsKey('MaskingBrush/Enabled')) 'no implicit mask'
+        if ($i -ge 22) {
+            Assert-Conversion ($fields.GetValue($items[$i]).Target -contains 'Nur Hauptspitze') 'missing mask fallback'
+        }
+    }
+    Assert-Conversion ($m[9].'Texture/Pattern/Enabled' -eq 'true' -and
+        $m[9][$prefix+'brush_definition'] -ceq $m[0][$prefix+'brush_definition'] -and
+        $m[10].PressureOpacity -eq 'true' -and $m[10][$prefix+'PressureOpacity'] -eq 'false') 'paper and pressure'
+    $shape = ([xml]$m[11][$prefix+'brush_definition']).Brush
+    Assert-Conversion ($shape.type -eq 'auto_brush' -and $shape.MaskGenerator.ratio -eq '0.5' -and
+        $shape.MaskGenerator.hfade -eq '0.4' -and [Math]::Abs([double]$shape.angle - [Math]::PI/6) -lt 1e-8) 'computed mask'
+    foreach ($i in 12,13) {
+        $null = Read-Dynamics $items[$i]
+        $single = $loadPreset.Invoke($null,@("$directory\\motion.kpp"))
+        $xml = $reader.Invoke($null,(,[IO.File]::ReadAllBytes("$directory\\motion.kpp")))
+        Assert-Conversion ($xml.GetAttribute('embedded_resources') -eq $(if ($i -eq 12) {3} else {1}) -and
+            !$single.Warnings.Count -and $single.Presets[0].Resources[-1].Embedded -and
+            [Convert]::ToBase64String($single.Presets[0].Resources[-1].Tip.Alpha) -ceq
+            [Convert]::ToBase64String($lib.Presets[$i].Resources[-1].Tip.Alpha)) 'shared or separate GBR and pattern'
+    }
+    Assert-Conversion ($m[14].'MaskingBrush/MasterSizeCoeff' -eq '0.375' -and
+        [Math]::Abs([double]([xml]$m[15][$prefix+'brush_definition']).Brush.angle - [Math]::PI/2) -lt 1e-8 -and
+        ([xml]$m[16][$prefix+'MirrorSensor']).params.id -eq 'fuzzy') 'relative size, rotation and flip'
+    Assert-Conversion ($m[17][$prefix+'ScatterValue'] -eq '0.35' -and !$m[17].PressureScatter -and
+        $m[17][$prefix+'Scattering/AxisX'] -eq 'false' -and $m[18][$prefix+'Scattering/AxisX'] -eq 'true' -and
+        $m[21][$prefix+'ScatterValue'] -eq '5') 'independent scatter'
+    foreach ($i in 19,20,21) {
+        Assert-Conversion (([xml]$m[$i][$prefix+'brush_definition']).Brush.spacing -eq @('0.1','0.15','0.01')[$i-19]) 'count and spacing'
+    }
+}
+
 function Test-Textures {
     $items = Get-Plans (Join-Path $PSScriptRoot 'paper.abr')
     $other = Get-Plans (Join-Path $PSScriptRoot 'paper-other.abr')
@@ -163,6 +222,7 @@ try {
     $reader = $app.GetType('BrushViewer.KritaPreset').GetMethod('Read',$static)
     Test-Dynamics
     Test-Textures
+    Test-Dual
     $archive = [IO.Compression.ZipFile]::OpenRead($autoSet)
     try {
         Assert-Conversion (!($archive.Entries | Where-Object FullName -like 'brushes/*')) 'no synthetic GBR'
@@ -363,6 +423,31 @@ try {
             }
             Save-Dialog $paperWindow "paper-$lang-$theme.png"
             $paperWindow.Close()
+            $duals = Get-Plans (Join-Path $PSScriptRoot 'dual.abr')
+            $dualDialog = $type.GetConstructors($flags)[0].Invoke(@($main,$duals,9,[Action[string]]{}))
+            $dualWindow = $type.GetField('window',$flags).GetValue($dualDialog)
+            $dualWindow.Show()
+            $dualWindow.UpdateLayout()
+            $toggle = $dualWindow.FindName('UseMask')
+            $label = if ($lang -eq 'de') { 'Zweite Spitze als Maske verwenden' } else { 'Use second tip as a mask' }
+            Assert-Conversion ($toggle.IsVisible -and $toggle.IsChecked -and $toggle.Content -ceq $label) 'mask choice'
+            $dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle,[Action]{})
+            $clock.Restart()
+            while ($clock.ElapsedMilliseconds -lt 150 -and $ScreenshotFolder) {
+                $dispatcher.Invoke([Windows.Threading.DispatcherPriority]::ApplicationIdle,[Action]{})
+                Start-Sleep -Milliseconds 10
+            }
+            Save-Dialog $dualWindow "dual-$lang-$theme.png"
+            Invoke-Click $dualWindow.FindName('Accept')
+            Invoke-Click $toggle
+            $v = Read-Dynamics $duals[9]
+            Assert-Conversion (!$v.'MaskingBrush/Enabled' -and $v.'Texture/Pattern/Enabled' -eq 'true' -and
+                !$dualWindow.FindName('Accept').IsChecked -and $duals[9].Include) 'optional primary with texture'
+            Invoke-Click $toggle
+            Assert-Conversion ((Read-Dynamics $duals[9]).'MaskingBrush/Enabled' -eq 'true') 'restore mask'
+            $dualWindow.FindName('Rows').SelectedIndex = 22
+            Assert-Conversion (!$toggle.IsVisible) 'unsupported mask'
+            $dualWindow.Close()
             $main.Close()
             "OK $lang $theme"
         }

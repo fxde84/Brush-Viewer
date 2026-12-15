@@ -23,7 +23,7 @@ First we close gaps in opening, managing and transferring brushes. Then we impro
 | Large ABR files | [Tested locally](abr-format-check.md) | Load masks on demand. Browse large collections, export individual tips at their original size and add them to packs. |
 | 3.3a.2 · Dynamics | [Implemented and tested locally](krita-export.en.md) | Size and angle jitter, scatter and pressure with minimum values measured in Krita. Physical stylus and Photoshop comparison pending. |
 | 3.3a.3 · Textures | [Implemented and tested locally](krita-export.en.md) | Resolved 118 pattern references. Verified preview, PNG export and texture effects in Krita. Direct Photoshop comparison pending. |
-| 3.3a.4 · Dual brushes | Planned | Test the secondary tip as a mask, including combinations with a texture. |
+| 3.3a.4 · Dual brushes | [Implemented and tested locally](krita-export.en.md) | 142 masking brushes, including 84 with a texture. Seven modes tested, with a fallback for linear height. One high-scatter case produces mostly blank strokes. Photoshop comparison and physical pen test pending. |
 | 3.3a.5 · Final verification | Planned | Test menu import and restart in Krita, physical stylus input and direct comparison with Photoshop. List pending checks separately. |
 | 3.3b · Krita → Photoshop | Planned | Investigate modern ABR output and reverse conversion after the extensions to 3.3a. |
 | 4 · Windows Explorer | Planned | Provide a separate, optional preview extension for `.abr` and `.brushset`. The portable EXE continues to work without the extension. |

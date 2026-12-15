@@ -82,6 +82,8 @@
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
               <TextBlock Text="{Binding File}" ToolTip="{Binding File}" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis"/>
+              <CheckBox x:Name="UseMask" Content="{DynamicResource ConvertUseMask}" Margin="0,3,0,0"
+                        Foreground="{DynamicResource Ink}" Visibility="Collapsed"/>
             </StackPanel>
           </DockPanel>
           <Border DockPanel.Dock="Bottom" Background="{DynamicResource WarningFill}" CornerRadius="6" Margin="0,10,0,0" Padding="10">

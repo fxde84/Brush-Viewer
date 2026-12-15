@@ -187,8 +187,8 @@ def textured(name, uid="paper", scale=100, depth=100, mode="Mltp",
                textureBlendMode=b"enum"+key("BlnM")+key(mode))
 
 
-def paper_file(name, items, records):
-    save(name, desc(*items), shared)
+def paper_file(name, items, records, samples=shared):
+    save(name, desc(*items), samples)
     with Path(__file__).with_name(name + ".abr").open("ab") as output:
         output.write(b"8BIMpatt" + block(records))
 
@@ -207,3 +207,38 @@ paper_file("paper-errors", [textured("FX"+uid, uid=uid) for uid in
            ("missing", "paper", "broken", "huge", "valid")],
            paper + paper + pattern("broken", [stripes[:-1]], True) +
            pattern("huge", [b""], width=65535) + pattern("valid", [stripes]))
+
+
+def dual_case(name, mode="Mltp", second="shades", main=None, size=48, angle=0, spacing=30,
+              scatter=0, axes=False, count=1, jitter=0, flip=False, active=True, texture=False, pen=False):
+    def shape(uid, diameter, rotation, interval, ratio):
+        values = dict(sampledData=text(uid)) if uid else dict(Rndn=measure(ratio), Hrdn=measure(40))
+        return obj("sampledBrush" if uid else "computedBrush", Dmtr=measure(diameter, b"#Pxl"),
+                   Angl=measure(rotation, b"#Ang"), Spcn=measure(interval), Intr=enabled, **values)
+
+    mask_fields = obj("dualBrush", useDualBrush=b"bool"+bytes([active]), Flip=b"bool"+bytes([flip]),
+                      Brsh=shape(second, size, angle, spacing, 50), BlnM=b"enum"+key("BlnM")+key(mode),
+                      useScatter=enabled, bothAxes=b"bool"+bytes([axes]),
+                      scatterDynamics=obj("brVr", jitter=measure(scatter), bVTy=b"long"+integer(0)),
+                      countDynamics=obj("brVr", jitter=measure(jitter), bVTy=b"long"+integer(0)),
+                      **{"Cnt ": b"doub"+struct.pack(">d", count)})
+    return obj("brushPreset", **{"Nm  ": text(name)}, Brsh=shape(main, 64, 0, 20, 100),
+               dualBrush=mask_fields, usePaintDynamics=b"bool"+bytes([pen]), opVr=pressure,
+               useTexture=b"bool"+bytes([texture]), Txtr=obj("Ptrn", Idnt=text("paper")),
+               textureScale=measure(100), textureDepth=measure(100), textureBlendMode=b"enum"+key("BlnM")+key("Mltp"))
+
+
+shades = block(b"\x06shades" + bytes(264) + struct.pack(">iiiiHB", 0, 0, 64, 64, 8, 0) +
+               bytes([32]*16 + [96]*16 + [160]*16 + [224]*16)*64)
+paper_file("dual", [
+    *[dual_case("FX"+mode, mode) for mode in ("Mltp", "Drkn", "Ovrl", "CBrn", "linearBurn", "hardMix", "linearHeight")],
+    dual_case("FXBase", active=False), dual_case("FXPaperOnly", active=False, texture=True),
+    dual_case("FXDualPaper", texture=True), dual_case("FXPen", pen=True),
+    dual_case("FXAuto", second=None, angle=30), dual_case("FXPair", main="stamp", texture=True),
+    dual_case("FXSame", main="shades"), dual_case("FXSmall", size=24), dual_case("FXTurn", angle=90),
+    dual_case("FXFlip", flip=True), dual_case("FXAcross", scatter=35),
+    dual_case("FXBoth", scatter=35, axes=True), dual_case("FXCount", count=3),
+    dual_case("FXJitter", count=3, jitter=100), dual_case("FXClamp", scatter=516, spacing=1, count=7),
+    dual_case("FXUnknown", mode="unknown"), dual_case("FXMissing", second="missing"),
+    dual_case("FXInvalid", second=None, size=0)
+], paper, shades + sample)

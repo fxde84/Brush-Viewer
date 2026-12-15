@@ -24,6 +24,14 @@ namespace BrushViewer
         }
     }
 
+    internal sealed class KritaMask
+    {
+        internal BrushTip Tip;
+        internal string Mode;
+        internal double Diameter, Angle, Ratio, Fade, Spacing, Scatter;
+        internal bool BothAxes, Flip, X, Y;
+    }
+
     // One plan per preset, even when several presets point at the same sample.
     internal sealed class KritaPlan
     {
@@ -31,11 +39,20 @@ namespace BrushViewer
         internal readonly BrushTip Mask;
         internal readonly double Spacing, Diameter, Angle, Ratio, Fade;
         internal readonly bool Computed;
+        internal readonly KritaMask Second;
+        internal BrushTip SecondTip { get { return Second == null ? null : Second.Tip; } }
         internal readonly BrushTip Paper;
         internal readonly double PaperScale, PaperStrength;
         internal readonly bool PaperInvert;
         internal readonly int PaperMode;
-        internal long EmbeddedBytes { get { return MaskBytes + (Paper == null ? 0 : Paper.PixelBytes); } }
+        internal long EmbeddedBytes
+        {
+            get
+            {
+                long shared = Mask != null && Mask == SecondTip ? Mask.PixelBytes : 0;
+                return MaskBytes - shared + (Paper == null ? 0 : Paper.PixelBytes);
+            }
+        }
 
         // Krita TexturingMode values. Unmatched modes use multiply.
         private static int TextureMode(string mode)
@@ -53,7 +70,7 @@ namespace BrushViewer
                 default: return -1;
             }
         }
-        internal long MaskBytes { get { return Mask == null ? 0 : Mask.PixelBytes; } }
+        internal long MaskBytes { get { return (Mask == null ? 0 : Mask.PixelBytes) + (SecondTip == null ? 0 : SecondTip.PixelBytes); } }
         internal readonly bool SizePressure, OpacityPressure, BothAxes;
         internal readonly double Scatter, Rotation, SizeRandom, SizeFloor, OpacityFloor;
 
@@ -91,7 +108,14 @@ namespace BrushViewer
             return plans.ToArray();
         }
 
-        private KritaPlan(AbrBrush brush, string name)
+        internal readonly bool CanMask;
+
+        internal KritaPlan WithMask(bool enabled)
+        {
+            return new KritaPlan(Brush, Name, enabled) { Include = Include };
+        }
+
+        private KritaPlan(AbrBrush brush, string name, bool useMask = true)
         {
             Brush = brush;
             Name = name;
@@ -168,6 +192,12 @@ namespace BrushViewer
             SizeRandom = Percent(settings, "AbrSizeJitter") * (1 - (SizePressure ? Math.Sqrt(minimum) : minimum));
             SizeFloor = SizePressure && minimum > 0 ? Math.Min(1, minimum / (1 - SizeRandom)) : 0;
             OpacityFloor = OpacityPressure ? Percent(settings, "AbrOpacityMinimum") : 0;
+            var dual = brush.Resources.FirstOrDefault(r => r.ResourceRole == "dual/tip");
+            if (dual != null)
+            {
+                if (useMask) Second = PlanMask(dual, settings);
+                CanMask = !useMask || Second != null;
+            }
             var texture = brush.Resources.FirstOrDefault(r => r.ResourceRole == "texture");
             if (texture != null && texture.Embedded)
             {
@@ -190,6 +220,12 @@ namespace BrushViewer
             foreach (var s in brush.Settings)
             {
                 if (Computed && (s.Key == "AbrRoundness" || s.Key == "AbrHardness")) continue;
+                if (s.Key.StartsWith("AbrSecond", StringComparison.Ordinal))
+                {
+                    if (Second == null || s.Key.EndsWith("Control", StringComparison.Ordinal))
+                        Add(s.Key, s.Display, "—", Transfer.Omitted);
+                    continue;
+                }
                 switch (s.Key)
                 {
                     case "CompareSpacing": case "AbrSpacingActive": case "AbrAngle": case "AbrDiameter": break;
@@ -237,9 +273,78 @@ namespace BrushViewer
                         break;
                 }
             }
-            foreach (var r in brush.Resources.Skip(1).Where(r => r.ResourceRole != "texture" || Paper == null))
+            foreach (var r in brush.Resources.Skip(1).Where(r => r.ResourceRole == "texture" ? Paper == null : Second == null))
                 Add(r.ResourceRole == "texture" ? "ConvertTexture" : "ConvertDual", r.Detail,
-                    AppText.Get("ConvertPrimaryOnly"), Transfer.Omitted);
+                    AppText.Get(Second == null ? "ConvertPrimaryOnly" : "ConvertNoPaper"), Transfer.Omitted);
+        }
+
+        private KritaMask PlanMask(AbrResource resource, Dictionary<string, BrushSetting> settings)
+        {
+            string mode;
+            switch (Brush.DualBlend)
+            {
+                case "Mltp": mode = "multiply"; break;
+                case "Drkn": mode = "darken"; break;
+                case "Ovrl": mode = "overlay"; break;
+                case "CBrn": mode = "burn"; break;
+                case "linearBurn": mode = "linear_burn"; break;
+                case "hardMix": mode = "hard_mix_photoshop"; break;
+                // Linear height is a texture operation only. Approximate its
+                // threshold with a clamped ramp instead of consuming the paper slot.
+                case "linearHeight": mode = "hard_mix_softer_photoshop"; break;
+                default:
+                    Add("AbrSecondMode", Brush.DualBlend ?? "—", "—", Transfer.Unknown);
+                    return null;
+            }
+            var tip = resource.Tip;
+            bool computed = resource.Problem == "AbrComputed";
+            BrushSetting size, angle, spacing;
+            double ratio = Percent(settings, "AbrSecondRoundness");
+            if (!settings.TryGetValue("AbrSecondSize", out size) || size.Value < 1 || size.Value > 10000 ||
+                !settings.TryGetValue("AbrSecondAngle", out angle) ||
+                !settings.TryGetValue("AbrSecondSpacing", out spacing) ||
+                (computed ? ratio <= 0 || !settings.ContainsKey("AbrSecondHardness") :
+                    tip == null || Math.Max(tip.Width, tip.Height) > GimpBrushes.MaxGimpAxis ||
+                    (tip.MaskSource == null && tip.Alpha == null) || tip.Bgra != null))
+                return null;
+
+            Func<string, bool> on = key => settings.ContainsKey(key) && settings[key].Value != 0;
+            double count = settings.ContainsKey("AbrSecondCount") ? settings["AbrSecondCount"].Value : 1;
+            // Masking brushes stamp once per interval. Match the mean density
+            // along the stroke, with a lower bound for very dense presets.
+            count -= (count - 1) * Percent(settings, "AbrSecondJitter") / 2;
+            bool off = settings.ContainsKey("AbrSecondInterval") && !on("AbrSecondInterval");
+            var mask = new KritaMask {
+                Tip = tip, Mode = mode, Diameter = size.Value, Angle = angle.Value,
+                Ratio = ratio, Fade = Percent(settings, "AbrSecondHardness"),
+                Spacing = Math.Max(1, (off || spacing.Value < 1 ? 25 : spacing.Value) / count),
+                Scatter = Math.Min(5, Percent(settings, "AbrSecondScatter")),
+                BothAxes = on("AbrSecondAxes"), Flip = on("AbrSecondFlip"),
+                X = on("AbrSecondX"), Y = on("AbrSecondY")
+            };
+            Add("ConvertDual", resource.Detail, AppText.Get("ConvertMask"), Transfer.Approximate);
+            string label = Brush.DualBlend == "Ovrl" ? "MaskOverlay" :
+                Brush.DualBlend == "linearBurn" ? "MaskLinearBurn" : "TextureMode" + TextureMode(Brush.DualBlend);
+            Add("AbrSecondMode", AppText.Get(label) + " (" + Brush.DualBlend + ")",
+                AppText.Get(Brush.DualBlend == "linearHeight" ? "MaskRamp" : label), Transfer.Approximate);
+            foreach (var s in settings.Values.Where(v => v.Key.StartsWith("AbrSecond", StringComparison.Ordinal)))
+            {
+                string target = s.Display;
+                switch (s.Key)
+                {
+                    case "AbrSecondSize": target = (mask.Diameter / Diameter).ToString("0.####") + " ×"; break;
+                    case "AbrSecondInterval": case "AbrSecondSpacing": target = mask.Spacing.ToString("0.####") + " %"; break;
+                    case "AbrSecondScatter": target = (mask.Scatter * 100).ToString("0.##") + " %"; break;
+                    case "AbrSecondJitter": case "AbrSecondCount": target = AppText.Get("ConvertDensity"); break;
+                    case "AbrSecondHardness": target = AppText.Get("ConvertFade", s.Display); break;
+                    case "AbrSecondCountControl": case "AbrSecondScatterControl": continue;
+                    case "AbrSecondY":
+                        if (mask.Flip && mask.Y) { Add(s.Key, s.Display, "—", Transfer.Omitted); continue; }
+                        break;
+                }
+                Add(s.Key, s.Display, target, Transfer.Approximate);
+            }
+            return mask;
         }
 
         private void Add(string key, string from, string to, Transfer result)

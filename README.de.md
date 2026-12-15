@@ -95,14 +95,14 @@ Unter **Über** siehst du deine Version. Ab v0.9.0 kannst du Rasterspitzen über
 
 1. Öffne eine moderne ABR-Datei unter **Pinselvorgaben**. Suche bei Bedarf nach einem Namen oder einer Quelle. Wähle eine Photoshop-Karte und dann **Nach Krita…**.
 2. Prüfe links die angezeigten ABR-Vorgaben. Ein Klick auf eine Zeile zeigt die Details. Die Häkchen bestimmen, was gespeichert wird. **Alle möglichen** wählt alle übertragbaren Treffer der aktuellen Suche aus.
-3. Vergleiche die Werte für Photoshop und Krita. Bei einem Doppelpinsel bleibt nur die Hauptspitze erhalten. Unten siehst du für alle angehakten Vorgaben, wie viele Werte angenähert, ausgelassen oder nicht erkannt wurden. Halte den Mauszeiger über die Zahlen, um die betroffenen Eigenschaften zu sehen. Bestätige die Einschränkungen für die gesamte Auswahl. Änderst du die Auswahl, musst du sie erneut bestätigen.
+3. Vergleiche die Werte für Photoshop und Krita. Bei Doppelpinseln kannst du **Zweite Spitze als Maske verwenden** für jede unterstützte Vorgabe ein- oder ausschalten. Die Textur bleibt unabhängig davon erhalten, wenn sie lesbar ist. Bei starker Streuung können kurze Striche leer bleiben. Unten siehst du für alle angehakten Vorgaben, wie viele Werte angenähert, ausgelassen oder nicht erkannt wurden. Halte den Mauszeiger über die Zahlen, um die betroffenen Eigenschaften zu sehen. Bestätige die Einschränkungen für die gesamte Auswahl. Änderst du die Auswahl, musst du sie erneut bestätigen.
 4. Speichere eine einzelne Vorgabe als `.kpp` oder eine Sammlung als `.bundle`. Importiere in Krita die KPP über die Ressourcenverwaltung oder das Bundle über **Einstellungen → Ressourcenbibliotheken verwalten**. Wähle die Vorgabe im Pinselmenü und zeichne einen Probestrich.
 
 **Dynamik ab v0.12.0.** FX nähert Größen- und Winkelvariation sowie Streuung bis 500 % an. Bei Stiftdruck berücksichtigt FX lesbare Mindestwerte für Größe und Deckkraft. Der Farbfluss bleibt konstant. Prüfe die Wirkung in Krita mit leichtem und kräftigem Druck.
 
 **Berechnete Spitzen.** In Krita kannst du die Form bearbeiten. FX überträgt Durchmesser, Rundheit, Winkel und Abstand. Die Härte wird angenähert. Prüfe deshalb den Rand des Abdrucks mit einem Probestrich. Fehlen notwendige Formwerte oder ist eine Bildmaske nicht eindeutig zugeordnet, bleibt die Vorgabe gesperrt.
 
-![Auswahl und Übertragungsverluste eines Doppelpinsels](docs/screenshots/krita-export-de.png)
+![Doppelpinsel mit optionaler Maske](docs/screenshots/krita-dual-de.png)
 
 FX arbeitet lokal und benötigt für die Ausgabe keine Krita-Installation. [Übertragene Werte, Grenzen und Zeichenproben](docs/krita-export.de.md)
 
