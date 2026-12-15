@@ -23,6 +23,10 @@
       "en": "Preview embedded Photoshop textures, save them as PNG files or transfer them to Krita with your brush."
     },
     {
+      "de": "Übertrage Photoshop-Doppelpinsel nach Krita und schalte die zweite Spitze für jede Vorgabe einzeln ein oder aus. Die Textur bleibt dabei erhalten.",
+      "en": "Transfer Photoshop dual brushes to Krita and toggle the second tip per preset while keeping the texture."
+    },
+    {
       "de": "Speichere Photoshop-Pinsel als Krita-Einzelpinsel (.kpp) oder Sammlung (.bundle). Neben Rasterspitzen unterstützt FX auch berechnete runde und elliptische Spitzen.",
       "en": "Save a Photoshop preset as a Krita preset (.kpp) or several presets as a bundle (.bundle). FX supports raster tips and computed round and elliptical tips."
     },
@@ -126,8 +130,8 @@
         "en": "Will my Photoshop brush look the same in Krita?"
       },
       "antwort": {
-        "de": "Der Strich kann abweichen. Ab v0.10.0 kannst du auch berechnete runde und elliptische Spitzen in Krita weiterbearbeiten. FX nähert die Härte und Druckverläufe an. Ab v0.12.0 berücksichtigt FX auch Mindestwerte, Größen- und Winkelvariation sowie Streuung bis 500 %. Ab v0.13.0 kannst du eingebettete Photoshop-Muster ansehen, als PNG speichern und nach Krita übertragen. In v0.13.0 entfallen Zweitspitzen. Prüfe das Ergebnis mit einem Probestrich.",
-        "en": "The stroke may look different. Starting with v0.10.0, you can edit computed round and elliptical tips in Krita. FX approximates hardness and pressure response. From v0.12.0, FX also accounts for minimum values, size and angle jitter and scatter up to 500%. From v0.13.0, you can preview embedded Photoshop patterns, save them as PNG and transfer them to Krita. Version 0.13.0 omits secondary tips. Try a test stroke to check the result."
+        "de": "Der Strich kann abweichen. Ab v0.10.0 kannst du auch berechnete runde und elliptische Spitzen in Krita weiterbearbeiten. FX nähert die Härte und Druckverläufe an. Ab v0.12.0 berücksichtigt FX auch Mindestwerte, Größen- und Winkelvariation sowie Streuung bis 500 %. Ab v0.13.0 kannst du eingebettete Photoshop-Muster ansehen, als PNG speichern und nach Krita übertragen. Ab v0.14.0 lässt sich die zweite Spitze als Maske übertragen. Bei leeren Strichen durch starke Streuung kannst du die Maske ausschalten. Prüfe das Ergebnis mit einem Probestrich.",
+        "en": "The stroke may look different. Starting with v0.10.0, you can edit computed round and elliptical tips in Krita. FX approximates hardness and pressure response. From v0.12.0, FX also accounts for minimum values, size and angle jitter and scatter up to 500%. From v0.13.0, you can preview embedded Photoshop patterns, save them as PNG and transfer them to Krita. From v0.14.0, you can transfer the second tip as a mask. Turn it off if high scatter leaves strokes blank. Try a test stroke to check the result."
       }
     },
     {
@@ -224,6 +228,14 @@
       "alt": {
         "de": "Pinselspitze und Leinwandtextur mit getrennten PNG-Schaltflächen und Einstellungen für Texturgröße und Tiefe.",
         "en": "Brush tip and canvas texture with separate PNG buttons and settings for texture scale and depth."
+      }
+    },
+    {
+      "datei": "docs/screenshots/krita-dual-de.png",
+      "datei_en": "docs/screenshots/krita-dual-en.png",
+      "alt": {
+        "de": "Krita-Export eines Doppelpinsels mit aktivierter Maske und Hinweis zur Streuung.",
+        "en": "Krita export of a dual brush with its mask enabled and a warning about scatter."
       }
     },
     {

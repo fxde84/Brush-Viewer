@@ -211,6 +211,7 @@ namespace BrushViewer
             { "UpdateTimeout", new[] { "Der Download wurde unterbrochen.", "The download was interrupted." } },
             { "RestoreBackup", new[] { "Die vorherige EXE liegt unter „{0}“. Stelle sie von dort wieder her.", "Restore the previous EXE from “{0}”." } },
             { "AboutBrowserFailed", new[] { "Die GitHub-Seite konnte nicht geöffnet werden.", "Could not open GitHub." } },
+            { "Changes0140", new[] { "Übertrage Photoshop-Doppelpinsel mit Textur nach Krita. Du kannst die zweite Spitze als Maske für jeden Pinsel einzeln abschalten.", "Transfer Photoshop dual brushes with textures to Krita. You can turn off the second tip as a mask for each brush." } },
             { "Changes0130", new[] { "Sieh dir eingebettete Photoshop-Texturen an, speichere sie als PNG oder übertrage sie mit dem Pinsel nach Krita.", "Preview embedded Photoshop textures, save them as PNG files or transfer them to Krita with your brush." } },
             { "Changes0120", new[] { "Beim Export nach Krita nähert FX Größen- und Winkelvariation, Streuung und Stiftdruck mit Mindestwerten für Größe und Deckkraft an.", "When exporting to Krita, FX approximates size and angle jitter, scatter and pen pressure with minimum size and opacity." } },
             { "Changes0110", new[] { "Öffne große ABR-Dateien. FX lädt Pinselspitzen beim Blättern nach. Mit Esc kannst du den Import abbrechen.", "Open large ABR files. FX loads brush tips as you browse. Press Esc to cancel the import." } },
