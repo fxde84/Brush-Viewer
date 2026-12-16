@@ -20,6 +20,44 @@ Bei Rasterspitzen enthält eine einzelne KPP die eingebettete GBR-Spitze. Ein Bu
 
 **Übernommen** bezieht sich auf den jeweiligen lesbaren Wert. Für eingeschränkte Einträge ist eine Bestätigung erforderlich. Bei mehr als knapp 12 MiB für beide Masken und Textur zusammen (dekodierte Bilddaten) wählt FX ein Bundle. Für die Sammlung gilt ein Speicherlimit von 512 MiB. Masken zählen pro Verwendung, gemeinsam genutzte PNG-Muster im Bundle einmal pro Ressource. Ändert sich eine Quelldatei vor der Prüfung beim Speichern, muss sie neu geöffnet werden.
 
+## 3.3a.5 · Vergleich mit v0.14.0
+
+**Die technische Prüfung in Krita ist abgeschlossen.** Der direkte Vergleich mit Photoshop, ein vollständig von Hand bedienter Import und ein physischer Stift bleiben offen. Die Messungen belegen die Wirkung in Krita. Eine Übereinstimmung mit Photoshop lässt sich daraus nicht ableiten.
+
+![Sieben Krita-Pinsel mit Einzelabdruck, Gerade, Kurve, Druckrampe und doppeltem Auftrag](screenshots/krita-strokes-de.png)
+
+Die Grafik zeigt Ausschnitte der gemessenen Alphakanäle als Schwarz auf Weiß im gleichen Maßstab. Bei **FXMinSize** ändert sich die Größe, bei **FXMinOpacity** die Deckkraft. **FXMltp** und **FXDualPaper** unterscheiden sich nur durch die zusätzliche Papiertextur.
+
+### Import und Neustart
+
+Am 15. Dezember 2026 unter Windows entstand mit der [veröffentlichten EXE](https://github.com/fxde84/Brush-Viewer/releases/tag/v0.14.0) aus sechs Sammlungen ein Bundle mit 217 Vorgaben. Aus 81 synthetischen Fällen entstanden eine einzelne KPP und ein Bundle mit 74 Vorgaben. Die sechs gesperrten Fälle hatten eine fehlende Hauptmaske oder unbrauchbare Formwerte. FX öffnete alle drei Dateien ohne Ressourcenwarnung.
+
+Ein automatisierter Dialogtest in Krita 5.3.5 öffnete in einem frischen Ressourcenprofil die Ressourcenverwaltung für die KPP und die Ressourcenbibliotheken für beide Bundles. Die Dateiauswahl erfolgte über Qt. Die Zahl der Testvorgaben stieg von 0 auf 1, dann auf 75 und schließlich auf 292. Nach dem Neustart ließen sich alle 292 auswählen und anhand ihres Dateinamens bestätigen.
+
+**Starke Streuung bleibt ein Grenzfall.** 216 der 217 Sammlungspinsel erzeugten auf Anhieb Farbe. Ein Doppelpinsel erreichte erst im achten Versuch eine Alpha-Summe von 255 über die gesamte Ebene. Das entspricht insgesamt nur einem voll deckenden Pixel. Bei leeren Strichen hilft ein Export ohne zweite Spitze. Die frühere Gegenprobe im Abschnitt Doppelpinsel beschreibt die Wirkung dieser Option.
+
+### Messungen
+
+Jede Probe startete auf einer eigenen transparenten RGBA/U8-Ebene mit 768 × 512 px und 64 px Pinselgröße. Der Abstand von (256, 256) bis (257, 256) dient als Einzelabdruck. Die Gerade endet bei (512, 256). Die quadratische Kurve hat dieselben Endpunkte wie die Gerade und den Kontrollpunkt (384, 96). Der simulierte Druck beträgt 100 % oder steigt bei der Rampe von 10 auf 100 %. Beim doppelten Auftrag liegen zwei Geraden auf derselben Ebene. Die Alpha-Summe addiert alle Deckkraftwerte von 0 bis 255. Die Fläche zählt Pixel mit Deckkraft über null.
+
+| Eigenschaft | Ergebnis |
+| --- | --- |
+| Form | Die Hauptachsen von FXTurn und FXBack lagen bei +30,03° und −30,03°. Das Verhältnis der Achsen betrug jeweils 0,494 bei einer Vorgabe von 0,50. Die Berechnung gewichtet die Pixel mit ihrer Deckkraft. |
+| Größe | Bei FXMinSize sank die Fläche von 3.846 Pixeln auf der Geraden auf 3.254 bei der Druckrampe. |
+| Deckkraft | FXMinOpacity belegte in beiden Fällen 3.846 Pixel. Die Alpha-Summe sank von 918.852 auf 558.490. Bei FXOff blieb sie bei 918.852. |
+| Verteilung | FXSpace50 setzte auf der Geraden acht Abdrücke. Mit Zufallssteuerung ändern sich Lage, Form oder Ausrichtung. Bei FXClamp aus dual.abr blieb der Einzelabdruck im zweiten Lauf leer. |
+| Struktur | FXPaper wiederholte das Streifenmuster alle 16 px. Beim zweiten Auftrag stieg die Alpha-Summe der Geraden von 1.426.350 auf 1.782.330. |
+| Kombination | Mit zweiter Spitze und zusätzlicher Textur sank die Alpha-Summe auf der Kurve von 3.573.931 auf 2.735.056. |
+
+Die 75 Kontrollpinsel durchliefen alle fünf Proben zweimal mit einem Neustart dazwischen. Bei 61 Pinseln ohne Zufallssteuerung stimmten alle 305 Alphakanäle per SHA-256 überein. Bei 14 Pinseln mit Zufallssteuerung unterschieden sich 69 von 70 Messungen. Für solche Pinsel sind Verteilungen über mehrere Striche aussagekräftiger als einzelne Prüfsummen.
+
+### Prüfung wiederholen
+
+1. Im Projektordner nach dem Build `powershell.exe -STA -NoProfile -ExecutionPolicy Bypass -File tests/Export-KritaChecks.ps1` ausführen. Für die veröffentlichte Version zusätzlich `-Executable` mit dem EXE-Pfad angeben. Das [Exportskript](../tests/Export-KritaChecks.ps1) legt die beiden synthetischen Dateien unter `dist/krita-checks` ab. Für einen weiteren Export mit `-Destination` einen neuen Ordner wählen.
+2. In einem leeren Krita-Testprofil `fxSingle.kpp` über **Ressourcen verwalten** und `Controls.bundle` über **Ressourcenbibliotheken verwalten** importieren. Krita neu starten. Alle 75 Kontrollpinsel müssen verfügbar sein. Prüfe insbesondere die Textur von FXDualPaper aus der Einzeldatei.
+3. [krita-strokes.py](../tests/krita-strokes.py) in Kritas Scripter öffnen und ausführen. Das Skript wählt die Testpinsel nacheinander aus und gibt den temporären Ordner der Datei `results.csv` aus. Die CSV enthält 375 Zeilen mit Messwerten und Prüfsummen. Nach einem weiteren Neustart wiederholen. Die 217 Sammlungspinsel sind für diesen Kontrolllauf nicht erforderlich.
+4. Für die offene Stiftprobe FXMinSize und FXMinOpacity mit jeweils drei langsamen Strichen von leichtem zu kräftigem Druck prüfen. Gerät, Treiber und Druckkurve festhalten. Für den Photoshop-Vergleich dieselben Ausgangspinsel und Pfade verwenden, transparente Originalabdrücke sichern und die vier Eigenschaften Form, Deckkraft, Verteilung und Struktur getrennt beurteilen.
+
 ## Doppelpinsel · lokale Prüfung vom 15. Dezember 2026
 
 **Zweite Spitze als Maske verwenden** gilt für die aktuelle Vorgabe. Die Vorschau zeigt weiterhin die Hauptspitze. FX schreibt beide Spitzen in die KPP oder ins Bundle. Die zweite Spitze folgt der Größe der ersten. Ihr Winkel und Abstand werden getrennt gespeichert. Berechnete Masken verwenden Rundheit und angenäherte Härte. Bei fehlender Zuordnung, ungültiger Form oder unbekanntem Modus bietet FX die Hauptspitze mit Verlusthinweis an. Eine lesbare Textur bleibt auch ohne Maske aktiv.
